@@ -48,7 +48,7 @@ const LANDING: LandingContent = {
     ],
   },
   // Baked from the hero backdrop: no planet, and softer highlights.
-  sky: image('hero/galaxy-sky.jpg', 1672, 941, ''),
+  sky: image('hero/galaxy-sky-v2.jpg', 1672, 941, ''),
   offers: [
     {
       id: 'sample-offer-1',
