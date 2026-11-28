@@ -38,7 +38,7 @@ export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
           }
         />
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
           {items.map((item) => (
             <li key={item.productId} className="flex flex-col gap-3">
               <div className="flex-1">{item.card}</div>

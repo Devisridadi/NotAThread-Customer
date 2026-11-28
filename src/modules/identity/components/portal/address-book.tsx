@@ -55,15 +55,17 @@ export function AddressBook({ addresses, deliveryNote }: AddressBookProps) {
       <div className="space-y-4">
         <Notice tone="success">{message}</Notice>
         {editing !== null ? (
-          <AddressForm
-            key={editing}
-            address={items.find((item) => item.id === editing) ?? null}
-            onSave={() => {
-              setEditing(null);
-              setMessage('Preview: the address is not saved yet.');
-            }}
-            onCancel={() => setEditing(null)}
-          />
+          <div className="max-w-6xl">
+            <AddressForm
+              key={editing}
+              address={items.find((item) => item.id === editing) ?? null}
+              onSave={() => {
+                setEditing(null);
+                setMessage('Preview: the address is not saved yet.');
+              }}
+              onCancel={() => setEditing(null)}
+            />
+          </div>
         ) : items.length === 0 ? (
           <EmptyState
             icon={<MapPin className="size-6" />}
@@ -72,7 +74,7 @@ export function AddressBook({ addresses, deliveryNote }: AddressBookProps) {
             action={addButton}
           />
         ) : (
-          <ul className="grid gap-4 xl:grid-cols-2">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
             {items.map((item) => (
               <li key={item.id} className="flex flex-col rounded-3xl border border-border bg-surface p-5">
                 <div className="flex flex-wrap items-center gap-2">

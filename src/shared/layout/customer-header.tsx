@@ -1,7 +1,6 @@
 import { routes } from '@nat/contracts/routes';
 import { Bell, Heart, ShoppingBag, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { Container } from '@/shared/ui/container';
 import { CountLink } from './count-link';
 import { MobileNav } from './mobile-nav';
 import { CUSTOMER_NAV, PUBLIC_NAV } from './nav-links';
@@ -20,7 +19,7 @@ export function CustomerHeader({ cartCount, unreadCount }: CustomerHeaderProps) 
 
   return (
     <header className="sticky inset-x-0 top-0 z-40 border-b border-border bg-bg/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-2">
+      <div className="flex h-16 items-center justify-between gap-2 px-4 sm:px-6 2xl:px-12">
         <Wordmark className="h-12" eager />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-8 text-sm font-medium">
@@ -63,7 +62,7 @@ export function CustomerHeader({ cartCount, unreadCount }: CustomerHeaderProps) 
           </Link>
           <MobileNav links={[...shopLinks, ...CUSTOMER_NAV]} />
         </div>
-      </Container>
+      </div>
     </header>
   );
 }

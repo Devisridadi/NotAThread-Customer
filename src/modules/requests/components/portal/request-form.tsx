@@ -81,60 +81,64 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
   return (
     <>
       <PageHeader title={copy.title} description={copy.description} />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <form {...previewSubmit(() => setSent(true))} className="space-y-6">
-          <Panel title="What you need">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField label="Collection" name="collectionId" placeholder="Not sure yet" options={collections} />
-              <SelectField label="Based on a product" name="productId" placeholder="No, a new idea" options={products} />
-              <div className="sm:col-span-2">
-                <TextAreaField
-                  label={copy.prompt}
-                  name="description"
-                  placeholder={copy.placeholder}
-                  rows={5}
-                  maxLength={2000}
+      <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_20rem] @7xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <form {...previewSubmit(() => setSent(true))} className="@container">
+          <div className="grid items-start gap-6 @4xl:grid-cols-2 @min-[88rem]:grid-cols-3">
+            <Panel title="What you need">
+              <div className="grid gap-4 @md:grid-cols-2">
+                <SelectField label="Collection" name="collectionId" placeholder="Not sure yet" options={collections} />
+                <SelectField label="Based on a product" name="productId" placeholder="No, a new idea" options={products} />
+                <div className="@md:col-span-2">
+                  <TextAreaField
+                    label={copy.prompt}
+                    name="description"
+                    placeholder={copy.placeholder}
+                    rows={5}
+                    maxLength={2000}
+                    required
+                  />
+                </div>
+                <TextField
+                  label="Quantity"
+                  name="quantity"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  step={1}
+                  defaultValue={copy.quantity}
                   required
                 />
+                <TextField label="Needed by" name="neededByDate" type="date" min={today} />
               </div>
-              <TextField
-                label="Quantity"
-                name="quantity"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
-                defaultValue={copy.quantity}
-                required
-              />
-              <TextField label="Needed by" name="neededByDate" type="date" min={today} />
-            </div>
-          </Panel>
-          <Panel title="Design details">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="Size" name="requestedSize" placeholder="For example 3 ft x 2 ft" maxLength={100} />
-              <TextField label="Preferred colours" name="preferredColours" maxLength={200} />
-              <TextField label="Names or message to include" name="namesOrMessages" maxLength={200} className="sm:col-span-2" />
-              <div className="sm:col-span-2">
-                <TextAreaField label="Design preferences" name="designPreferences" maxLength={1000} />
+            </Panel>
+            <Panel title="Design details">
+              <div className="grid gap-4 @md:grid-cols-2">
+                <TextField label="Size" name="requestedSize" placeholder="For example 3 ft x 2 ft" maxLength={100} />
+                <TextField label="Preferred colours" name="preferredColours" maxLength={200} />
+                <TextField label="Names or message to include" name="namesOrMessages" maxLength={200} className="@md:col-span-2" />
+                <div className="@md:col-span-2">
+                  <TextAreaField label="Design preferences" name="designPreferences" maxLength={1000} />
+                </div>
+                <div className="@md:col-span-2">
+                  <PhotoPicker label="Reference photos" maxFiles={MAX_PHOTOS} />
+                </div>
               </div>
-              <div className="sm:col-span-2">
-                <PhotoPicker label="Reference photos" maxFiles={MAX_PHOTOS} />
-              </div>
-            </div>
-          </Panel>
-          <Panel title="Contact">
-            <MobileField
-              name="contactPhone"
-              hint="We use it only to talk about this request."
-              defaultValue={defaultPhone}
-              className="sm:max-w-sm"
-            />
-          </Panel>
-          <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
-            Send request
-          </button>
-          <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
+            </Panel>
+            <div className="space-y-6 @4xl:col-span-2 @min-[88rem]:col-span-1">
+              <Panel title="Contact">
+                <MobileField
+                  name="contactPhone"
+                  hint="We use it only to talk about this request."
+                  defaultValue={defaultPhone}
+                  className="sm:max-w-sm"
+                />
+              </Panel>
+              <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
+                Send request
+              </button>
+              <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
+          </div>
+          </div>
         </form>
         <div className="space-y-6">
           <Panel title="How it works">

@@ -10,7 +10,7 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHeader title="Profile" description="Your name, contact details and password." />
-      <div className="max-w-3xl space-y-6">
+      <div className="grid items-start gap-6 @5xl:grid-cols-2">
         <ProfileForm user={user} />
         <PasswordForm />
       </div>

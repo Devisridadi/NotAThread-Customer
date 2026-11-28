@@ -57,9 +57,9 @@ export function NotificationList({ notifications }: { notifications: Notificatio
           description="Updates about your orders and requests appear here."
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-3">
           {shown.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="grid">
               <NotificationItem item={item} unread={isUnread(item)} />
             </li>
           ))}

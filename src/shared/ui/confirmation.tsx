@@ -19,7 +19,7 @@ export function Confirmation({ title, message, children }: ConfirmationProps) {
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-surface px-5 py-14 text-center">
+    <div className="flex min-h-[calc(100dvh-12rem)] flex-col items-center justify-center gap-3 rounded-3xl border border-border bg-surface px-5 py-14 text-center">
       <CircleCheck aria-hidden="true" className="size-12 text-success" />
       <h1 ref={ref} tabIndex={-1} className="text-3xl font-semibold text-brand sm:text-4xl">
         {title}

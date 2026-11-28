@@ -7,9 +7,9 @@ export function HomeHero({ content }: { content: HeroContent }) {
   return (
     <section
       aria-labelledby="home-hero-title"
-      className="on-dark grid overflow-hidden rounded-3xl bg-night-plum text-text-inverse md:grid-cols-[3fr_2fr]"
+      className="on-dark grid overflow-hidden rounded-3xl bg-night-plum text-text-inverse md:grid-cols-[3fr_2fr] 2xl:min-h-[22rem]"
     >
-      <div className="order-2 p-6 sm:p-10 md:order-1">
+      <div className="order-2 flex flex-col items-start justify-center p-6 sm:p-10 md:order-1">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-lavender">{content.eyebrow}</p>
         <h1 id="home-hero-title" className="mt-3 text-4xl font-semibold text-gold lg:text-5xl">
           {content.title}
@@ -29,7 +29,7 @@ export function HomeHero({ content }: { content: HeroContent }) {
       {content.image && (
         <Media
           image={content.image}
-          sizes="(min-width: 1280px) 24rem, (min-width: 768px) 40vw, 100vw"
+          sizes="(min-width: 768px) 40vw, 100vw"
           className="order-1 h-40 w-full sm:h-56 md:order-2 md:h-full"
           decorative
           eager

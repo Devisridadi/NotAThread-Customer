@@ -16,7 +16,8 @@ export function Panel({ title, description, children }: PanelProps) {
         {title}
       </h2>
       {description && <p className="mt-1 text-sm text-text-muted">{description}</p>}
-      <div className="mt-5">{children}</div>
+      {/* A size container, so that fields inside choose their columns from the room in the panel. */}
+      <div className="@container mt-5">{children}</div>
     </section>
   );
 }

@@ -41,14 +41,17 @@ export function RequestDetail({ detail, collectionName, progress }: RequestDetai
         description={`Sent on ${formatDate(request.createdAt)}`}
         action={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
       />
-      <p className="mb-6 rounded-2xl bg-surface-muted px-4 py-3 text-sm">{status.explanation}</p>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-6">
+      <p className="mb-6 w-fit max-w-[80ch] rounded-2xl bg-surface-muted px-4 py-3 text-sm">{status.explanation}</p>
+      {/* One column on phones, two beside the menu, three on wide screens. */}
+      <div className="grid items-start gap-6 @4xl:grid-cols-2 @4xl:grid-rows-[auto_1fr] @min-[88rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem] @min-[88rem]:grid-rows-1">
+        <div className="space-y-6 @4xl:col-start-1">
           <QuotationPanel quotations={quotations} awaitingReply={request.status === 'quoted'} />
           {progress}
+        </div>
+        <div className="space-y-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @min-[88rem]:row-span-1">
           <Panel title="Your request">
-            <p className="text-sm">{request.description}</p>
-            <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <p className="max-w-[70ch] text-sm">{request.description}</p>
+            <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm @sm:grid-cols-2">
               {facts.map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-text-muted">{label}</dt>
@@ -75,7 +78,9 @@ export function RequestDetail({ detail, collectionName, progress }: RequestDetai
           </Panel>
           <MessageThread messages={messages} canReply={request.status !== 'withdrawn'} />
         </div>
-        <RequestActions reference={request.ref} canWithdraw={canWithdraw(request.status)} />
+        <div className="@4xl:col-start-1 @min-[88rem]:col-start-3 @min-[88rem]:row-start-1">
+          <RequestActions reference={request.ref} canWithdraw={canWithdraw(request.status)} />
+        </div>
       </div>
     </>
   );

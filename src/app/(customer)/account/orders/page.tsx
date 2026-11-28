@@ -12,9 +12,7 @@ export default async function OrdersPage() {
   return (
     <>
       <PageHeader title="My orders" description="Ready-made and made-to-order purchases." />
-      <div className="max-w-3xl">
-        <OrderList orders={orders} images={images} />
-      </div>
+      <OrderList orders={orders} images={images} />
     </>
   );
 }

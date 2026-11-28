@@ -13,7 +13,7 @@ export function DeliveryPanel({ delivery }: { delivery: DeliveryRecord }) {
 
   return (
     <Panel title="Delivery">
-      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-3 text-sm @xs:grid-cols-2">
         {facts.map(([label, value]) => (
           <div key={label}>
             <dt className="text-text-muted">{label}</dt>
@@ -21,7 +21,7 @@ export function DeliveryPanel({ delivery }: { delivery: DeliveryRecord }) {
           </div>
         ))}
       </dl>
-      {delivery.deliveryNote && <p className="mt-4 text-sm">{delivery.deliveryNote}</p>}
+      {delivery.deliveryNote && <p className="mt-4 max-w-[70ch] text-sm">{delivery.deliveryNote}</p>}
       {delivery.trackingUrl && (
         <a
           href={delivery.trackingUrl}

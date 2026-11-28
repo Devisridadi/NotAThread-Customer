@@ -10,7 +10,7 @@ interface EmptyStateProps {
 /** Shown when a list has nothing in it. */
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-surface px-5 py-14 text-center">
+    <div className="flex min-h-[min(60dvh,40rem)] flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-border bg-surface px-5 py-14 text-center">
       <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-surface-muted text-brand">
         {icon}
       </span>

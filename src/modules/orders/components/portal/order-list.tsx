@@ -51,9 +51,9 @@ export function OrderList({ orders, images }: OrderListProps) {
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
           {shown.map((order) => (
-            <li key={order.id}>
+            <li key={order.id} className="grid">
               <Link
                 href={routes.orders.detail(order.ref)}
                 className="flex items-center gap-4 rounded-3xl border border-border bg-surface p-4 transition hover:border-brand hover:shadow-lg sm:p-5"

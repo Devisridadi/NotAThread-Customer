@@ -18,7 +18,7 @@ export function MessageThread({ messages, canReply }: { messages: RequestMessage
               return (
                 <li
                   key={message.id}
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
+                  className={`max-w-[min(85%,70ch)] rounded-2xl px-4 py-3 text-sm ${
                     own ? 'ml-auto bg-surface-muted' : 'border border-border'
                   }`}
                 >

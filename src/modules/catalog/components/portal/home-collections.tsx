@@ -22,7 +22,7 @@ export function HomeCollections({ collections }: { collections: Collection[] }) 
               <Media
                 image={collection.image}
                 tone={index}
-                sizes="(min-width: 1280px) 13rem, (min-width: 768px) 25vw, 50vw"
+                sizes="(min-width: 1280px) 18vw, (min-width: 768px) 25vw, 50vw"
                 className="aspect-square w-full"
                 decorative
               />

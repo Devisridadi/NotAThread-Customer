@@ -21,14 +21,16 @@ export function PasswordForm() {
           setSaved(matches);
           if (matches) form.reset();
         })}
-        className="grid gap-4 sm:max-w-sm"
+        className="grid max-w-md gap-4 @4xl:max-w-none @4xl:grid-cols-3 @4xl:items-start"
       >
         <PasswordField label="Current password" name="currentPassword" autoComplete="current-password" />
         <NewPasswordFields error={error} />
-        <button type="submit" className={`${buttonClass()} w-full sm:w-auto sm:justify-self-start`}>
+        <button type="submit" className={`${buttonClass()} w-full sm:w-auto sm:justify-self-start @4xl:col-span-3`}>
           Change password
         </button>
-        <Notice tone="success">{saved && 'Preview: your password was not changed.'}</Notice>
+        <div className="empty:hidden @4xl:col-span-3">
+          <Notice tone="success">{saved && 'Preview: your password was not changed.'}</Notice>
+        </div>
       </form>
     </Panel>
   );

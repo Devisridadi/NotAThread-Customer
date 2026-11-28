@@ -25,7 +25,7 @@ export function AddressForm({ address, onSave, onCancel }: AddressFormProps) {
 
   return (
     <Panel title={address ? 'Edit address' : 'New address'}>
-      <form ref={ref} {...previewSubmit(onSave)} className="grid gap-4 sm:grid-cols-2">
+      <form ref={ref} {...previewSubmit(onSave)} className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
         <TextField label="Label" name="label" placeholder="Home, work" defaultValue={address?.label} required />
         <TextField
           label="Recipient name"
@@ -52,7 +52,7 @@ export function AddressForm({ address, onSave, onCancel }: AddressFormProps) {
           name="line1"
           autoComplete="address-line1"
           defaultValue={address?.line1}
-          className="sm:col-span-2"
+          className="@lg:col-span-2"
           required
         />
         <TextField
@@ -60,9 +60,9 @@ export function AddressForm({ address, onSave, onCancel }: AddressFormProps) {
           name="line2"
           autoComplete="address-line2"
           defaultValue={address?.line2 ?? ''}
-          className="sm:col-span-2"
+          className="@lg:col-span-2"
         />
-        <TextField label="Landmark" name="landmark" defaultValue={address?.landmark ?? ''} className="sm:col-span-2" />
+        <TextField label="Landmark" name="landmark" defaultValue={address?.landmark ?? ''} className="@lg:col-span-2" />
         <TextField label="City" name="city" autoComplete="address-level2" defaultValue={address?.city} required />
         <TextField
           label="State"
@@ -71,7 +71,7 @@ export function AddressForm({ address, onSave, onCancel }: AddressFormProps) {
           defaultValue={address?.state ?? 'Andhra Pradesh'}
           required
         />
-        <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
+        <div className="flex flex-col gap-3 @lg:col-span-2 @lg:flex-row @4xl:col-span-4">
           <button type="submit" className={buttonClass()}>
             Save address
           </button>

@@ -20,7 +20,7 @@ export function HomeProducts({ products }: { products: Product[] }) {
           View all<span className="sr-only"> products</span>
         </Link>
       </div>
-      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-5 @lg:grid-cols-2 @5xl:grid-cols-4">
         {products.map((product, index) => (
           <li key={product.id}>
             <ProductCard product={product} tone={index} />

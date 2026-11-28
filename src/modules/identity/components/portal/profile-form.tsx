@@ -14,7 +14,7 @@ export function ProfileForm({ user }: { user: User }) {
 
   return (
     <Panel title="Your details" description="Used for your orders and updates.">
-      <form {...previewSubmit(() => setSaved(true))} onChange={() => setSaved(false)} className="grid gap-4 sm:grid-cols-2">
+      <form {...previewSubmit(() => setSaved(true))} onChange={() => setSaved(false)} className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-3">
         <TextField label="Full name" name="name" autoComplete="name" defaultValue={user.name} required />
         <MobileField defaultValue={user.mobileE164?.replace(/^\+91/, '')} />
         <TextField
@@ -23,10 +23,10 @@ export function ProfileForm({ user }: { user: User }) {
           type="email"
           autoComplete="email"
           defaultValue={user.email}
-          className="sm:col-span-2"
+          className="@lg:col-span-2 @4xl:col-span-1"
           required
         />
-        <div className="space-y-4 sm:col-span-2">
+        <div className="space-y-4 @lg:col-span-2 @4xl:col-span-3">
           <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
             Save details
           </button>

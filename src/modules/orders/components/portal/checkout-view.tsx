@@ -83,78 +83,83 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
           )}
         </Notice>
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-6">
-          <Panel title="Delivery address" description={deliveryNote}>
-            {addresses.length === 0 ? (
-              <p className="mb-4 text-sm">Add a delivery address to place your order.</p>
-            ) : (
-              <fieldset className="mb-4 space-y-3">
-                <legend className="sr-only">Choose a delivery address</legend>
-                {addresses.map((address) => (
-                  <label key={address.id} className={CHOICE}>
-                    <input
-                      type="radio"
-                      form={FORM_ID}
-                      name="addressId"
-                      value={address.id}
-                      checked={address.id === addressId}
-                      onChange={() => setAddressId(address.id)}
-                      required
-                      className="mt-1 size-5 shrink-0 accent-brand"
-                    />
-                    <span className="text-sm leading-6">
-                      <span className="block font-semibold">{address.label}</span>
-                      {address.recipientName}, {[address.line1, address.line2, address.landmark].filter(Boolean).join(', ')}
-                      , {address.city} {address.pinCode}
-                      <span className="block text-text-muted">{address.phoneE164}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            <div className="mb-4 empty:mb-0">
-              <Notice tone="warning">
-                {outsideArea && (
-                  <>
-                    We do not deliver to this address yet. Choose another one, or{' '}
-                    <Link href={routes.customOrders.new()} className="font-semibold underline underline-offset-4">
-                      send a custom request
-                    </Link>
-                    .
-                  </>
-                )}
-              </Notice>
-            </div>
-            {addAddress}
-          </Panel>
-          {mobileRequired && (
-            <Panel title="Your mobile number" description="Needed before your first order.">
-              <MobileField form={FORM_ID} className="sm:max-w-sm" />
+      {/* The details beside the order summary, in two columns of their own on wide screens. */}
+      <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_22rem] @7xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="@container">
+          <div className="grid items-start gap-6 @4xl:grid-cols-2">
+            <Panel title="Delivery address" description={deliveryNote}>
+              {addresses.length === 0 ? (
+                <p className="mb-4 text-sm">Add a delivery address to place your order.</p>
+              ) : (
+                <fieldset className="mb-4 space-y-3">
+                  <legend className="sr-only">Choose a delivery address</legend>
+                  {addresses.map((address) => (
+                    <label key={address.id} className={CHOICE}>
+                      <input
+                        type="radio"
+                        form={FORM_ID}
+                        name="addressId"
+                        value={address.id}
+                        checked={address.id === addressId}
+                        onChange={() => setAddressId(address.id)}
+                        required
+                        className="mt-1 size-5 shrink-0 accent-brand"
+                      />
+                      <span className="text-sm leading-6">
+                        <span className="block font-semibold">{address.label}</span>
+                        {address.recipientName}, {[address.line1, address.line2, address.landmark].filter(Boolean).join(', ')}
+                        , {address.city} {address.pinCode}
+                        <span className="block text-text-muted">{address.phoneE164}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <div className="mb-4 empty:mb-0">
+                <Notice tone="warning">
+                  {outsideArea && (
+                    <>
+                      We do not deliver to this address yet. Choose another one, or{' '}
+                      <Link href={routes.customOrders.new()} className="font-semibold underline underline-offset-4">
+                        send a custom request
+                      </Link>
+                      .
+                    </>
+                  )}
+                </Notice>
+              </div>
+              {addAddress}
             </Panel>
-          )}
-          <Panel title="Payment">
-            <label className={CHOICE}>
-              <input
-                type="radio"
-                form={FORM_ID}
-                name="paymentMethod"
-                value="cod"
-                defaultChecked
-                className="mt-1 size-5 shrink-0 accent-brand"
-              />
-              <span className="flex-1 text-sm">
-                <span className="block font-semibold">Cash on delivery</span>
-                <span className="text-text-muted">Pay when your order arrives.</span>
-              </span>
-              <Banknote aria-hidden="true" className="size-5 shrink-0 text-brand" />
-            </label>
-          </Panel>
-          <Panel title="Order note">
-            <form id={FORM_ID} {...previewSubmit(placeOrder)}>
-              <TextAreaField label="Anything we should know?" name="note" maxLength={500} />
-            </form>
-          </Panel>
+            <div className="space-y-6">
+              {mobileRequired && (
+                <Panel title="Your mobile number" description="Needed before your first order.">
+                  <MobileField form={FORM_ID} className="sm:max-w-sm" />
+                </Panel>
+              )}
+              <Panel title="Payment">
+                <label className={CHOICE}>
+                  <input
+                    type="radio"
+                    form={FORM_ID}
+                    name="paymentMethod"
+                    value="cod"
+                    defaultChecked
+                    className="mt-1 size-5 shrink-0 accent-brand"
+                  />
+                  <span className="flex-1 text-sm">
+                    <span className="block font-semibold">Cash on delivery</span>
+                    <span className="text-text-muted">Pay when your order arrives.</span>
+                  </span>
+                  <Banknote aria-hidden="true" className="size-5 shrink-0 text-brand" />
+                </label>
+              </Panel>
+              <Panel title="Order note">
+                <form id={FORM_ID} {...previewSubmit(placeOrder)}>
+                  <TextAreaField label="Anything we should know?" name="note" maxLength={500} />
+                </form>
+              </Panel>
+          </div>
+          </div>
         </div>
         <div className="space-y-6">
           <Panel title="Your order">

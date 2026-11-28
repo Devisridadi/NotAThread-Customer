@@ -60,14 +60,14 @@ export function RequestList({ requests, deliveredRefs }: RequestListProps) {
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
           {shown.map((request) => {
             const status = deliveredRefs.includes(request.ref)
               ? { label: 'Delivered', tone: 'success' as const }
               : REQUEST_STATUS[request.status];
             const quotation = request.latestQuotation;
             return (
-              <li key={request.id}>
+              <li key={request.id} className="grid">
                 <Link
                   href={routes.customOrders.detail(request.ref)}
                   className="flex items-center gap-4 rounded-3xl border border-border bg-surface p-4 transition hover:border-brand hover:shadow-lg sm:p-5"

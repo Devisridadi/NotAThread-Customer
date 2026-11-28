@@ -10,9 +10,7 @@ export default async function NotificationsPage() {
   return (
     <>
       <PageHeader title="Notifications" description="Updates about your orders and requests." />
-      <div className="max-w-3xl">
-        <NotificationList notifications={notifications} />
-      </div>
+      <NotificationList notifications={notifications} />
     </>
   );
 }

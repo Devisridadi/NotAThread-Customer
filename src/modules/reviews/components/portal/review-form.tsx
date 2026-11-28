@@ -81,7 +81,7 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
         title={review ? 'Edit your review' : 'Write a review'}
         description="Share how your piece turned out."
       />
-      <div className="max-w-3xl space-y-4">
+      <div className="space-y-4">
         {requested && !match && (
           <Notice>
             {named
@@ -101,9 +101,12 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
             }
           />
         ) : (
-          <form {...previewSubmit(() => setSent(true))} className="space-y-6">
+          <form
+            {...previewSubmit(() => setSent(true))}
+            className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] @7xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)]"
+          >
             <Panel title="Your item">
-              <fieldset className="space-y-3">
+              <fieldset className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
                 <legend className="sr-only">Item to review</legend>
                 {open.map((target) => (
                   <label
@@ -131,22 +134,24 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
                 ))}
               </fieldset>
             </Panel>
-            {/* The key clears the answers when another item is chosen. */}
-            <Panel key={selected} title="Your review" description="You can edit it until it is approved.">
-              <div className="space-y-5">
-                <RatingInput initial={review?.rating} />
-                <TextAreaField label="Review" name="body" rows={5} maxLength={2000} defaultValue={review?.body} required />
-                <PhotoPicker
-                  label="Photos of your piece"
-                  maxFiles={MAX_PHOTOS}
-                  initial={review?.images.map((file) => ({ url: file.url, name: file.alt ?? 'Review photo' }))}
-                />
-              </div>
-            </Panel>
-            <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
-              {review ? 'Save changes' : 'Send review'}
-            </button>
-            <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
+            <div className="space-y-6">
+              {/* The key clears the answers when another item is chosen. */}
+              <Panel key={selected} title="Your review" description="You can edit it until it is approved.">
+                <div className="space-y-5">
+                  <RatingInput initial={review?.rating} />
+                  <TextAreaField label="Review" name="body" rows={5} maxLength={2000} defaultValue={review?.body} required />
+                  <PhotoPicker
+                    label="Photos of your piece"
+                    maxFiles={MAX_PHOTOS}
+                    initial={review?.images.map((file) => ({ url: file.url, name: file.alt ?? 'Review photo' }))}
+                  />
+                </div>
+              </Panel>
+              <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
+                {review ? 'Save changes' : 'Send review'}
+              </button>
+              <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
+            </div>
           </form>
         )}
       </div>

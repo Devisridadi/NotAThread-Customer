@@ -69,8 +69,8 @@ export function CartView({ lines }: { lines: CartLine[] }) {
           }
         />
       ) : (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <ul className="space-y-3">
+        <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_20rem] @7xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,28rem),1fr))] gap-3">
             {items.map((line, index) => (
               <li key={line.item.id} className="flex gap-4 rounded-3xl border border-border bg-surface p-4">
                 <Media
@@ -119,7 +119,7 @@ export function CartView({ lines }: { lines: CartLine[] }) {
               </li>
             ))}
           </ul>
-          <section aria-labelledby="cart-summary-title" className="rounded-3xl border border-border bg-surface p-5 xl:sticky xl:top-24">
+          <section aria-labelledby="cart-summary-title" className="rounded-3xl border border-border bg-surface p-5 @3xl:sticky @3xl:top-24">
             <h2 id="cart-summary-title" className="mb-4 text-2xl font-semibold text-brand">
               Summary
             </h2>

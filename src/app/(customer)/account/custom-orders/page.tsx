@@ -12,7 +12,7 @@ export default async function CustomOrdersPage() {
   const deliveredRefs = orders.filter((order) => order.status === 'delivered').map((order) => order.ref);
 
   return (
-    <div className="max-w-3xl">
+    <>
       <PageHeader
         title="Custom orders"
         description="Your custom and bulk requests and their quotations."
@@ -26,6 +26,6 @@ export default async function CustomOrdersPage() {
         }
       />
       <RequestList requests={requests} deliveredRefs={deliveredRefs} />
-    </div>
+    </>
   );
 }

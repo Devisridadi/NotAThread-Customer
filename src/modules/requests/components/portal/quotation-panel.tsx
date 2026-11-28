@@ -35,8 +35,8 @@ export function QuotationPanel({ quotations, awaitingReply }: QuotationPanelProp
   return (
     <Panel title="Quotation" description={`Version ${latest.version} · ${QUOTATION_STATUS_LABELS[latest.status]}`}>
       <div className="space-y-4">
-        <p className="text-sm">{latest.description}</p>
-        {latest.customerNote && <p className="text-sm text-text-muted">{latest.customerNote}</p>}
+        <p className="max-w-[70ch] text-sm">{latest.description}</p>
+        {latest.customerNote && <p className="max-w-[70ch] text-sm text-text-muted">{latest.customerNote}</p>}
         <SummaryList rows={amountRows(latest)} />
         <p className="text-sm text-text-muted">
           {latest.sentAt && `Sent ${formatDate(latest.sentAt)}`}

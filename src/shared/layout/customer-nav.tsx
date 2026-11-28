@@ -37,10 +37,11 @@ export function CustomerNav() {
     pathname === href || (href !== routes.account.profile() && pathname.startsWith(`${href}/`));
 
   return (
-    <nav aria-label="Account" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+    // On large screens the column runs the whole height, and the menu in it stays in view while scrolling.
+    <nav aria-label="Account" className="min-w-0 lg:border-r lg:border-border lg:bg-surface/60">
       <ul
         ref={listRef}
-        className="relative -mx-5 flex gap-2 overflow-x-auto px-5 py-1.5 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0"
+        className="relative flex gap-2 overflow-x-auto px-4 py-1.5 sm:px-6 lg:sticky lg:top-[calc(4rem+1px)] lg:h-[calc(100dvh-4rem-1px)] lg:flex-col lg:gap-1 lg:overflow-x-hidden lg:overflow-y-auto lg:px-3 lg:py-5 2xl:pl-9"
       >
         {CUSTOMER_NAV.map((link) => {
           const active = isActive(link.href);
@@ -62,7 +63,7 @@ export function CustomerNav() {
             </li>
           );
         })}
-        <li className="shrink-0 lg:mt-3 lg:border-t lg:border-border lg:pt-3">
+        <li className="shrink-0 lg:mt-auto lg:border-t lg:border-border lg:pt-3">
           <Link href={routes.auth.login()} className={`${ITEM} text-text-muted hover:text-brand`}>
             <LogOut aria-hidden="true" className="size-4" />
             Sign out
