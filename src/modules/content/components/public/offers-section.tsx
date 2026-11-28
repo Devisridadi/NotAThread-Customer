@@ -48,9 +48,6 @@ export function OffersSection({ offers, heading, accent }: OffersSectionProps) {
               sizes="19rem"
               className="absolute right-5 top-6 h-auto w-64 max-w-[40%] max-sm:bottom-6 max-sm:top-auto max-sm:max-w-[28%]"
             />
-            <svg aria-hidden="true" viewBox="0 0 800 300" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full text-hero-peach">
-              <ellipse cx="660" cy="150" rx="250" ry="70" transform="rotate(-14 660 150)" fill="none" stroke="currentColor" strokeOpacity="0.4" vectorEffect="non-scaling-stroke" />
-            </svg>
             <h3 className={`${SERIF} relative text-[clamp(2.25rem,4vw,2.875rem)] leading-tight sm:max-w-[56%]`}>{first.title}</h3>
             <p className="relative leading-relaxed text-hero-sand/90 sm:max-w-[52%]">{first.description}</p>
             <div className="relative space-y-3">
