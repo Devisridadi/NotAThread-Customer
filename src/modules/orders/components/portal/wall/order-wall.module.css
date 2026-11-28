@@ -39,7 +39,8 @@
   gap: 2rem;
   width: max-content;
   min-width: 100%;
-  min-height: min(60dvh, 32rem);
+  /* Reaches towards the bottom of the screen. */
+  min-height: max(28rem, calc(100dvh - 24rem));
   padding: 0 1.5rem 3rem;
 }
 @media (min-width: 64rem) {

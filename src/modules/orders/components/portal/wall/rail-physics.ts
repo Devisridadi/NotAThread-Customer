@@ -11,7 +11,7 @@ const MAX_ANGLE = 10;
 /** Higher values swing faster. */
 const STIFFNESS = 2800;
 /** Higher values come to rest sooner. */
-const DAMPING = 1.5;
+const DAMPING = 2.2;
 
 interface Frame {
   /** Stays on the rail and slides along it. */
@@ -60,7 +60,7 @@ export function createRail(list: HTMLElement): Rail {
       const stiffness = STIFFNESS / Math.max(frame.body.offsetHeight * 0.7, 80);
       frame.speed += (-stiffness * (frame.angle - frame.lean) - DAMPING * frame.speed) * seconds;
       frame.angle = clamp(frame.angle + frame.speed * seconds, -MAX_ANGLE, MAX_ANGLE);
-      if (Math.abs(frame.speed) > 0.08 || Math.abs(frame.angle - frame.lean) > 0.04) moving = true;
+      if (Math.abs(frame.speed) > 0.2 || Math.abs(frame.angle - frame.lean) > 0.08) moving = true;
       else {
         frame.speed = 0;
         frame.angle = frame.lean;

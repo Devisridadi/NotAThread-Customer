@@ -17,7 +17,7 @@ const DROPS = [40, 88, 28, 104, 56, 72];
 /** Shapes for frames that have no photograph. */
 const SHAPES = [0.8, 1, 1.25];
 /** How long each frame stays lit while the wall moves by itself. */
-const TOUR_MS = 3200;
+const TOUR_MS = 4000;
 
 const finish = (order: Order) =>
   order.status === 'delivered' ? 'delivered' : order.status === 'cancelled' ? 'cancelled' : 'active';
