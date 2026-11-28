@@ -39,14 +39,14 @@ export default async function LandingPage() {
       <HeroSection content={hero} />
       <CollectionGrid collections={collections} heading={headings.collections} planet={planet} />
       <OrbitSeam side="left" bodies={drift(5, 2)} />
-      <FeaturedProducts products={products} collections={collections} heading={headings.featured} backdrop={hero.backdrop} />
+      <FeaturedProducts products={products} collections={collections} heading={headings.featured} />
       <OrbitSeam side="right" bodies={drift(0, 3)} />
       <CustomiseSection content={content.customise} heading={headings.customise} />
       <OrbitSeam side="left" bodies={drift(6, 4)} />
       <StorySection story={content.story} />
       <ProcessSection paths={content.processPaths} heading={headings.process} />
       <OrbitSeam side="right" bodies={drift(8, 7)} />
-      <GallerySection items={content.gallery} heading={headings.gallery} backdrop={hero.backdrop} />
+      <GallerySection items={content.gallery} heading={headings.gallery} />
       <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
       <OrbitSeam side="left" bodies={drift(1, 3)} />
       <BulkSection content={content.bulk} heading={headings.bulk} pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)} />

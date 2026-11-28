@@ -1,10 +1,9 @@
 import type { SectionHeading as Heading } from '@nat/contracts/content/landing';
-import type { Collection, FileRef, Product } from '@nat/contracts/entities';
+import type { Collection, Product } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { formatInr } from '@/shared/lib/format';
-import { GalaxyBackdrop } from '@/shared/ui/galaxy-backdrop';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { Reveal } from '@/shared/ui/reveal';
 import { SectionHeading } from '@/shared/ui/section-heading';
@@ -12,10 +11,6 @@ import { BUTTON_LINE, BUTTON_SAND, SECTION_SPACE, SERIF, SHELL, TEXT_LINK } from
 
 /** The small pictures take turns: arch, circle, square. */
 const SHAPES = ['rounded-b-md rounded-t-full', 'rounded-full', 'rounded-md'] as const;
-
-/** Each frame looks into a different part of the galaxy: the large one first, then the small ones. */
-const LARGE_VIEW = 'origin-[82%_66%] scale-[1.7]';
-const SMALL_VIEWS = ['origin-[68%_32%] scale-[2.2]', 'origin-[20%_40%] scale-[2]', 'origin-[62%_62%] scale-[2.2]'] as const;
 
 function priceLabel(product: Product): string {
   if (product.fulfilmentType === 'quotation_only' || product.variants.length === 0) return 'Price on quotation';
@@ -45,11 +40,9 @@ interface FeaturedProductsProps {
   products: Product[];
   collections: Collection[];
   heading: Heading;
-  /** The galaxy artwork shown behind each cut-out piece. */
-  backdrop: FileRef;
 }
 
-export function FeaturedProducts({ products, collections, heading, backdrop }: FeaturedProductsProps) {
+export function FeaturedProducts({ products, collections, heading }: FeaturedProductsProps) {
   const [first, ...rest] = products;
   const category = (product: Product) => collections.find((item) => item.id === product.collectionId)?.name;
   const meta = (product: Product) => [category(product), availability(product)].filter(Boolean).join(' · ');
@@ -76,7 +69,6 @@ export function FeaturedProducts({ products, collections, heading, backdrop }: F
                     image={first.images[0] ?? null}
                     sizes="(min-width: 1024px) 46rem, 100vw"
                     className="h-72 w-full rounded-md sm:h-[clamp(18rem,62vh,33rem)]"
-                    backdrop={<GalaxyBackdrop image={backdrop} className={LARGE_VIEW} />}
                     decorative
                   />
                   <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -99,7 +91,6 @@ export function FeaturedProducts({ products, collections, heading, backdrop }: F
                       sizes="(min-width: 640px) 16rem, 24rem"
                       className={`size-44 shrink-0 ${SHAPES[index % SHAPES.length]}`}
                       imageClassName="object-[center_62%]"
-                      backdrop={<GalaxyBackdrop image={backdrop} className={SMALL_VIEWS[index % SMALL_VIEWS.length]!} />}
                       decorative
                     />
                     <div className="flex min-w-0 flex-col gap-1">

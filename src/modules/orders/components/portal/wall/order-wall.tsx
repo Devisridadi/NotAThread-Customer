@@ -242,7 +242,7 @@ export function OrderWall({ orders, images }: OrderWallProps) {
                       <span aria-hidden="true" className={styles.lamp} />
                       <span aria-hidden="true" className={styles.glow} />
                       <span className={styles.mat}>
-                        <Media image={image} tone={index} sizes="22rem" className={styles.print!} decorative eager={index < 3} />
+                        <Media image={image} tone={index} sizes="22rem" className={styles.print!} decorative eager={index < 6} />
                       </span>
                     </span>
                     <span className={styles.tag}>

@@ -1,7 +1,5 @@
 import type { GalleryItem, SectionHeading as Heading } from '@nat/contracts/content/landing';
-import type { FileRef } from '@nat/contracts/entities';
 import Image from 'next/image';
-import { GalaxyBackdrop } from '@/shared/ui/galaxy-backdrop';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { SECTION_SPACE, SHELL } from '@/shared/ui/theme';
@@ -13,10 +11,9 @@ const SIZES = '(min-width: 1024px) 40rem, (min-width: 640px) 70vw, 130vw';
 interface GallerySectionProps {
   items: GalleryItem[];
   heading: Heading;
-  backdrop: FileRef;
 }
 
-export function GallerySection({ items, heading, backdrop }: GallerySectionProps) {
+export function GallerySection({ items, heading }: GallerySectionProps) {
   if (items.length === 0) return null;
   const photos = items.filter((item) => !item.cutout);
 
@@ -28,17 +25,16 @@ export function GallerySection({ items, heading, backdrop }: GallerySectionProps
           {items.map((item) => (
             <li key={item.id} className="mb-5 break-inside-avoid">
               {item.cutout ? (
-                <figure className="relative flex h-80 items-center justify-center overflow-hidden rounded-md">
-                  <GalaxyBackdrop image={backdrop} className="scale-150" />
+                <figure className="flex h-80 flex-col items-center justify-center gap-4">
                   <Image
                     src={item.image.url}
                     alt={item.image.alt ?? ''}
                     width={item.image.width ?? 660}
                     height={item.image.height ?? 450}
                     sizes="20rem"
-                    className="relative h-auto max-h-[82%] w-3/4 object-contain"
+                    className="h-auto max-h-[82%] w-3/4 object-contain"
                   />
-                  <figcaption className="absolute bottom-4 left-5 text-sm [text-shadow:0_1px_8px_var(--color-hero-black)]">
+                  <figcaption className="text-sm [text-shadow:0_1px_8px_var(--color-hero-black)]">
                     {item.caption}
                   </figcaption>
                 </figure>
