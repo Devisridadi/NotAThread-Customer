@@ -68,7 +68,7 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
                   <PhotoFrame
                     image={first.images[0] ?? null}
                     sizes="(min-width: 1024px) 46rem, 100vw"
-                    className="h-[clamp(18rem,62vh,33rem)] w-full rounded-md"
+                    className="h-72 w-full rounded-md sm:h-[clamp(18rem,62vh,33rem)]"
                     decorative
                   />
                   <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">

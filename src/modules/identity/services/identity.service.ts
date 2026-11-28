@@ -1,5 +1,5 @@
 import type { Address, FileRef, User } from '@nat/contracts/entities';
-import { photo } from '@/shared/lib/photos';
+import { cutout } from '@/shared/lib/photos';
 
 /*
  * SAMPLE DATA (not a real person or address). Replace the bodies with calls to
@@ -50,7 +50,7 @@ export interface AuthPanelContent {
 const AUTH_PANEL: AuthPanelContent = {
   title: 'Handmade pieces, made for you',
   points: ['Follow your orders and custom requests', 'Save the pieces you love', 'Keep your delivery addresses ready'],
-  image: photo('studio-craft', 1200, 896, 'Hands trimming a tufted rug on a wooden frame beside yarn cones'),
+  image: cutout('rug-web-hero', 'Round tufted character rug'),
 };
 
 export async function getCurrentUser(): Promise<User> {

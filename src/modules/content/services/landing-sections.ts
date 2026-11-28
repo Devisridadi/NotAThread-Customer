@@ -1,11 +1,9 @@
 import type { LandingContent } from '@nat/contracts/content/landing';
 import { routes } from '@nat/contracts/routes';
-import { photo } from '@/shared/lib/photos';
-import { localImage } from './local-image';
+import { cutout, photo } from '@/shared/lib/photos';
 
 /*
  * SAMPLE DATA for the landing sections below the hero. The admin will manage it later.
- * The cut-outs come from the approved hero mock-up.
  */
 export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> = {
   headings: {
@@ -70,10 +68,10 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
     ],
     cta: { label: 'Start your custom order', href: routes.customOrders.new() },
     images: [
-      photo('custom-portrait', 896, 1200, 'Example of a tufted line portrait of a couple'),
+      cutout('frame-jersey-seven', 'Example of a framed tufted jersey'),
       photo('detail-pet', 1000, 1100, 'Example of a tufted pet portrait'),
     ],
-    accent: localImage('hero/orbit/violet-bloom.webp', 591, 474, ''),
+    accent: cutout('rug-web-hero', ''),
   },
   story: {
     eyebrow: 'Behind the threads',
@@ -87,22 +85,22 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
       {
         title: 'Tufting',
         caption: 'The design is drawn on stretched cloth and filled with yarn.',
-        image: photo('studio-craft', 1200, 896, 'Hands trimming a tufted rug on a wooden frame beside yarn cones'),
+        image: cutout('rug-biscuit', 'Tufted biscuit-shaped rug'),
       },
       {
         title: 'Yarn',
         caption: 'Colours are chosen to suit each piece.',
-        image: photo('detail-yarn', 1100, 1100, 'Cones of plum, cream, tan and lavender yarn beside a tufting frame'),
+        image: cutout('frame-bow-mirror', 'Tufted mirror frame with a pink bow'),
       },
       {
         title: 'Carving',
         caption: 'The pile is trimmed so each shape has its own edge.',
-        image: photo('detail-rug', 1200, 900, 'Carved edges between plum, lavender and cream yarn'),
+        image: cutout('rug-web-hero', 'Round tufted rug with raised web lines'),
       },
       {
         title: 'Finishing',
         caption: 'Borders and raised details are shaped by hand.',
-        image: photo('detail-wedding', 1100, 1100, 'Raised rings inside a floral border'),
+        image: cutout('wedding-monogram', 'Raised initials and flowers inside a tufted border'),
       },
     ],
   },
@@ -136,43 +134,43 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
       cutout: false,
     },
     {
-      id: 'sample-gallery-ruby',
-      caption: 'Flower piece',
-      image: localImage('hero/orbit/ruby-bloom.webp', 684, 450, 'Flower-shaped tufted piece in ruby and blush'),
+      id: 'sample-gallery-panda',
+      caption: 'Spectacle holder',
+      image: cutout('mini-panda-holder', 'Tufted panda holder with spectacles'),
       cutout: true,
     },
     {
       id: 'sample-gallery-rug',
       caption: 'Custom rug',
-      image: photo('detail-rug', 1200, 900, 'Flowing wave rug seen up close'),
-      cutout: false,
+      image: cutout('rug-web-hero', 'Round tufted character rug'),
+      cutout: true,
     },
     {
       id: 'sample-gallery-wedding',
       caption: 'Wedding gift',
-      image: photo('wedding-rug', 1200, 896, 'Wedding rug with dried flowers beside it'),
-      cutout: false,
-    },
-    {
-      id: 'sample-gallery-portrait',
-      caption: 'Personalised portrait',
-      image: photo('custom-portrait', 896, 1200, 'Line portrait of a couple in a warm room'),
-      cutout: false,
-    },
-    {
-      id: 'sample-gallery-wave',
-      caption: 'Wave piece',
-      image: localImage('hero/orbit/wave-rug.webp', 660, 423, 'Square tufted piece with olive and blush waves'),
+      image: cutout('wedding-monogram', 'Tufted couple monogram'),
       cutout: true,
     },
     {
-      id: 'sample-gallery-room',
-      caption: 'Living room rug',
-      image: photo('hero-rug', 1376, 768, 'Large wave rug in a sunlit room'),
-      cutout: false,
+      id: 'sample-gallery-pads',
+      caption: 'Desk mats',
+      image: cutout('mini-game-pads', 'Tufted game controller mats'),
+      cutout: true,
+    },
+    {
+      id: 'sample-gallery-frame',
+      caption: 'Framed keepsake',
+      image: cutout('frame-jersey-seven', 'Framed tufted jersey'),
+      cutout: true,
+    },
+    {
+      id: 'sample-gallery-biscuit',
+      caption: 'Shaped rug',
+      image: cutout('rug-biscuit', 'Tufted biscuit-shaped rug'),
+      cutout: true,
     },
   ],
-  offerAccent: localImage('hero/orbit/violet-bloom.webp', 591, 474, ''),
+  offerAccent: cutout('rug-biscuit', ''),
   bulk: {
     audiences: [
       'Wedding planners',

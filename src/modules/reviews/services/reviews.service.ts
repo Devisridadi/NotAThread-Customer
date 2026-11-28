@@ -1,6 +1,6 @@
 import type { FeaturedReview } from '@nat/contracts/content/landing';
 import type { Review } from '@nat/contracts/entities';
-import { photo } from '@/shared/lib/photos';
+import { cutout, photo } from '@/shared/lib/photos';
 
 /*
  * SAMPLE DATA, not real customer feedback. Replace with approved, admin-featured reviews
@@ -24,18 +24,18 @@ const MINE: Review[] = [
   {
     id: 'sample-my-review-1',
     userDisplayName: 'Sample Customer',
-    productId: 'prd-heirloom-occasion-gift-hamper',
+    productId: 'prd-panda-spectacle-holder',
     orderId: 'order-NAT-ORD-000104',
     rating: 4,
     body: 'Sample review that is waiting for approval.',
-    images: [photo('detail-yarn', 1100, 1100, 'Photo attached to the review')],
+    images: [cutout('rug-web-hero', 'Photo attached to the review')],
     status: 'pending',
     createdAt: '2026-10-12T09:00:00Z',
   },
   {
     id: 'sample-my-review-2',
     userDisplayName: 'Sample Customer',
-    productId: 'prd-solstice-sculpted-wave-rug',
+    productId: 'prd-biscuit-rug',
     orderId: 'order-NAT-ORD-000104',
     rating: 5,
     body: 'Sample review that is already published.',

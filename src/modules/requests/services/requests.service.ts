@@ -1,6 +1,6 @@
 import type { CustomOrder, FileRef, IsoDateTime, QuotationVersion, Uuid } from '@nat/contracts/entities';
 import type { CustomOrderStatus, QuotationStatus, Role } from '@nat/contracts/enums';
-import { photo } from '@/shared/lib/photos';
+import { cutout, photo } from '@/shared/lib/photos';
 
 /*
  * SAMPLE DATA (requests, messages and amounts are placeholders). Replace the bodies with calls to
@@ -124,7 +124,7 @@ const REQUESTS: CustomRequestDetail[] = [
     [
       message('m1', 'admin', 'Sample message: would a smaller size work for you?', '2026-11-24T10:05:00Z'),
       message('m2', 'customer', 'Sample reply: yes, 2 ft x 2 ft is fine.', '2026-11-25T06:30:00Z', [
-        photo('detail-yarn', 1100, 1100, 'Yarn colours attached to the message'),
+        cutout('frame-bow-mirror', 'Colour example attached to the message'),
       ]),
       message('m3', 'admin', 'Sample message: I have sent an updated quotation.', '2026-11-27T10:02:00Z'),
     ],

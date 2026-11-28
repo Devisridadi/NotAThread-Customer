@@ -9,8 +9,8 @@ export interface CartEntry {
 }
 
 const CART: CartEntry[] = [
-  { productId: 'prd-vow-botanical-wedding-rug', variantId: 'var-vow-botanical-wedding-rug', quantity: 1 },
-  { productId: 'prd-heirloom-occasion-gift-hamper', variantId: 'var-heirloom-occasion-gift-hamper', quantity: 2 },
+  { productId: 'prd-couple-monogram-wedding-piece', variantId: 'var-couple-monogram-wedding-piece', quantity: 1 },
+  { productId: 'prd-panda-spectacle-holder', variantId: 'var-panda-spectacle-holder', quantity: 2 },
 ];
 
 export async function getCartEntries(): Promise<CartEntry[]> {
@@ -28,7 +28,7 @@ export interface CartIssues {
 export async function getCartIssues(sample: string | null): Promise<CartIssues> {
   if (sample !== 'issues') return { unavailableVariantIds: [], previousPricePaise: {} };
   return {
-    unavailableVariantIds: ['var-heirloom-occasion-gift-hamper'],
-    previousPricePaise: { 'var-vow-botanical-wedding-rug': 699900 },
+    unavailableVariantIds: ['var-panda-spectacle-holder'],
+    previousPricePaise: { 'var-couple-monogram-wedding-piece': 699900 },
   };
 }

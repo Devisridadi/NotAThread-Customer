@@ -1,5 +1,6 @@
 import { routes } from '@nat/contracts/routes';
 import Image from 'next/image';
+import { isCutout } from '@/shared/lib/photos';
 import type { ReactNode } from 'react';
 import { formatDate } from '@/shared/lib/format';
 import { BackLink } from '@/shared/ui/back-link';
@@ -69,7 +70,7 @@ export function RequestDetail({ detail, collectionName, progress }: RequestDetai
                       width={112}
                       height={112}
                       sizes="7rem"
-                      className="size-28 rounded-2xl border border-border object-cover"
+                      className={`size-28 rounded-2xl border border-border ${isCutout(file) ? 'bg-hero-plum object-contain p-1' : 'object-cover'}`}
                     />
                   </li>
                 ))}

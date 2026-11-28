@@ -43,7 +43,7 @@ export function StorySection({ story }: { story: StoryContent }) {
                 <PhotoFrame
                   image={first.image}
                   sizes="(min-width: 1024px) 46rem, 100vw"
-                  className="h-[clamp(18rem,64vh,34rem)] w-full rounded-md"
+                  className="h-72 w-full rounded-md sm:h-[clamp(18rem,64vh,34rem)]"
                 />
                 <Caption frame={first} />
               </figure>

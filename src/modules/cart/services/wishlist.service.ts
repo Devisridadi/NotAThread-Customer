@@ -2,9 +2,9 @@ import type { Uuid } from '@nat/contracts/entities';
 
 /* SAMPLE DATA. Replace with a call to GET /wishlist/items once the API exists. */
 const WISHLIST: Uuid[] = [
-  'prd-vow-botanical-wedding-rug',
+  'prd-couple-monogram-wedding-piece',
   'prd-golden-soul-pet-portrait',
-  'prd-heirloom-occasion-gift-hamper',
+  'prd-panda-spectacle-holder',
 ];
 
 export async function getWishlistProductIds(): Promise<Uuid[]> {

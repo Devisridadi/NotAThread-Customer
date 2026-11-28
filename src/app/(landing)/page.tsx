@@ -49,7 +49,7 @@ export default async function LandingPage() {
       <GallerySection items={content.gallery} heading={headings.gallery} backdrop={hero.backdrop} />
       <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
       <OrbitSeam side="left" bodies={drift(1, 3)} />
-      <BulkSection content={content.bulk} heading={headings.bulk} pieces={hero.orbiters} />
+      <BulkSection content={content.bulk} heading={headings.bulk} pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)} />
       <Testimonials reviews={reviews} heading={headings.reviews} />
       <OrbitSeam side="right" bodies={drift(5, 2)} />
       <ContactSection settings={settings} heading={headings.contact} />

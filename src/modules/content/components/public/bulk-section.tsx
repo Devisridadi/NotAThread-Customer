@@ -7,7 +7,7 @@ import { BrandStar } from '@/shared/ui/brand-star';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { BUTTON_SAND, SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
 
-/** Where each hero piece rests on the rings, in the order of the hero's orbit. */
+/** Where each piece rests on the rings. */
 const SPOTS = [
   'left-[4%] top-[13%] w-[36%]',
   'left-[7%] bottom-[9%] w-[34%]',
@@ -15,7 +15,7 @@ const SPOTS = [
   'right-[1%] bottom-[16%] w-[38%]',
 ];
 
-/** Many pieces around one star: the hero's orbit, held still. It shares the hero's image files. */
+/** Many pieces around one star: an orbit like the hero's, held still. */
 function PieceOrbit({ pieces }: { pieces: FileRef[] }) {
   return (
     <div aria-hidden="true" className="relative mx-auto hidden aspect-square w-full max-w-[34rem] lg:block">
@@ -31,7 +31,7 @@ function PieceOrbit({ pieces }: { pieces: FileRef[] }) {
           alt=""
           width={piece.width ?? 660}
           height={piece.height ?? 450}
-          unoptimized
+          sizes="13rem"
           className={`absolute h-auto ${SPOTS[index]}`}
         />
       ))}

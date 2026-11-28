@@ -1,5 +1,6 @@
 import type { FileRef } from '@nat/contracts/entities';
 import Image from 'next/image';
+import { isCutout } from '@/shared/lib/photos';
 import { BrandStar } from './brand-star';
 
 interface PhotoFrameProps {
@@ -9,15 +10,20 @@ interface PhotoFrameProps {
   /** Must give the box a size, and may shape it. */
   className: string;
   imageClassName?: string;
+  /** Room around a cut-out. Replace it where something overlaps the box. */
+  cutoutClassName?: string;
   /** Use when nearby text already names the subject. */
   decorative?: boolean;
 }
 
 /**
- * A photograph filling a shaped box, under a faint plum wash that ties daylight pictures to the
- * galaxy. The wash is a plain overlay: blend modes make scrolling heavy on weak graphics chips.
+ * An image in a shaped box. A photograph fills it, under a faint plum wash that ties daylight
+ * pictures to the galaxy. A cut-out sits whole on plum, clear of curved edges, and ignores
+ * `imageClassName`. The wash is a plain overlay: blend modes make scrolling heavy on weak graphics chips.
  */
-export function PhotoFrame({ image, sizes, className, imageClassName = '', decorative = false }: PhotoFrameProps) {
+export function PhotoFrame({ image, sizes, className, imageClassName = '', cutoutClassName = 'p-[11%]', decorative = false }: PhotoFrameProps) {
+  const whole = image !== null && isCutout(image);
+
   return (
     <span className={`relative block overflow-hidden ${image ? 'bg-hero-plum' : 'bg-hero-black'} ${className}`}>
       {image ? (
@@ -27,9 +33,9 @@ export function PhotoFrame({ image, sizes, className, imageClassName = '', decor
             alt={decorative ? '' : (image.alt ?? '')}
             fill
             sizes={sizes}
-            className={`object-cover ${imageClassName}`}
+            className={whole ? `object-contain ${cutoutClassName}` : `object-cover ${imageClassName}`}
           />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-hero-plum/[0.14]" />
+          {!whole && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-hero-plum/[0.14]" />}
         </>
       ) : (
         <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-3 text-center">

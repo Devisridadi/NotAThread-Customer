@@ -13,15 +13,15 @@ function collection(sortOrder: number, slug: string, name: string, description: 
 
 const COLLECTIONS: Collection[] = [
   collection(1, 'wedding', 'Wedding', 'Couple monograms, names and floral borders spun in wool.',
-    cutout('wedding-monogram', 1400, 889, 'Tufted wedding monogram reading S and S, Sai and Sravani, with a floral border')),
+    cutout('wedding-monogram', 'Tufted wedding monogram reading S and S, Sai and Sravani, with a floral border')),
   collection(2, 'custom-frames', 'Custom Frames', 'Framed tufted artwork and mirrors, made around your idea.',
-    cutout('frame-jersey-seven', 974, 1400, 'Framed tufted jersey with a blue number seven and the words Thank You Thala')),
+    cutout('frame-jersey-seven', 'Framed tufted jersey with a blue number seven and the words Thank You Thala')),
   collection(3, 'pet-portraits', 'Custom Pet Portraits', 'Every whisker, ear tilt and soulful gaze held in yarn.',
     photo('pet-portrait', 896, 1200, 'Tufted portrait of a golden retriever on a plum background')),
   collection(4, 'mini-crafts', 'Mini Crafts', 'Small tufted pieces for desks, bags and gifting.',
-    cutout('mini-panda-holder', 1400, 708, 'Tufted panda face holder with a pair of spectacles resting on it')),
+    cutout('mini-panda-holder', 'Tufted panda face holder with a pair of spectacles resting on it')),
   collection(5, 'custom-rugs', 'Custom Rugs', 'Sculpted rugs in the shapes and characters you love.',
-    cutout('rug-web-hero', 1206, 1232, 'Round tufted rug showing a red masked hero in front of a web')),
+    cutout('rug-web-hero', 'Round tufted rug showing a red masked hero in front of a web')),
 ];
 
 function product(
@@ -73,28 +73,23 @@ function piece(slug: string, name: string, collectionSlug: string, image: FileRe
 }
 
 const PRODUCTS: Product[] = [
-  piece('couple-monogram-wedding-piece', 'Couple Monogram Piece', 'wedding',
-    cutout('wedding-monogram', 1400, 889, 'Couple Monogram Piece')),
-  piece('framed-jersey-tribute', 'Framed Jersey Tribute', 'custom-frames',
-    cutout('frame-jersey-seven', 974, 1400, 'Framed Jersey Tribute')),
-  piece('bow-mirror-frame', 'Bow Mirror Frame', 'custom-frames',
-    cutout('frame-bow-mirror', 1115, 1147, 'Bow Mirror Frame')),
-  piece('panda-spectacle-holder', 'Panda Spectacle Holder', 'mini-crafts',
-    cutout('mini-panda-holder', 1400, 708, 'Panda Spectacle Holder')),
-  piece('game-controller-mats', 'Game Controller Mats', 'mini-crafts',
-    cutout('mini-game-pads', 1400, 428, 'Game Controller Mats')),
-  piece('web-hero-round-rug', 'Web Hero Round Rug', 'custom-rugs',
-    cutout('rug-web-hero', 1206, 1232, 'Web Hero Round Rug')),
-  piece('biscuit-rug', 'Biscuit Rug', 'custom-rugs',
-    cutout('rug-biscuit', 1400, 732, 'Biscuit Rug')),
-  product('solstice-sculpted-wave-rug', 'Solstice Sculpted Wave Rug', 'custom-rugs', 'made_to_order', 8999,
-    photo('hero-rug', 1376, 768, 'Solstice Sculpted Wave Rug')),
-  product('vow-botanical-wedding-rug', 'Vow & Botanical Wedding Rug', 'wedding', 'made_to_order', 7499,
-    photo('wedding-rug', 1200, 896, 'Vow and Botanical Wedding Rug')),
+  // Featured on the landing and home pages, in this order. Their prices are samples.
+  product('biscuit-rug', 'Biscuit Rug', 'custom-rugs', 'made_to_order', 8999,
+    cutout('rug-biscuit', 'Biscuit Rug')),
+  product('couple-monogram-wedding-piece', 'Couple Monogram Piece', 'wedding', 'made_to_order', 7499,
+    cutout('wedding-monogram', 'Couple Monogram Piece')),
   product('golden-soul-pet-portrait', 'Golden Soul Pet Portrait', 'pet-portraits', 'quotation_only', null,
     photo('pet-portrait', 896, 1200, 'Golden Soul Pet Portrait')),
-  product('heirloom-occasion-gift-hamper', 'The Heirloom Occasion Hamper', 'mini-crafts', 'ready_made', 3499,
-    null), // no hamper photograph yet
+  product('panda-spectacle-holder', 'Panda Spectacle Holder', 'mini-crafts', 'ready_made', 3499,
+    cutout('mini-panda-holder', 'Panda Spectacle Holder')),
+  piece('framed-jersey-tribute', 'Framed Jersey Tribute', 'custom-frames',
+    cutout('frame-jersey-seven', 'Framed Jersey Tribute')),
+  piece('bow-mirror-frame', 'Bow Mirror Frame', 'custom-frames',
+    cutout('frame-bow-mirror', 'Bow Mirror Frame')),
+  piece('game-controller-mats', 'Game Controller Mats', 'mini-crafts',
+    cutout('mini-game-pads', 'Game Controller Mats')),
+  piece('web-hero-round-rug', 'Web Hero Round Rug', 'custom-rugs',
+    cutout('rug-web-hero', 'Web Hero Round Rug')),
 ];
 
 export async function getCollections(): Promise<Collection[]> {

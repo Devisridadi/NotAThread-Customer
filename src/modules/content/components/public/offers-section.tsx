@@ -46,7 +46,7 @@ export function OffersSection({ offers, heading, accent }: OffersSectionProps) {
               width={accent.width ?? 591}
               height={accent.height ?? 474}
               sizes="19rem"
-              className="absolute -right-8 top-4 h-auto w-72 max-w-[46%] max-sm:opacity-35"
+              className="absolute right-5 top-6 h-auto w-64 max-w-[40%] max-sm:bottom-6 max-sm:top-auto max-sm:max-w-[28%]"
             />
             <svg aria-hidden="true" viewBox="0 0 800 300" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full text-hero-peach">
               <ellipse cx="660" cy="150" rx="250" ry="70" transform="rotate(-14 660 150)" fill="none" stroke="currentColor" strokeOpacity="0.4" vectorEffect="non-scaling-stroke" />

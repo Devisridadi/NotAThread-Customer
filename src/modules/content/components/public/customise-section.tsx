@@ -13,6 +13,8 @@ function Examples({ images, accent }: { images: FileRef[]; accent: FileRef }) {
       <PhotoFrame
         image={portrait ?? null}
         sizes="(min-width: 1024px) 30rem, 80vw"
+        // Up and to the left, clear of the round picture.
+        cutoutClassName="pb-[38%] pl-[8%] pr-[28%] pt-[12%]"
         className="absolute! left-0 top-0 h-3/4 w-[68%] rounded-b-md rounded-t-full border border-hero-peach/50"
       />
       <PhotoFrame

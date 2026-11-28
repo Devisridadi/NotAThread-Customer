@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
+import { isCutout } from '@/shared/lib/photos';
 import type { AuthPanelContent } from '../../services/identity.service';
 
 interface AuthCardProps {
@@ -23,10 +24,14 @@ export function AuthCard({ title, description, panel, children }: AuthCardProps)
             fill
             sizes="(min-width: 1024px) 60vw, 1px"
             loading="eager"
-            className="object-cover"
+            // A cut-out sits whole in the room above the text.
+            className={isCutout(panel.image) ? 'object-contain px-[12%] pb-[45%] pt-[8%]' : 'object-cover'}
           />
         </div>
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/70 to-night/5" />
+        {/* Keeps the text readable over a photograph. A cut-out sits clear of the text. */}
+        {!isCutout(panel.image) && (
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/70 to-night/5" />
+        )}
         <div className="relative max-w-xl">
           <p className="font-display text-4xl font-semibold text-gold 2xl:text-5xl">{panel.title}</p>
           <ul className="mt-5 space-y-3 text-sm 2xl:text-base">

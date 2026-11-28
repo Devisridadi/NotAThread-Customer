@@ -1,6 +1,6 @@
 import type { HeroContent, HeroScenery, LandingContent, SiteSettings } from '@nat/contracts/content/landing';
 import { routes } from '@nat/contracts/routes';
-import { photo } from '@/shared/lib/photos';
+import { cutout } from '@/shared/lib/photos';
 import { LANDING_SECTIONS } from './landing-sections';
 import { localImage as image } from './local-image';
 
@@ -82,7 +82,7 @@ const HOME_HERO: HeroContent = {
   subtitle: 'Browse handmade pieces, follow your requests and manage your account.',
   primaryCta: { label: 'Continue shopping', href: routes.products.list() },
   secondaryCta: { label: 'My orders', href: routes.orders.list() },
-  image: photo('detail-rug', 1200, 900, 'Close view of a tufted rug with flowing plum, lavender and cream shapes'),
+  image: cutout('wedding-monogram', 'Tufted couple monogram with a floral border'),
 };
 
 export async function getHomeHero(): Promise<HeroContent> {
