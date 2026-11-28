@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Rocket, SeamRocket } from './thread-rocket';
 
 /*
  * One rose-gold thread travelling down the landing page. A run follows a section down its side
@@ -28,34 +29,10 @@ export function ThreadRun({ side, children }: { side: ThreadSide; children: Reac
         <span data-thread-line="" className="absolute inset-0 rounded-full" />
         {/* Its bottom edge follows the tip of the line, carrying the rocket down with it. */}
         <span data-thread-rocket="" className="absolute inset-0">
-          <Rocket />
+          <Rocket className="absolute left-1/2 top-[calc(100%-10px)] -translate-x-1/2" />
         </span>
       </span>
     </div>
-  );
-}
-
-/**
- * A small rocket at the tip of the thread, nose down, with a little flickering flame behind it.
- * Shown only while its run is being drawn (globals.css).
- */
-function Rocket() {
-  return (
-    <svg
-      viewBox="0 0 24 44"
-      fill="none"
-      className="absolute left-1/2 top-[calc(100%-7px)] h-11 w-6 -translate-x-1/2 drop-shadow-[0_0_8px_color-mix(in_srgb,var(--thread)_70%,transparent)]"
-    >
-      <g data-rocket-flame="">
-        <path d="M8.5 13 Q12 -1 15.5 13 Z" fill="var(--color-hero-peach)" fillOpacity="0.85" />
-        <path d="M10.3 13 Q12 5 13.7 13 Z" fill="var(--color-hero-sand)" />
-      </g>
-      <path d="M7 19 L2 13 L2 22 L7 27 Z M17 19 L22 13 L22 22 L17 27 Z" fill="var(--thread)" />
-      <rect x="9" y="12" width="6" height="4" rx="1" fill="color-mix(in srgb, var(--thread) 60%, var(--color-hero-black))" />
-      <path d="M12 44 C6 38 6.5 26 7 16 L17 16 C17.5 26 18 38 12 44 Z" fill="var(--color-hero-sand)" />
-      <path d="M12 44 C9.5 41.5 8.5 39 8 36.5 L16 36.5 C15.5 39 14.5 41.5 12 44 Z" fill="var(--thread)" />
-      <circle cx="12" cy="27" r="2.8" fill="var(--color-hero-lavender)" stroke="var(--thread)" strokeWidth="1" />
-    </svg>
   );
 }
 
@@ -96,8 +73,8 @@ export function ThreadSeam({ from }: { from: ThreadSide | 'centre' }) {
   return (
     <div aria-hidden="true" className="pointer-events-none relative -z-[5] h-0">
       <div
-        // Drawn from the side it starts on: right to left when mirrored or from the centre.
-        data-thread-seam={mirrored || start ? 'back' : 'on'}
+        // Drawn from where its curve starts: from the middle, the right when mirrored, else the left.
+        data-thread-seam={start ? 'centre' : mirrored ? 'back' : 'on'}
         className={`absolute left-[var(--thread-x)] right-[var(--thread-x)] ${box}`}
       >
         <svg
@@ -109,6 +86,13 @@ export function ThreadSeam({ from }: { from: ThreadSide | 'centre' }) {
           <Strands d={start ? FROM_CENTRE : ACROSS} />
         </svg>
       </div>
+      {/* Outside the line's sweeping clip, so the rocket is never cut in half. */}
+      <SeamRocket
+        d={start ? FROM_CENTRE : ACROSS}
+        viewHeight={start ? 48 : 100}
+        mirrored={mirrored}
+        className={`absolute left-[var(--thread-x)] right-[var(--thread-x)] ${box}`}
+      />
     </div>
   );
 }
@@ -143,7 +127,11 @@ function YarnBall({ className }: { className: string }) {
 export function ThreadEnd({ from }: { from: ThreadSide }) {
   return (
     <div aria-hidden="true" className="pointer-events-none relative h-24">
-      <div data-thread-seam="back" className="absolute -top-12 bottom-8 left-[var(--thread-x)] right-[var(--thread-x)]">
+      <div
+        // Drawn from the side the last run came down, as far as the ball in the middle.
+        data-thread-seam={from === 'left' ? 'ball-left' : 'ball-right'}
+        className="absolute -top-12 bottom-8 left-[var(--thread-x)] right-[var(--thread-x)]"
+      >
         <svg
           viewBox="0 0 1000 100"
           preserveAspectRatio="none"
@@ -153,6 +141,12 @@ export function ThreadEnd({ from }: { from: ThreadSide }) {
           <Strands d={TO_BALL} />
         </svg>
       </div>
+      <SeamRocket
+        d={TO_BALL}
+        viewHeight={100}
+        mirrored={from === 'left'}
+        className="absolute -top-12 bottom-8 left-[var(--thread-x)] right-[var(--thread-x)]"
+      />
       <YarnBall className="absolute bottom-0 left-1/2 size-12 -translate-x-1/2 drop-shadow-[0_0_14px_color-mix(in_srgb,var(--thread)_60%,transparent)]" />
     </div>
   );

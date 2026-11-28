@@ -139,8 +139,15 @@ export function CollectionGrid({ collections, heading, planet }: CollectionGridP
                             <span className="flex w-full justify-center">
                               <span data-rail-piece className="block w-[var(--rail-open)] shrink-0 origin-top">
                                 <Hanger />
-                                <span className="-mt-0.5 block">
+                                <span className="relative -mt-0.5 block">
                                   <Piece collection={collection} planet={planet} />
+                                  {/* On the piece itself, once it has turned to face the front. */}
+                                  <span data-rail-explore className="absolute inset-x-0 bottom-[12%] flex justify-center">
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-hero-sand/45 bg-hero-black/55 px-5 py-2 text-xs font-semibold text-hero-sand shadow-[0_8px_20px_-6px_rgb(0_0_0/0.7)]">
+                                      Explore collection
+                                      <ArrowRight aria-hidden="true" className="size-3.5" />
+                                    </span>
+                                  </span>
                                 </span>
                               </span>
                             </span>
@@ -152,10 +159,6 @@ export function CollectionGrid({ collections, heading, planet }: CollectionGridP
                           >
                             <span className={`${SERIF} text-2xl text-hero-sand`}>{collection.name}</span>
                             <span className="text-sm leading-relaxed text-hero-sand/80">{collection.description}</span>
-                            <span className="mt-2 inline-flex items-center gap-2 rounded-full border border-hero-sand/35 bg-hero-sand/10 px-5 py-2 text-xs font-semibold text-hero-sand">
-                              Explore collection
-                              <ArrowRight aria-hidden="true" className="size-3.5" />
-                            </span>
                           </span>
                         </Link>
                       </li>

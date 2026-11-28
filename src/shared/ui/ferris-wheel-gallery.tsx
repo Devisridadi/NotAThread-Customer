@@ -3,7 +3,8 @@
 /*
  * Adapted from the "Ferris wheel gallery" React component (21st.dev). Changes from the original:
  * this project's colour tokens, next/image, an optional link and badge for each item, larger
- * controls, no capture of ordinary page scrolling, and no announcements while it turns by itself.
+ * controls, no capture of ordinary page scrolling, no announcements while it turns by itself, one
+ * quick turn straight to the chosen item, and a details box that keeps the same height.
  */
 
 import { ArrowLeft, ArrowRight, ChevronDown, ImageIcon, Pause, Play } from 'lucide-react';
@@ -52,8 +53,11 @@ export interface FerrisWheelGalleryProps extends DivProps {
   interval?: number;
 }
 
-const TURN_MS = 650;
-const SWAY_MS = 340;
+/** A turn to the next item. */
+const TURN_MS = 380;
+/** Added for each further item passed on the way. */
+const STEP_MS = 60;
+const SWAY_MS = 300;
 
 function wrap(index: number, total: number) {
   return total > 0 ? ((Math.trunc(Number.isFinite(index) ? index : 0) % total) + total) % total : 0;
@@ -108,6 +112,26 @@ function Photo({ item, thumbnail = false }: { item: FerrisWheelItem; thumbnail?:
           {!thumbnail && <span className="text-xs">Picture unavailable</span>}
         </span>
       )}
+    </>
+  );
+}
+
+/** The details of every item share one cell of a grid. */
+const CAPTION = 'flex flex-col items-start gap-2 self-start [grid-area:1/1]';
+
+function Caption({ item, eyebrow, heading = false }: { item: FerrisWheelItem; eyebrow: string; heading?: boolean }) {
+  // Only the visible copy is a heading.
+  const Title = heading ? 'h2' : 'p';
+  return (
+    <>
+      <p className="border-l-2 border-accent pl-2 text-xs font-semibold uppercase tracking-wider text-text-muted">{eyebrow}</p>
+      <Title className="break-words font-display text-2xl font-semibold leading-tight text-brand @min-[900px]/ferris:text-3xl">
+        {item.title}
+      </Title>
+      {item.badge}
+      {item.meta && <p className="text-sm text-text-muted">{item.meta}</p>}
+      {item.description && <p className="line-clamp-4 max-w-[70ch] break-words text-sm">{item.description}</p>}
+      {item.note && <p className="text-xs text-text-muted">{item.note}</p>}
     </>
   );
 }
@@ -169,11 +193,12 @@ export function FerrisWheelGallery({
     return () => media.removeEventListener('change', update);
   }, []);
 
-  // One frame clock writes both transforms: counter-rotation cannot drift from
-  // the wheel. A new destination is reached through complete, single-slot turns.
+  // One frame clock writes both transforms: counter-rotation cannot drift from the wheel. A new
+  // choice is reached in one turn, the short way round, even if the wheel is still moving.
   React.useLayoutEffect(() => {
+    /** The item the wheel is showing, or turning towards. */
     let shown = latest.current.selected;
-    let target = shown;
+    let goal = shown * slot * sign;
     let frame = 0;
     let sways: Animation[] = [];
     let settleTimer = 0;
@@ -213,53 +238,45 @@ export function FerrisWheelGallery({
       const item = latest.current.items[shown];
       if (item) setAnnouncement(`${shown + 1} of ${total}: ${item.title}`);
     };
-    const begin = () => {
-      if (shown === target || total < 2) return;
-      stopSway();
-      let distance = wrap(target - shown, total);
+    paint(goal);
+    setView({ index: shown, previous: shown });
+    setPhase('idle');
+    command.current = (index) => {
+      const next = wrap(index, total);
+      if (next === shown) return;
+      let distance = wrap(next - shown, total);
       if (distance > total / 2) distance -= total;
-      const step = Math.sign(distance);
-      const next = wrap(shown + step, total);
+      const previous = shown;
+      shown = next;
+      goal += distance * slot * sign;
+      cancelAnimationFrame(frame);
+      stopSway();
+      // The details change at once; the wheel follows.
+      setView({ index: next, previous: reducedMotion ? next : previous });
+      if (reducedMotion) {
+        paint(goal);
+        setPhase('idle');
+        announce();
+        return;
+      }
       const from = angle.current;
-      const to = from + step * slot * sign;
+      const duration = TURN_MS + STEP_MS * (Math.abs(distance) - 1);
       const started = performance.now();
-      setView({ index: next, previous: shown });
       setPhase('turning');
       const tick = (now: number) => {
-        const progress = Math.min(1, (now - started) / TURN_MS);
+        const progress = Math.min(1, Math.max(0, now - started) / duration);
         const tail = progress - 1;
         const spring = 1 + 2.2 * tail ** 3 + 1.2 * tail ** 2;
-        paint(from + (to - from) * spring);
+        paint(from + (goal - from) * spring);
         if (progress < 1) {
           frame = requestAnimationFrame(tick);
           return;
         }
-        frame = 0;
-        paint(to);
-        shown = next;
-        if (shown !== target) begin();
-        else {
-          announce();
-          sway(step * sign);
-        }
+        paint(goal);
+        announce();
+        sway(Math.sign(distance));
       };
       frame = requestAnimationFrame(tick);
-    };
-    paint(shown * slot * sign);
-    setView({ index: shown, previous: shown });
-    setPhase('idle');
-    command.current = (index) => {
-      target = wrap(index, total);
-      if (reducedMotion) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        stopSway();
-        shown = target;
-        paint(shown * slot * sign);
-        setView({ index: shown, previous: shown });
-        setPhase('idle');
-        announce();
-      } else if (!frame) begin();
     };
     return () => {
       disposed = true;
@@ -275,7 +292,7 @@ export function FerrisWheelGallery({
 
   React.useLayoutEffect(() => {
     if (reducedMotion || view.index === view.previous) return;
-    const options: KeyframeAnimationOptions = { duration: 360, easing: 'ease-out' };
+    const options: KeyframeAnimationOptions = { duration: 220, easing: 'ease-out' };
     const fades = [
       photoRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], options),
       previousRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], options),
@@ -423,7 +440,7 @@ export function FerrisWheelGallery({
                 <div
                   ref={wheelRef}
                   data-wheel
-                  className="absolute left-[17%] top-[13%] size-[66%] rounded-full border-2 border-brand/25"
+                  className="absolute left-[17%] top-[13%] size-[66%] rounded-full border-2 border-brand/25 will-change-transform"
                   style={{ transform: `rotate(${initialAngle.current}deg)` }}
                 >
                   <div aria-hidden="true" className="absolute inset-[6%] rounded-full border border-brand/15" />
@@ -463,7 +480,7 @@ export function FerrisWheelGallery({
                               counters.current[index] = node;
                             }}
                             data-counter={index}
-                            className="relative origin-top-left"
+                            className="relative origin-top-left will-change-transform"
                             style={{ transform: `rotate(${-initialAngle.current}deg)` }}
                           >
                             <div className="absolute left-0 top-0 w-full -translate-x-1/2">
@@ -539,17 +556,17 @@ export function FerrisWheelGallery({
               </div>
             </div>
             <div className="min-w-0">
-              <div ref={captionRef} data-caption className="flex flex-col items-start gap-2">
-                <p className="border-l-2 border-accent pl-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
-                  {noun} {two(view.index + 1)}
-                </p>
-                <h2 className="break-words text-2xl font-semibold leading-tight text-brand @min-[900px]/ferris:text-3xl">
-                  {current.title}
-                </h2>
-                {current.badge}
-                {current.meta && <p className="text-sm text-text-muted">{current.meta}</p>}
-                {current.description && <p className="max-w-[70ch] text-sm">{current.description}</p>}
-                {current.note && <p className="text-xs text-text-muted">{current.note}</p>}
+              {/* Every item's text is laid in one place, unseen, so the box keeps the height of the
+                  longest one and the buttons below it stay still. */}
+              <div className="grid grid-cols-[minmax(0,1fr)]">
+                {items.map((item, index) => (
+                  <div key={item.id} aria-hidden="true" data-caption-size className={`invisible ${CAPTION}`}>
+                    <Caption item={item} eyebrow={`${noun} ${two(index + 1)}`} />
+                  </div>
+                ))}
+                <div ref={captionRef} data-caption className={CAPTION}>
+                  <Caption item={current} eyebrow={`${noun} ${two(view.index + 1)}`} heading />
+                </div>
               </div>
               {current.href && (
                 <Link href={current.href} className={`${buttonClass()} mt-4 w-full`}>

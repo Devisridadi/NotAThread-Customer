@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { formatInr } from '@/shared/lib/format';
 import { Media } from '@/shared/ui/media';
 
-const TYPE_LABELS: Record<FulfilmentType, string> = {
+export const TYPE_LABELS: Record<FulfilmentType, string> = {
   ready_made: 'Ready-made',
   made_to_order: 'Made to order',
   quotation_only: 'Quotation only',

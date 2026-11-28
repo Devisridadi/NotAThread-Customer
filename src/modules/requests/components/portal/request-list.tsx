@@ -144,7 +144,7 @@ export function RequestList({ requests, deliveredRefs, pictures }: RequestListPr
             plural="requests"
             linkLabel="View request"
             aria-label="Your requests on a wheel"
-            interval={4000}
+            interval={3000}
             autoplay
           />
         </>

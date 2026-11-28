@@ -184,9 +184,20 @@
   [data-rail-details] { position: static; opacity: 1; translate: none; margin-top: 1rem; }
   [data-rail-hint] { display: none; }
   [data-rail-tag] { display: none; }
+  [data-rail-explore] { opacity: 1; translate: none; }
 }
 [data-rail-tag] {
   transition: opacity 0.3s var(--ease-standard);
+}
+[data-rail-explore] {
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 0.35s var(--ease-standard), translate 0.35s var(--ease-standard);
+}
+[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-explore] {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.35s;
 }
 [data-rail-item]:has(a:hover, a:focus-visible) [data-rail-tag] {
   opacity: 0;
@@ -204,16 +215,29 @@
   50% { transform: scaleY(1.1); opacity: 1; }
 }
 /* Hidden unless the browser can move it with the scroll (below). */
-[data-thread-rocket] { display: none; }
+[data-thread-rocket], [data-seam-rocket] { display: none; }
+@keyframes seam-rocket {
+  0% { offset-distance: 0%; opacity: 0; }
+  4%, 94% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
 [data-rocket-flame] {
   transform-box: fill-box;
   transform-origin: bottom;
   animation: rocket-flame 0.18s ease-in-out infinite;
 }
-@keyframes thread-sweep { from { clip-path: inset(0 100% 0 0); } }
-@keyframes thread-sweep-back { from { clip-path: inset(0 0 0 100%); } }
+/*
+ * Both ends are written as insets so the browser can blend between them; "none" cannot be blended,
+ * and the line would appear all at once. The small negative inset leaves room for the glow.
+ * Each sweep covers only the width its curve spans, so the line's tip keeps pace with the rocket.
+ */
+@keyframes thread-sweep { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
+@keyframes thread-sweep-back { from { clip-path: inset(-12px -12px -12px 100%); } to { clip-path: inset(-12px); } }
+@keyframes thread-sweep-centre { from { clip-path: inset(-12px -12px -12px 50%); } to { clip-path: inset(-12px); } }
+@keyframes thread-sweep-ball-left { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px 49% -12px -12px); } }
+@keyframes thread-sweep-ball-right { from { clip-path: inset(-12px -12px -12px 100%); } to { clip-path: inset(-12px -12px -12px 49%); } }
 @supports (animation-timeline: view()) {
-  [data-thread-run], [data-thread-seam] {
+  [data-thread-run], [data-thread-seam], [data-seam-track] {
     view-timeline: --thread block;
     view-timeline-inset: 0% 30%;
   }
@@ -231,8 +255,20 @@
       animation-timeline: --thread;
       animation-range: entry-crossing 0% entry-crossing 100%;
     }
+    /* Along a crossing it follows the curve, turned to face the way it travels. */
+    [data-seam-rocket] {
+      display: block;
+      offset-rotate: auto -90deg;
+      offset-anchor: 50% 22%;
+      animation: seam-rocket linear both;
+      animation-timeline: --thread;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
   }
   [data-thread-seam="back"] { animation-name: thread-sweep-back; }
+  [data-thread-seam="centre"] { animation-name: thread-sweep-centre; }
+  [data-thread-seam="ball-left"] { animation-name: thread-sweep-ball-left; }
+  [data-thread-seam="ball-right"] { animation-name: thread-sweep-ball-right; }
 }
 
 /* Scroll reveal: content is visible by default; JS only hides what is still off-screen. */
@@ -250,4 +286,55 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/*
+ * The footer's creatures (shared/ui/critter-wordmark.tsx). They wait above the stage, drop in with
+ * a squash when the footer arrives, then bob and blink. Their pupils follow `--look-x/y`, and one
+ * hops when the cursor comes close (`data-near`).
+ */
+[data-critters="waiting"] [data-critter] { opacity: 0; translate: 0 -140%; }
+[data-critters="in"] [data-critter] {
+  animation: critter-drop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) var(--drop-delay, 0s) both;
+}
+@keyframes critter-drop {
+  0% { opacity: 0; translate: 0 -140%; }
+  45% { opacity: 1; translate: 0 0; scale: 1.15 0.8; }
+  65% { scale: 0.92 1.1; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+[data-critter-bob] {
+  transform-origin: 50% 100%;
+  /* Keeps the tufted pile painted once while the creature bobs. */
+  will-change: transform;
+  animation: critter-bob var(--bob-time, 2.4s) ease-in-out var(--bob-delay, 0s) infinite;
+}
+@keyframes critter-bob {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.96); }
+  50% { transform: translateY(-9%) scale(0.97, 1.03); }
+}
+/* Every creature turns a little towards the cursor; the one under it leans and slides its way. */
+[data-critter-lean] {
+  transform-origin: 50% 100%;
+  transform: translateX(calc(var(--look-x, 0) * 3%)) rotate(calc(var(--look-x, 0) * 3deg));
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+[data-critter][data-near] [data-critter-lean] {
+  transform: translate(calc(var(--look-x, 0) * 16%), calc(var(--look-y, 0) * 9%)) rotate(calc(var(--look-x, 0) * 12deg)) scale(1.06);
+}
+[data-critter-eyes] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: critter-blink 4.2s ease-in-out var(--blink-delay, 0s) infinite;
+}
+@keyframes critter-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+[data-critter-look] {
+  transform: translate(calc(var(--look-x, 0) * 3.5px), calc(var(--look-y, 0) * 3px));
+  transition: transform 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-critters="waiting"] [data-critter] { opacity: 1; translate: none; }
 }
