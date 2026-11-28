@@ -5,21 +5,22 @@ import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { isCutout } from '@/shared/lib/photos';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { Reveal } from '@/shared/ui/reveal';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { SECTION_SPACE, SERIF, SHELL, TEXT_LINK } from '@/shared/ui/theme';
 
 /** Each collection has its own shape. The order here is the order on the page. */
-const ORDER = ['arch', 'wide', 'circle', 'tall', 'orbit'] as const;
+const ORDER = ['wide', 'arch', 'circle', 'orbit', 'tall'] as const;
 type Shape = (typeof ORDER)[number];
 
 const SHAPES: Record<string, Shape> = {
-  wedding: 'arch',
-  'custom-rugs': 'wide',
+  wedding: 'wide',
+  'custom-frames': 'arch',
   'pet-portraits': 'circle',
-  'custom-portraits': 'tall',
-  'gift-hampers': 'orbit',
+  'mini-crafts': 'orbit',
+  'custom-rugs': 'tall',
 };
 
 /** Collections the admin adds later use the tall shape. */
@@ -29,16 +30,55 @@ const SPANS: Record<Shape, string> = {
   arch: 'lg:col-span-5',
   wide: 'sm:self-center lg:col-span-7 lg:self-start lg:pt-16',
   circle: 'lg:col-span-4',
-  tall: 'lg:col-span-4 lg:pt-16',
-  orbit: 'lg:col-span-4',
+  orbit: 'lg:col-span-4 lg:pt-16',
+  tall: 'lg:col-span-4',
 };
 
 const ZOOM = 'transition-transform duration-700 ease-standard group-hover:scale-[1.04]';
 const HALF = '(min-width: 640px) 50vw, 100vw';
 const SQUARE = 'relative mx-auto block aspect-square w-full max-w-[24rem]';
 
+/** Where a cut-out sits inside each shape, clear of its curved edges. */
+const STAGES: Record<Shape, { box: string; inner: string }> = {
+  wide: { box: 'relative block h-[clamp(18rem,56vh,31rem)] w-full', inner: 'inset-[4%]' },
+  arch: {
+    box: 'relative block h-[clamp(22rem,66vh,36rem)] w-full rounded-b-md rounded-t-full border border-hero-peach/45',
+    inner: 'inset-x-[14%] bottom-[5%] top-[17%]',
+  },
+  circle: { box: SQUARE, inner: 'inset-[10%]' },
+  orbit: { box: SQUARE, inner: 'inset-[7%]' },
+  tall: { box: SQUARE, inner: 'inset-[7%]' },
+};
+
+/** The ring drawn around a floating cut-out, as in the hero. The arch has its own border instead. */
+const TILTS: Partial<Record<Shape, number>> = { wide: -9, circle: 24, orbit: -18, tall: 16 };
+
+/** A cut-out floating whole on a soft glow. A gradient, not a filter, so scrolling stays smooth. */
+function Floating({ image, shape, sizes }: { image: FileRef; shape: Shape; sizes: string }) {
+  const { box, inner } = STAGES[shape];
+  const tilt = TILTS[shape];
+
+  return (
+    <span className={box}>
+      <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-hero-lavender)_38%,transparent),transparent)]" />
+      {tilt !== undefined && (
+        <svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full overflow-visible" fill="none">
+          <ellipse cx="200" cy="200" rx="206" ry="118" transform={`rotate(${tilt} 200 200)`} className="stroke-hero-peach" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
+      <span className={`absolute ${inner}`}>
+        <Image src={image.url} alt={image.alt ?? ''} fill sizes={sizes} className={`object-contain ${ZOOM}`} />
+      </span>
+    </span>
+  );
+}
+
 function Artwork({ collection, shape, planet }: { collection: Collection; shape: Shape; planet: FileRef }): ReactNode {
   const { image } = collection;
+
+  if (image && isCutout(image)) {
+    return <Floating image={image} shape={shape} sizes={shape === 'wide' ? '(min-width: 1024px) 44rem, 100vw' : HALF} />;
+  }
 
   if (shape === 'arch') {
     return (

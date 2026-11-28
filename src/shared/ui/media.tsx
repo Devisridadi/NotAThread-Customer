@@ -1,5 +1,6 @@
 import type { FileRef } from '@nat/contracts/entities';
 import Image from 'next/image';
+import { isCutout } from '@/shared/lib/photos';
 import { PlaceholderArt } from './placeholder-art';
 
 interface MediaProps {
@@ -18,12 +19,13 @@ interface MediaProps {
   eager?: boolean;
 }
 
-/** An image cropped to fill its box. */
+/** An image filling its box: photographs are cropped, cut-outs are shown whole on plum. */
 export function Media({ image, sizes, className, tone = 0, decorative = false, preload = false, eager = false }: MediaProps) {
   if (!image) return <PlaceholderArt tone={tone} className={className} />;
+  const whole = isCutout(image);
 
   return (
-    <span className={`relative block overflow-hidden ${className}`}>
+    <span className={`relative block overflow-hidden ${whole ? 'bg-hero-plum' : ''} ${className}`}>
       <Image
         src={image.url}
         alt={decorative ? '' : (image.alt ?? '')}
@@ -31,7 +33,7 @@ export function Media({ image, sizes, className, tone = 0, decorative = false, p
         sizes={sizes}
         preload={preload}
         loading={eager ? 'eager' : undefined}
-        className="object-cover"
+        className={whole ? 'object-contain p-[6%]' : 'object-cover'}
       />
     </span>
   );

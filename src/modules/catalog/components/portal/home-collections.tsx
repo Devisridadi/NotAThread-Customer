@@ -16,7 +16,7 @@ export function HomeCollections({ collections }: { collections: Collection[] }) 
         {collections.map((collection, index) => (
           <li key={collection.id}>
             <Link
-              href={routes.collections.detail(collection.slug)}
+              href={routes.customerCollections.detail(collection.slug)}
               className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition hover:border-brand hover:shadow-lg"
             >
               <Media

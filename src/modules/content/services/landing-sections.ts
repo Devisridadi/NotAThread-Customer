@@ -41,7 +41,7 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
         label: 'Choose a product',
         title: 'What shall we make?',
         body: 'Start with the kind of piece you have in mind.',
-        examples: ['Rug', 'Pet portrait', 'Custom portrait', 'Wedding piece', 'Gift hamper'],
+        examples: ['Wedding piece', 'Custom frame', 'Pet portrait', 'Mini craft', 'Custom rug'],
       },
       {
         label: 'Share a reference',
@@ -80,7 +80,7 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
     title: 'Every thread has a story',
     paragraphs: [
       'Not a Thread began with a simple belief: the objects inside our homes should carry warmth, memory and human touch.',
-      'We turn ordinary yarn into handmade art: wedding keepsakes, soulful pet portraits, expressive tufted rugs and heirloom gift hampers.',
+      'We turn ordinary yarn into handmade art: wedding keepsakes, custom frames, soulful pet portraits, mini crafts and expressive tufted rugs.',
     ],
     pullQuote: 'Crafted one at a time, never mass produced.',
     frames: [

@@ -11,7 +11,7 @@ const TYPE_LABELS: Record<FulfilmentType, string> = {
   quotation_only: 'Quotation only',
 };
 
-function priceLabel(product: Product): string {
+export function priceLabel(product: Product): string {
   if (product.fulfilmentType === 'quotation_only' || product.variants.length === 0) return 'Price on quotation';
   const prices = product.variants.map((variant) => variant.pricePaise);
   const lowest = Math.min(...prices);

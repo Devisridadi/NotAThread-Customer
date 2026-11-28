@@ -27,7 +27,12 @@
   position: relative;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x proximity;
+}
+/* Snapping helps a finger; with a mouse it would move the rail under a frame being dragged. */
+@media (pointer: coarse) {
+  .scroller {
+    scroll-snap-type: x proximity;
+  }
 }
 
 .rail {
