@@ -1,6 +1,11 @@
+// An explicit URL wins; on Vercel the production domain is used; otherwise local development.
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || (vercelDomain ? `https://${vercelDomain}` : 'http://localhost:3000');
+
 export const siteConfig = {
   name: 'Not a Thread',
   description:
     'Handmade tufted rugs, pet portraits, custom portraits, wedding pieces and gift hampers, delivered in Visakhapatnam and Anakapalli.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  url: siteUrl,
 } as const;

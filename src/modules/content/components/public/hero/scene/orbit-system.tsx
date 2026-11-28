@@ -1,3 +1,4 @@
+import type { FileRef } from '@nat/contracts/entities';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
@@ -9,18 +10,10 @@ import {
   Vector2,
   Vector4,
   type Group,
+  type Mesh,
   type Texture,
 } from 'three';
-import {
-  CAMERA_DISTANCE,
-  clearance,
-  cutoutOpacity,
-  fitCutout,
-  orbitPoint,
-  orbitTilt,
-  type OrbitItem,
-  type SceneLayout,
-} from '../orbit-layout';
+import { CAMERA_DISTANCE, clearance, cutoutOpacity, orbitPoint, orbitTilt, type SceneLayout } from '../orbit-layout';
 import { TO_CLIP, type MotionRef, type Palette } from './motion';
 
 const SEGMENTS = 220;
@@ -56,7 +49,10 @@ void main() {
 }
 `;
 
-/* A thin golden line with a soft halo, a trail behind its cut-out and a slow travelling glint. */
+/*
+ * A fine glowing line with a soft halo, a brighter trail behind its piece and a travelling glint.
+ * `uHalf` draws only the far (-1) or near (1) half, so a small ring can pass around its piece.
+ */
 const ringFragment = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uHot;
@@ -64,20 +60,24 @@ uniform vec4 uFocus;
 uniform float uHead;
 uniform float uGlint;
 uniform float uOpacity;
+uniform float uHalf;
 varying float vSide;
 varying float vAngle;
 varying vec2 vScreen;
 
 void main() {
+  if (uHalf * sin(vAngle) < 0.0) discard;
   float d = abs(vSide);
-  float line = exp(-d * d * 70.0) + exp(-d * d * 5.0) * 0.2;
-  float trail = exp(-mod(uHead - vAngle, 6.2831853) * 1.35);
-  float glint = pow(max(0.0, cos(vAngle - uGlint)), 40.0);
-  float near = 0.62 + 0.38 * sin(vAngle);
+  float line = exp(-d * d * 60.0) + exp(-d * d * 5.0) * 0.18;
+  float trail = exp(-mod(uHead - vAngle, 6.2831853) * 1.2);
+  float glint = pow(max(0.0, cos(vAngle - uGlint)), 120.0);
+  // The ends of the ellipse catch the light, as in the artwork.
+  float ends = pow(abs(cos(vAngle)), 10.0);
+  float near = 0.7 + 0.3 * sin(vAngle);
   vec2 q = abs(vScreen - uFocus.xy) / uFocus.zw;
   float clear = smoothstep(0.7, 1.3, pow(pow(q.x, 4.0) + pow(q.y, 4.0), 0.25));
-  float alpha = line * (0.3 + 0.9 * trail + 0.55 * glint) * near * mix(0.2, 1.0, clear) * uOpacity;
-  gl_FragColor = vec4(mix(uColor, uHot, max(trail * 0.65, glint)), alpha);
+  float alpha = line * (0.4 + 0.75 * trail + 0.5 * ends + 1.1 * glint) * near * mix(0.15, 1.0, clear) * uOpacity;
+  gl_FragColor = vec4(mix(uColor, uHot, clamp(max(trail * 0.5, glint), 0.0, 1.0)), alpha);
 }
 `;
 
@@ -89,12 +89,10 @@ void main() {
 }
 `;
 
-/* The tufted piece, shaded by distance and rim lit from the side facing the galaxy core. */
+/* The tufted piece as photographed, with a soft shadow copy behind it for thickness. */
 const cutoutFragment = /* glsl */ `
 uniform sampler2D uMap;
-uniform vec3 uRim;
 uniform vec3 uTint;
-uniform vec2 uLight;
 uniform float uBrightness;
 uniform float uOpacity;
 uniform float uEdge;
@@ -103,9 +101,7 @@ varying vec2 vUv;
 void main() {
   vec4 texel = texture2D(uMap, vUv);
   if (texel.a < 0.02) discard;
-  float rim = clamp(texel.a - texture2D(uMap, vUv + uLight * 0.028).a, 0.0, 1.0);
-  vec3 face = texel.rgb * uBrightness * (0.94 + 0.12 * dot(vUv - 0.5, uLight));
-  vec3 color = mix(face + uRim * rim * 0.75, uTint * (0.35 + texel.r * 0.35), uEdge);
+  vec3 color = mix(texel.rgb * uBrightness, uTint * (0.18 + texel.r * 0.3), uEdge);
   gl_FragColor = vec4(color, texel.a * uOpacity);
 }
 `;
@@ -141,12 +137,34 @@ function ringGeometry(): BufferGeometry {
   return geometry;
 }
 
-/* Copies stacked behind the front face give each piece the thickness of its pile. */
-const LAYERS = [-9, -6, -3, 0] as const;
+function ringMaterial(palette: Palette, half: -1 | 0 | 1) {
+  return new ShaderMaterial({
+    vertexShader: ringVertex,
+    fragmentShader: ringFragment,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: {
+      uSize: { value: new Vector2(1, 1) },
+      uCentre: { value: new Vector2() },
+      uAxes: { value: new Vector2(1, 1) },
+      // Small rings travel with their piece and need no shading behind the text.
+      uFocus: { value: new Vector4(-1e5, -1e5, 1, 1) },
+      uColor: { value: palette.peach },
+      uHot: { value: palette.sand },
+      uTilt: { value: 0 },
+      uWidth: { value: 6 },
+      uHead: { value: 0 },
+      uGlint: { value: 0 },
+      uOpacity: { value: 1 },
+      uHalf: { value: half },
+    },
+  });
+}
 
-interface BodyProps {
+interface PieceProps {
   index: number;
-  item: OrbitItem;
   texture: Texture;
   layout: SceneLayout;
   palette: Palette;
@@ -155,66 +173,51 @@ interface BodyProps {
   plane: PlaneGeometry;
 }
 
-function OrbitBody({ index, item, texture, layout, palette, motion, ring, plane }: BodyProps) {
+function OrbitPiece({ index, texture, layout, palette, motion, ring, plane }: PieceProps) {
   const group = useRef<Group>(null);
   const piece = useRef<Group>(null);
+  const haloBack = useRef<Mesh>(null);
+  const haloFront = useRef<Mesh>(null);
 
   const materials = useMemo(() => {
     const flat = { transparent: true, depthTest: false, depthWrite: false } as const;
-    const track = new ShaderMaterial({
-      ...flat,
-      vertexShader: ringVertex,
-      fragmentShader: ringFragment,
-      blending: AdditiveBlending,
-      uniforms: {
-        uSize: { value: new Vector2(1, 1) },
-        uCentre: { value: new Vector2() },
-        uAxes: { value: new Vector2(1, 1) },
-        uFocus: { value: new Vector4(0, 0, 1, 1) },
-        uColor: { value: palette.gold },
-        uHot: { value: palette.sand },
-        uTilt: { value: 0 },
-        uWidth: { value: 7 },
-        uHead: { value: 0 },
-        uGlint: { value: 0 },
-        uOpacity: { value: 1 },
-      },
-    });
     const glow = new ShaderMaterial({
       ...flat,
       vertexShader: spriteVertex,
       fragmentShader: glowFragment,
       blending: AdditiveBlending,
-      uniforms: {
-        uColor: { value: index % 2 === 0 ? palette.lavender : palette.gold },
-        uOpacity: { value: 0 },
-      },
+      uniforms: { uColor: { value: palette.peach }, uOpacity: { value: 0 } },
     });
-    const layers = LAYERS.map(
-      (offset) =>
+    // A darkened copy a little behind, then the piece itself.
+    const layers = [1, 0].map(
+      (edge) =>
         new ShaderMaterial({
           ...flat,
           vertexShader: spriteVertex,
           fragmentShader: cutoutFragment,
           uniforms: {
             uMap: { value: texture },
-            uRim: { value: palette.gold },
             uTint: { value: palette.lavender },
-            uLight: { value: new Vector2(0, 1) },
             uBrightness: { value: 1 },
             uOpacity: { value: 1 },
-            uEdge: { value: offset === 0 ? 0 : 1 },
+            uEdge: { value: edge },
           },
         }),
     );
-    return { track, glow, layers };
-  }, [index, texture, palette]);
+    return {
+      glow,
+      layers,
+      track: ringMaterial(palette, 0),
+      back: ringMaterial(palette, -1),
+      front: ringMaterial(palette, 1),
+    };
+  }, [texture, palette]);
 
   useEffect(
     () => () => {
-      materials.track.dispose();
-      materials.glow.dispose();
-      materials.layers.forEach((layer) => layer.dispose());
+      [materials.glow, materials.track, materials.back, materials.front, ...materials.layers].forEach((material) =>
+        material.dispose(),
+      );
     },
     [materials],
   );
@@ -224,21 +227,21 @@ function OrbitBody({ index, item, texture, layout, palette, motion, ring, plane 
     const orbit = layout.orbits[index];
     if (!orbit) return;
     const { time, parallaxX, parallaxY, scroll } = motion.current;
-    const { size, focus, productSize } = layout;
+    const { size, focus, tall } = layout;
 
     // The whole system leans with the pointer and widens as the page scrolls away.
     const spread = 1 + scroll * 0.3;
     const centre = {
-      x: layout.centre.x - parallaxX * (9 + index * 3),
-      y: layout.centre.y - parallaxY * (6 + index * 2) - scroll * 60,
+      x: orbit.centre.x - parallaxX * (9 + index * 3),
+      y: orbit.centre.y - parallaxY * (6 + index * 2) - scroll * 60,
     };
     const live = { ...orbit, rx: orbit.rx * spread, ry: orbit.ry * spread };
     const tilt = orbitTilt(orbit, time);
     const angle = orbit.phase + time * orbit.speed;
     const point = orbitPoint(live, centre, angle, tilt);
-    const visible = clearance(point.x, point.y, layout);
-    const nearness = (Math.sin(angle) + 1) / 2;
+    const visible = clearance(point.x, point.y, orbit, focus);
     const fade = 1 - Math.min(1, scroll * 1.2);
+    const opacity = cutoutOpacity(visible, tall) * fade;
 
     const track = materials.track.uniforms;
     track.uSize!.value.set(size.width, size.height);
@@ -246,58 +249,77 @@ function OrbitBody({ index, item, texture, layout, palette, motion, ring, plane 
     track.uAxes!.value.set(live.rx, live.ry);
     track.uFocus!.value.set(focus.cx, focus.cy, focus.halfWidth, focus.halfHeight);
     track.uTilt!.value = tilt;
-    track.uWidth!.value = layout.narrow ? 5 : 7;
+    track.uWidth!.value = tall ? 5 : 6;
     track.uHead!.value = angle;
-    track.uGlint!.value = (index % 2 === 0 ? 1 : -1) * time * 0.16 + index * 1.7;
-    track.uOpacity!.value = fade * (layout.narrow ? 0.75 : 0.9);
+    track.uGlint!.value = (index % 2 === 0 ? 1 : -1) * time * 0.14 + index * 1.7;
+    track.uOpacity!.value = fade * orbit.glow * (tall ? 0.8 : 1);
 
-    // Counter the perspective so the piece sits exactly on its ring; its size still follows depth.
+    // Counter the perspective so the piece sits exactly on its path. Its size follows depth,
+    // measured from the starting point so the first frame matches the artwork.
     const k = (CAMERA_DISTANCE - point.z) / CAMERA_DISTANCE;
     group.current.position.set((point.x - size.width / 2) * k, (size.height / 2 - point.y) * k, point.z);
-    const scale = 0.74 + 0.26 * visible;
-    group.current.scale.setScalar(scale);
+    const startDepth = Math.sin(orbit.phase) * orbit.depth;
+    const shrink = 0.76 + 0.24 * visible;
+    group.current.scale.setScalar(((CAMERA_DISTANCE - startDepth) / CAMERA_DISTANCE) * shrink);
 
-    // Gentle turning, never far enough to hide the face.
-    const seed = index * 1.9;
+    // Gentle turning, never far enough to hide the face. All of it starts from zero.
     piece.current.rotation.set(
-      0.14 * Math.sin(time * 0.31 + seed * 2),
-      0.46 * Math.sin(time * 0.42 + seed),
-      0.09 * Math.sin(time * 0.23 + seed) + (index % 2 === 0 ? -0.07 : 0.07),
+      0.13 * Math.sin(time * (0.29 + index * 0.02)),
+      0.3 * Math.sin(time * (0.37 + index * 0.03)) * (index % 2 === 0 ? 1 : -1),
+      0.07 * Math.sin(time * (0.21 + index * 0.02)),
     );
 
-    const lightX = focus.cx - point.x;
-    const lightY = point.y - focus.cy;
-    const length = Math.hypot(lightX, lightY) || 1;
-    const opacity = cutoutOpacity(visible, layout.narrow) * fade;
     // Nearer pieces paint over farther ones.
-    const order = 100 + Math.round(nearness * 100) * 10;
-    group.current.children[0]!.renderOrder = order;
+    const order = 100 + Math.round((Math.sin(angle) + 1) * 50) * 10;
+    group.current.children[0]!.renderOrder = order + 1;
     piece.current.children.forEach((mesh, layer) => {
-      mesh.renderOrder = order + 1 + layer;
+      mesh.renderOrder = order + 2 + layer;
     });
-    materials.glow.uniforms.uOpacity!.value = 0.34 * opacity;
+    materials.glow.uniforms.uOpacity!.value = 0.2 * opacity;
+    const brightness = 1 + 0.1 * (Math.sin(angle) - Math.sin(orbit.phase));
     materials.layers.forEach((material) => {
       material.uniforms.uOpacity!.value = opacity;
-      material.uniforms.uBrightness!.value = 0.82 + 0.24 * nearness;
-      material.uniforms.uLight!.value.set(lightX / length, lightY / length);
+      material.uniforms.uBrightness!.value = Math.min(1.08, Math.max(0.82, brightness));
     });
+
+    const halo = orbit.halo;
+    if (!halo || !haloBack.current || !haloFront.current) return;
+    haloBack.current.renderOrder = order;
+    haloFront.current.renderOrder = order + 8;
+    for (const material of [materials.back, materials.front]) {
+      const u = material.uniforms;
+      u.uSize!.value.set(size.width, size.height);
+      u.uCentre!.value.set(point.x + halo.dx * shrink, point.y + halo.dy * shrink);
+      u.uAxes!.value.set(halo.rx * shrink, halo.ry * shrink);
+      u.uTilt!.value = halo.tilt + 0.09 * Math.sin(time * 0.19 + index) - 0.09 * Math.sin(index);
+      u.uWidth!.value = tall ? 4 : 5;
+      u.uHead!.value = time * 0.7 + index * 2;
+      u.uGlint!.value = time * 0.45 + index;
+      u.uOpacity!.value = opacity * 0.9;
+    }
   });
 
-  const box = fitCutout(item.image, layout.productSize);
+  const orbit = layout.orbits[index]!;
 
   return (
     <>
       <mesh geometry={ring} material={materials.track} renderOrder={10 + index} frustumCulled={false} />
+      {orbit.halo && (
+        <>
+          <mesh ref={haloBack} geometry={ring} material={materials.back} frustumCulled={false} />
+          <mesh ref={haloFront} geometry={ring} material={materials.front} frustumCulled={false} />
+        </>
+      )}
       <group ref={group}>
-        <mesh geometry={plane} material={materials.glow} scale={[box.width * 2, box.height * 1.8, 1]} />
+        <mesh geometry={plane} material={materials.glow} scale={[orbit.width * 1.7, orbit.height * 1.9, 1]} />
         <group ref={piece}>
-          {LAYERS.map((offset, layer) => (
+          {materials.layers.map((material, layer) => (
             <mesh
-              key={offset}
+              key={layer}
               geometry={plane}
-              material={materials.layers[layer]}
-              position={[0, 0, offset * (layout.narrow ? 0.6 : 1)]}
-              scale={[box.width, box.height, 1]}
+              material={material}
+              position={[0, 0, layer === 0 ? -7 : 0]}
+              scale={[orbit.width, orbit.height, 1]}
             />
           ))}
         </group>
@@ -307,14 +329,14 @@ function OrbitBody({ index, item, texture, layout, palette, motion, ring, plane 
 }
 
 interface OrbitSystemProps {
-  items: OrbitItem[];
+  orbiters: FileRef[];
   textures: Texture[];
   layout: SceneLayout;
   palette: Palette;
   motion: MotionRef;
 }
 
-export function OrbitSystem({ items, textures, ...shared }: OrbitSystemProps) {
+export function OrbitSystem({ orbiters, textures, ...shared }: OrbitSystemProps) {
   const geometry = useMemo(() => ({ ring: ringGeometry(), plane: new PlaneGeometry(1, 1) }), []);
   useEffect(
     () => () => {
@@ -326,8 +348,8 @@ export function OrbitSystem({ items, textures, ...shared }: OrbitSystemProps) {
 
   return (
     <>
-      {items.map((item, index) => (
-        <OrbitBody key={item.slug} index={index} item={item} texture={textures[index]!} {...geometry} {...shared} />
+      {orbiters.map((image, index) => (
+        <OrbitPiece key={image.id} index={index} texture={textures[index]!} {...geometry} {...shared} />
       ))}
     </>
   );

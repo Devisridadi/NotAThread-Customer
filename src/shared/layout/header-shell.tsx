@@ -8,21 +8,28 @@ import { useEffect, useState, type ReactNode } from 'react';
 type Tone = 'top' | 'over' | 'page';
 
 const TONES: Record<Tone, string> = {
-  top: 'header-over-hero on-dark border-transparent bg-origin-border bg-gradient-to-b from-hero-black/85 to-transparent',
+  top: 'header-over-hero on-dark border-transparent',
   over: 'header-over-hero on-dark border-border bg-bg/80 backdrop-blur',
   page: 'border-border bg-bg/95 backdrop-blur',
 };
 
-export function HeaderShell({ children }: { children: ReactNode }) {
-  const landing = usePathname() === routes.landing();
+interface HeaderShellProps {
+  /** Header content on the landing page. */
+  landing: ReactNode;
+  /** Header content everywhere else. */
+  page: ReactNode;
+}
+
+export function HeaderShell({ landing, page }: HeaderShellProps) {
+  const onLanding = usePathname() === routes.landing();
   const [scrolled, setScrolled] = useState<Tone>('top');
 
   useEffect(() => {
-    if (!landing) return;
+    if (!onLanding) return;
     const update = () => {
       const hero = document.querySelector('[data-hero]');
-      // Turn light once the next section, which overlaps the hero, nearly reaches the header.
-      const past = !hero || hero.getBoundingClientRect().bottom <= 120;
+      // Turn light as the section below the hero reaches the header.
+      const past = !hero || hero.getBoundingClientRect().bottom <= 88;
       setScrolled(past ? 'page' : window.scrollY > 8 ? 'over' : 'top');
     };
     update();
@@ -32,15 +39,15 @@ export function HeaderShell({ children }: { children: ReactNode }) {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [landing]);
+  }, [onLanding]);
 
-  const tone = landing ? scrolled : 'page';
+  const tone = onLanding ? scrolled : 'page';
 
   return (
     <header
-      className={`inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${landing ? 'fixed' : 'sticky'} ${TONES[tone]}`}
+      className={`inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${onLanding ? 'fixed' : 'sticky'} ${TONES[tone]}`}
     >
-      {children}
+      {onLanding ? landing : page}
     </header>
   );
 }

@@ -11,7 +11,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader collectionLinks={collectionLinks} />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} collectionLinks={collectionLinks} />
     </>

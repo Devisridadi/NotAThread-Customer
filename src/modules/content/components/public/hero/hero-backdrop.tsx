@@ -1,43 +1,46 @@
 import type { FileRef } from '@nat/contracts/entities';
 import Image from 'next/image';
-import { BACKDROP } from './orbit-layout';
+import { ARTWORK } from './orbit-layout';
 
-interface HeroBackdropProps {
-  image: FileRef;
-  focus: { x: number; y: number };
-}
+const ASPECT = ARTWORK.width / ARTWORK.height;
+const BOX_WIDTH = `max(${ARTWORK.overscan * 100}cqw, ${ARTWORK.overscan * ASPECT * 100}cqh)`;
 
 /**
- * The galaxy photograph. It is the first paint and the fallback, and the 3D scene reuses the
- * same download as its texture. Placed so `focus` sits behind the logo at any screen shape.
+ * The galaxy artwork. It is the first paint and the fallback, and the 3D scene reuses the same
+ * download as its texture. Placed as `artworkRect` describes.
  */
-export function HeroBackdrop({ image, focus }: HeroBackdropProps) {
-  const width = image.width ?? 16;
-  const height = image.height ?? 9;
-  const aspect = width / height;
-  const boxWidth = `max(${BACKDROP.overscanX * 100}cqw, ${BACKDROP.overscanY * aspect * 100}cqh)`;
-
+export function HeroBackdrop({ image, horizon }: { image: FileRef; horizon: FileRef }) {
   return (
     <div className="absolute inset-0 overflow-hidden [container-type:size]">
       <Image
         data-hero-backdrop=""
         src={image.url}
         alt=""
-        width={width}
-        height={height}
-        loading="eager"
-        // The logo is the largest paint, so it downloads first.
-        fetchPriority="low"
+        width={image.width ?? ARTWORK.width}
+        height={image.height ?? ARTWORK.height}
+        preload
+        fetchPriority="high"
         quality={65}
-        // Soft artwork: on tall screens a smaller file than the box needs keeps mobile data low.
-        sizes="(orientation: portrait) 80vh, 106vw"
+        // On upright screens the artwork is about 180vh wide. Dense screens ask for less than that,
+        // which stays sharp enough for soft artwork and keeps mobile data low.
+        sizes="(max-aspect-ratio: 11/10) and (min-resolution: 2.5dppx) 75vh, (max-aspect-ratio: 11/10) and (min-resolution: 1.5dppx) 100vh, (max-aspect-ratio: 11/10) 180vh, 106vw"
         className="absolute max-w-none"
         style={{
-          width: boxWidth,
-          height: `calc(${boxWidth} / ${aspect})`,
-          left: `calc(${BACKDROP.anchorX * 100}cqw - ${boxWidth} * ${focus.x})`,
-          top: `calc(${BACKDROP.anchorY * 100}cqh - ${boxWidth} / ${aspect} * ${focus.y})`,
+          width: BOX_WIDTH,
+          height: `calc(${BOX_WIDTH} / ${ASPECT})`,
+          left: `calc(50cqw - ${BOX_WIDTH} / 2)`,
+          top: `calc(50cqh - ${BOX_WIDTH} / ${ASPECT} / 2)`,
         }}
+      />
+      {/* Shown on upright screens only. The 3D scene downloads it everywhere, so it loads early. */}
+      <Image
+        src={horizon.url}
+        alt=""
+        width={horizon.width ?? 1050}
+        height={horizon.height ?? 466}
+        unoptimized
+        loading="eager"
+        className="absolute bottom-0 left-0 hidden h-auto w-[125%] max-w-none [@media(max-aspect-ratio:11/10)]:block"
       />
     </div>
   );

@@ -53,10 +53,11 @@
   --color-hero-sand: #e8dfd1;
   --color-hero-lavender: #ac8dae;
   --color-hero-black: #18171c;
+  /* The warm glow of the orbit rings in the approved mock-up. */
+  --color-hero-peach: #f2c4ae;
 }
 
-@theme inline {
-  --font-display: var(--font-cormorant), Georgia, serif;
+@theme inline {  --font-display: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
 }
 

@@ -1,19 +1,22 @@
 'use client';
 
+import type { HeroScenery } from '@nat/contracts/content/landing';
+import type { FileRef } from '@nat/contracts/entities';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import { LinearFilter, TextureLoader, type PerspectiveCamera, type Texture } from 'three';
-import { CAMERA_DISTANCE, type OrbitItem, type SceneLayout } from '../orbit-layout';
+import { CAMERA_DISTANCE, type SceneLayout } from '../orbit-layout';
 import { BackdropPlane } from './backdrop-plane';
-import { CelestialBodies } from './celestial-bodies';
 import { readPalette, type Motion, type MotionRef, type Palette } from './motion';
 import { OrbitSystem } from './orbit-system';
+import { Scenery } from './scenery';
 import { StarField } from './star-field';
 
 interface GalaxySceneProps {
   layout: SceneLayout;
-  items: OrbitItem[];
-  backdropFocus: { x: number; y: number };
+  orbiters: FileRef[];
+  scenery: HeroScenery[];
+  horizon: FileRef;
   scrollRef: { current: number };
   /** False pauses every movement. */
   running: boolean;
@@ -23,18 +26,27 @@ interface GalaxySceneProps {
 
 interface Assets {
   backdrop: Texture;
-  cutouts: Texture[];
+  horizon: Texture;
+  orbiters: Texture[];
+  scenery: Texture[];
   palette: Palette;
 }
 
-/** Loads the artwork, reusing the backdrop image the page has already downloaded. */
-function useAssets(items: OrbitItem[], onError: () => void): Assets | null {
+/** Loads the artwork, reusing the images the page has already downloaded. */
+function useAssets(
+  orbiters: FileRef[],
+  scenery: HeroScenery[],
+  horizon: FileRef,
+  onError: () => void,
+): Assets | null {
   const [assets, setAssets] = useState<Assets | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const loaded: Texture[] = [];
-    const prepare = (texture: Texture) => {
+    const loader = new TextureLoader();
+    const fetchTexture = async (url: string) => {
+      const texture = await loader.loadAsync(url);
       texture.minFilter = LinearFilter;
       texture.generateMipmaps = false;
       loaded.push(texture);
@@ -45,15 +57,17 @@ function useAssets(items: OrbitItem[], onError: () => void): Assets | null {
       const poster = document.querySelector<HTMLImageElement>('[data-hero-backdrop]');
       if (!poster) throw new Error('The hero backdrop is missing');
       await poster.decode();
-      const loader = new TextureLoader();
       // The same address comes from the cache. A detached image reports its pixel size, whereas
       // the one on the page reports its layout size, which WebGL cannot upload correctly.
-      const [backdrop, ...cutouts] = await Promise.all(
-        [poster.currentSrc, ...items.map((item) => item.image.url)].map(async (url) =>
-          prepare(await loader.loadAsync(url)),
-        ),
-      );
-      if (!cancelled) setAssets({ backdrop: backdrop!, cutouts, palette: readPalette(poster) });
+      const [backdrop, ground, pieces, bodies] = await Promise.all([
+        fetchTexture(poster.currentSrc),
+        fetchTexture(horizon.url),
+        Promise.all(orbiters.map((image) => fetchTexture(image.url))),
+        Promise.all(scenery.map((item) => fetchTexture(item.image.url))),
+      ]);
+      if (!cancelled) {
+        setAssets({ backdrop, horizon: ground, orbiters: pieces, scenery: bodies, palette: readPalette(poster) });
+      }
     };
 
     load().catch(() => {
@@ -64,7 +78,7 @@ function useAssets(items: OrbitItem[], onError: () => void): Assets | null {
       cancelled = true;
       loaded.forEach((texture) => texture.dispose());
     };
-  }, [items, onError]);
+  }, [orbiters, scenery, horizon, onError]);
 
   return assets;
 }
@@ -152,12 +166,19 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-export function GalaxyScene({ layout, items, backdropFocus, scrollRef, running, onReady, onError }: GalaxySceneProps) {
+export function GalaxyScene({
+  layout,
+  orbiters,
+  scenery,
+  horizon,
+  scrollRef,
+  running,
+  onReady,
+  onError,
+}: GalaxySceneProps) {
   const motion = useRef<Motion>({ time: 0, parallaxX: 0, parallaxY: 0, scroll: 0 });
-  const assets = useAssets(items, onError);
+  const assets = useAssets(orbiters, scenery, horizon, onError);
   if (!assets) return null;
-
-  const image = assets.backdrop.image as HTMLImageElement;
 
   return (
     <Canvas
@@ -165,7 +186,7 @@ export function GalaxyScene({ layout, items, backdropFocus, scrollRef, running, 
       linear
       legacy
       frameloop={running ? 'always' : 'demand'}
-      dpr={[1, layout.narrow ? 1.5 : 1.75]}
+      dpr={[1, layout.size.width < 768 ? 1.5 : 1.75]}
       camera={{ position: [0, 0, CAMERA_DISTANCE], near: 10, far: 4000 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
@@ -180,24 +201,18 @@ export function GalaxyScene({ layout, items, backdropFocus, scrollRef, running, 
       }}
     >
       <Driver motion={motion} running={running} scrollRef={scrollRef} height={layout.size.height} />
-      <BackdropPlane
-        texture={assets.backdrop}
+      <BackdropPlane texture={assets.backdrop} layout={layout} palette={assets.palette} motion={motion} />
+      <StarField layout={layout} palette={assets.palette} motion={motion} />
+      <Scenery
+        scenery={scenery}
+        textures={assets.scenery}
+        horizon={{ image: horizon, texture: assets.horizon }}
         layout={layout}
-        focus={backdropFocus}
-        palette={assets.palette}
         motion={motion}
       />
-      <StarField
-        layout={layout}
-        focus={backdropFocus}
-        aspect={image.naturalWidth / image.naturalHeight}
-        palette={assets.palette}
-        motion={motion}
-      />
-      <CelestialBodies layout={layout} palette={assets.palette} motion={motion} />
       <OrbitSystem
-        items={items}
-        textures={assets.cutouts}
+        orbiters={orbiters}
+        textures={assets.orbiters}
         layout={layout}
         palette={assets.palette}
         motion={motion}

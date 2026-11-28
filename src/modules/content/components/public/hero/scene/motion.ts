@@ -16,19 +16,18 @@ export type MotionRef = { current: Motion };
 /** Brand colours, read from the CSS tokens so the canvas and the page always match. */
 export function readPalette(element: Element) {
   const style = getComputedStyle(element);
-  const read = (name: string) => new Color(style.getPropertyValue(`--color-${name}`).trim());
+  const read = (name: string) => new Color(style.getPropertyValue(`--color-hero-${name}`).trim());
   return {
-    plum: read('hero-plum'),
-    sand: read('hero-sand'),
-    lavender: read('hero-lavender'),
-    black: read('hero-black'),
-    gold: read('gold'),
+    sand: read('sand'),
+    lavender: read('lavender'),
+    black: read('black'),
+    peach: read('peach'),
   };
 }
 
 export type Palette = ReturnType<typeof readPalette>;
 
-/** Small seeded generator, so stars and asteroids land in the same places on every visit. */
+/** Small seeded generator, so stars land in the same places on every visit. */
 export function seeded(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

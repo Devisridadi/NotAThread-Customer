@@ -10,7 +10,6 @@ const cormorant = Cormorant_Garamond({
   variable: '--font-cormorant',
 });
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' });
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: `${siteConfig.name} | Handmade tufted products`, template: `%s | ${siteConfig.name}` },

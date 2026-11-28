@@ -24,17 +24,14 @@ export default async function LandingPage() {
 
   return (
     <>
-      <HeroSection content={content.hero} collections={collections} />
-      {/* Rises over the hero as the page scrolls. */}
-      <div className="relative z-10 -mt-8 overflow-hidden rounded-t-[2rem] bg-bg">
-        <CollectionGrid collections={collections} />
-        <FeaturedProducts products={products} />
-        <OffersSection offers={content.offers} />
-        <ProcessSection steps={content.processSteps} />
-        <StorySection story={content.story} />
-        <Testimonials reviews={reviews} />
-        <ContactSection settings={settings} />
-      </div>
+      <HeroSection content={content.hero} />
+      <CollectionGrid collections={collections} />
+      <FeaturedProducts products={products} />
+      <OffersSection offers={content.offers} />
+      <ProcessSection steps={content.processSteps} />
+      <StorySection story={content.story} />
+      <Testimonials reviews={reviews} />
+      <ContactSection settings={settings} />
     </>
   );
 }

@@ -13,6 +13,14 @@ export const PUBLIC_NAV: NavLink[] = [
   { label: 'Contact', href: routes.contact() },
 ];
 
+/** The landing header. The Collections menu sits after the first link. */
+export const LANDING_NAV: NavLink[] = [
+  { label: 'Home', href: routes.landing() },
+  { label: 'About', href: routes.landingAbout() },
+  { label: 'Reviews', href: routes.landingReviews() },
+  { label: 'Contact', href: routes.contact() },
+];
+
 export const CUSTOMER_NAV: NavLink[] = [
   { label: 'My home', href: routes.home() },
   { label: 'Orders', href: routes.orders.list() },

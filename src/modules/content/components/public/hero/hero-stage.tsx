@@ -1,9 +1,11 @@
 'use client';
 
+import type { HeroScenery } from '@nat/contracts/content/landing';
+import type { FileRef } from '@nat/contracts/entities';
 import { Pause, Play } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { computeLayout, type OrbitItem, type SceneLayout } from './orbit-layout';
+import { computeLayout, type SceneLayout } from './orbit-layout';
 import { SceneBoundary } from './scene-boundary';
 import { StaticOrbits } from './static-orbits';
 
@@ -13,8 +15,9 @@ const GalaxyScene = dynamic(() => import('./scene/galaxy-scene').then((module) =
 
 interface HeroStageProps {
   labelledBy: string;
-  items: OrbitItem[];
-  backdropFocus: { x: number; y: number };
+  orbiters: FileRef[];
+  scenery: HeroScenery[];
+  horizon: FileRef;
   backdrop: ReactNode;
   children: ReactNode;
 }
@@ -46,7 +49,7 @@ function whenIdle(task: () => void): () => void {
 }
 
 /** The hero shell. Owns measuring, scroll exit, pausing and the choice between 3D and still. */
-export function HeroStage({ labelledBy, items, backdropFocus, backdrop, children }: HeroStageProps) {
+export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, children }: HeroStageProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const scrollRef = useRef(0);
   const failedRef = useRef(false);
@@ -104,7 +107,7 @@ export function HeroStage({ labelledBy, items, backdropFocus, backdrop, children
             halfWidth: inner.width / 2,
             halfHeight: inner.height / 2,
           },
-          items.length,
+          orbiters.length,
         ),
       );
     };
@@ -112,7 +115,7 @@ export function HeroStage({ labelledBy, items, backdropFocus, backdrop, children
     observer.observe(section);
     observer.observe(focus);
     return () => observer.disconnect();
-  }, [items.length]);
+  }, [orbiters.length]);
 
   // Stop rendering while the hero or the tab is hidden.
   useEffect(() => {
@@ -164,24 +167,24 @@ export function HeroStage({ labelledBy, items, backdropFocus, backdrop, children
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {backdrop}
-        {mode === 'still' && layout && <StaticOrbits layout={layout} items={items} />}
+        {/* Underneath the canvas: the first frame while it loads, and the picture if it cannot run. */}
+        {layout && <StaticOrbits layout={layout} orbiters={orbiters} scenery={scenery} />}
         {mode === 'scene' && layout && (
-          <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+          <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
             <SceneBoundary onError={fail}>
               <GalaxyScene
                 layout={layout}
-                items={items}
-                backdropFocus={backdropFocus}
+                orbiters={orbiters}
+                scenery={scenery}
+                horizon={horizon}
                 scrollRef={scrollRef}
-                running={!paused && onScreen && tabVisible}
+                running={!paused && onScreen && tabVisible && ready}
                 onReady={markReady}
                 onError={fail}
               />
             </SceneBoundary>
           </div>
         )}
-        {/* Shade under the highlights, so they stay readable over the galaxy. */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-hero-black/85 to-transparent" />
       </div>
 
       {children}
@@ -191,7 +194,7 @@ export function HeroStage({ labelledBy, items, backdropFocus, backdrop, children
           type="button"
           onClick={() => setPaused((value) => !value)}
           aria-label={paused ? 'Play background animation' : 'Pause background animation'}
-          className="absolute bottom-10 left-3 z-20 flex size-11 items-center justify-center rounded-full border border-hero-lavender/45 bg-hero-black/55 text-hero-sand backdrop-blur hover:border-gold hover:text-gold"
+          className="absolute right-3 top-[4.5rem] z-20 lg:bottom-4 lg:left-4 lg:right-auto lg:top-auto flex size-11 items-center justify-center rounded-full border border-hero-lavender/45 bg-hero-black/55 text-hero-sand backdrop-blur hover:border-gold hover:text-gold"
         >
           {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
         </button>

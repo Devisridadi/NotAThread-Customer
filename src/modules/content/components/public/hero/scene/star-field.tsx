@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial, Vector2 } from 'three';
-import { backdropRect, type SceneLayout } from '../orbit-layout';
+import { artworkRect, SPIRAL, type SceneLayout } from '../orbit-layout';
 import { seeded, TO_CLIP, type MotionRef, type Palette } from './motion';
 
 const pointFragment = /* glsl */ `
@@ -51,18 +51,21 @@ uniform float uReach;
 uniform float uTime;
 uniform float uRatio;
 uniform float uFade;
+uniform float uTilt;
+uniform float uFlat;
 varying vec3 vColor;
 varying float vAlpha;
 void main() {
   float radius = aDust.x;
   float angle = aDust.y + uTime * 0.034;
-  vec2 disc = vec2(cos(angle), sin(angle) * 0.42) * radius * uReach;
-  float c = cos(-0.50);
-  float s = sin(-0.50);
+  vec2 disc = vec2(cos(angle), sin(angle) * uFlat) * radius * uReach;
+  float c = cos(uTilt);
+  float s = sin(uTilt);
   vec2 px = uCentre + vec2(disc.x * c - disc.y * s, disc.x * s + disc.y * c) + uShift;
   vColor = mix(uInner, uOuter, smoothstep(0.15, 0.75, radius));
-  vAlpha = (0.55 - 0.3 * radius) * smoothstep(0.02, 0.16, radius) * (0.8 + 0.2 * sin(uTime * 0.8 + aDust.z * 30.0)) * uFade;
-  gl_PointSize = (1.2 + aDust.z * 2.2) * uRatio;
+  // The middle stays clear behind the heading.
+  vAlpha = (0.45 - 0.24 * radius) * smoothstep(0.28, 0.5, radius) * (0.8 + 0.2 * sin(uTime * 0.8 + aDust.z * 30.0)) * uFade;
+  gl_PointSize = (1.0 + aDust.z * 1.8) * uRatio;
   gl_Position = toClip(px, uSize);
 }
 `;
@@ -81,19 +84,17 @@ function pointsMaterial(vertexShader: string, uniforms: ShaderMaterial['uniforms
 
 interface StarFieldProps {
   layout: SceneLayout;
-  focus: { x: number; y: number };
-  aspect: number;
   palette: Palette;
   motion: MotionRef;
 }
 
-export function StarField({ layout, focus, aspect, palette, motion }: StarFieldProps) {
-  const { narrow } = layout;
+export function StarField({ layout, palette, motion }: StarFieldProps) {
+  const narrow = layout.size.width < 768;
 
   const stars = useMemo(() => {
-    const count = narrow ? 170 : 460;
+    const count = narrow ? 120 : 320;
     const random = seeded(42);
-    const tints = [palette.sand, palette.sand, palette.lavender, palette.gold];
+    const tints = [palette.sand, palette.sand, palette.lavender, palette.peach];
     const data = new Float32Array(count * 4);
     const colors = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
@@ -116,7 +117,7 @@ export function StarField({ layout, focus, aspect, palette, motion }: StarFieldP
   }, [narrow, palette]);
 
   const dust = useMemo(() => {
-    const count = narrow ? 650 : 1700;
+    const count = narrow ? 500 : 1200;
     const random = seeded(7);
     const data = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
@@ -131,12 +132,14 @@ export function StarField({ layout, focus, aspect, palette, motion }: StarFieldP
       uSize: { value: new Vector2(1, 1) },
       uCentre: { value: new Vector2() },
       uShift: { value: new Vector2() },
-      uInner: { value: palette.gold },
+      uInner: { value: palette.peach },
       uOuter: { value: palette.lavender },
       uReach: { value: 1 },
       uTime: { value: 0 },
       uRatio: { value: 1 },
       uFade: { value: 1 },
+      uTilt: { value: SPIRAL.tilt },
+      uFlat: { value: SPIRAL.ratio },
     });
     return { geometry, material };
   }, [narrow, palette]);
@@ -154,7 +157,7 @@ export function StarField({ layout, focus, aspect, palette, motion }: StarFieldP
   useFrame(({ gl }) => {
     const { time, parallaxX, parallaxY, scroll } = motion.current;
     const { size } = layout;
-    const rect = backdropRect(size, aspect, focus);
+    const rect = artworkRect(size);
     const ratio = gl.getPixelRatio();
     for (const { material } of [stars, dust]) {
       material.uniforms.uSize!.value.set(size.width, size.height);
@@ -164,8 +167,8 @@ export function StarField({ layout, focus, aspect, palette, motion }: StarFieldP
     }
     stars.material.uniforms.uShift!.value.set(parallaxX * -20, parallaxY * -14 - scroll * 90);
     dust.material.uniforms.uShift!.value.set(parallaxX * -7, parallaxY * -5);
-    dust.material.uniforms.uCentre!.value.set(rect.left + focus.x * rect.width, rect.top + focus.y * rect.height);
-    dust.material.uniforms.uReach!.value = rect.width * 0.3 * (1 + scroll * 0.12);
+    dust.material.uniforms.uCentre!.value.set(rect.left + SPIRAL.x * rect.width, rect.top + SPIRAL.y * rect.height);
+    dust.material.uniforms.uReach!.value = rect.width * 0.28 * (1 + scroll * 0.12);
   });
 
   return (

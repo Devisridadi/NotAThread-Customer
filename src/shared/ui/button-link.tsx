@@ -4,9 +4,7 @@ import type { ReactNode } from 'react';
 const VARIANTS = {
   primary: 'bg-brand text-brand-contrast hover:bg-brand-hover',
   outline: 'border border-brand text-brand hover:bg-brand hover:text-brand-contrast',
-  gold: 'bg-gold text-night hover:brightness-105',
-  sand: 'min-h-12 bg-hero-sand px-8 text-hero-plum shadow-[0_0_34px_color-mix(in_srgb,var(--color-hero-lavender)_55%,transparent)] hover:bg-gold',
-  'outline-light': 'border border-lavender/50 text-text-inverse hover:border-gold hover:text-gold',
+  gold: 'bg-gold text-night hover:brightness-105',  'outline-light': 'border border-lavender/50 text-text-inverse hover:border-gold hover:text-gold',
 } as const;
 
 interface ButtonLinkProps {

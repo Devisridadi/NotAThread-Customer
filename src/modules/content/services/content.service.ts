@@ -1,4 +1,4 @@
-import type { HeroContent, LandingContent, SiteSettings } from '@nat/contracts/content/landing';
+import type { HeroContent, HeroScenery, LandingContent, SiteSettings } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { photo } from '@/shared/lib/photos';
@@ -15,22 +15,42 @@ function image(path: string, width: number, height: number, alt: string): FileRe
   return { id: `image-${path}`, url: `/images/${path}`, mimeType, width, height, alt };
 }
 
+/** A decorative body placed on the backdrop artwork (files are twice the placed size). */
+function scenery(name: string, x: number, y: number, width: number, height: number): HeroScenery {
+  return { image: image(`hero/scenery/${name}.webp`, width * 2, height * 2, ''), x, y, width, height };
+}
+
 const LANDING: LandingContent = {
   hero: {
     logo: image('brand/logo.png', 1600, 903, 'Not a Thread'),
-    tagline: 'Not just thread. A piece of your story.',
+    tagline: 'Tufted with Love, Crafted for You',
     cta: { label: 'Explore Collections', href: routes.landingCollections() },
-    scrollCue: { label: 'Scroll', href: routes.landingCollections() },
-    highlights: ['Handcrafted', 'Custom made', 'Unique creations'],
-    backdrop: image('hero/galaxy.jpg', 3200, 1794, ''),
-    backdropFocus: { x: 0.501, y: 0.409 },
-    cutouts: [
-      { collectionSlug: 'wedding', image: image('hero/orbit/wedding.webp', 532, 484, '') },
-      { collectionSlug: 'pet-portraits', image: image('hero/orbit/pet-portraits.webp', 376, 532, '') },
-      { collectionSlug: 'custom-rugs', image: image('hero/orbit/custom-rugs.webp', 532, 358, '') },
-      { collectionSlug: 'custom-portraits', image: image('hero/orbit/custom-portraits.webp', 379, 532, '') },
-      // TEMPORARY drawn placeholder until a gift hamper cut-out is supplied.
-      { collectionSlug: 'gift-hampers', image: image('hero/orbit/placeholder-gift-hamper.webp', 438, 459, '') },
+    scrollCue: { label: 'Scroll to explore', href: routes.landingCollections() },
+    highlights: [
+      { icon: 'hand', label: 'Handmade with Care' },
+      { icon: 'gem', label: 'Premium Quality' },
+      // The mock-up says "Worldwide Shipping"; only local delivery is confirmed.
+      { icon: 'truck', label: 'Local Delivery' },
+    ],
+    // All hero artwork is cut from the approved mock-up.
+    backdrop: image('hero/galaxy-nebula.jpg', 2508, 1412, ''),
+    horizon: image('hero/scenery/horizon.webp', 1050, 466, ''),
+    orbiters: [
+      image('hero/orbit/wave-rug.webp', 660, 423, ''),
+      image('hero/orbit/portrait-tile.webp', 666, 573, ''),
+      image('hero/orbit/violet-bloom.webp', 591, 474, ''),
+      image('hero/orbit/ruby-bloom.webp', 684, 450, ''),
+    ],
+    scenery: [
+      scenery('planet', 332, 170, 117, 117),
+      scenery('rock-1', 136, 228, 53, 51),
+      scenery('rock-2', 488, 694, 34, 37),
+      scenery('rock-3', 694, 668, 40, 36),
+      scenery('rock-4', 1518, 229, 46, 44),
+      scenery('rock-5', 1619, 472, 62, 62),
+      scenery('rock-6', 1484, 662, 53, 49),
+      scenery('rock-7', 1388, 786, 37, 38),
+      scenery('rock-8', 1002, 917, 63, 48),
     ],
   },
   offers: [
