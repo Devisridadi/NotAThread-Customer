@@ -105,12 +105,14 @@ export async function getFeaturedProducts(): Promise<Product[]> {
   return PRODUCTS.filter((item) => item.isFeatured && item.status === 'published');
 }
 
-/** A visible collection with its published pieces, those with a picture first. */
+/** A visible collection with its published pieces that have a picture. */
 export async function getCollectionBySlug(slug: string): Promise<{ collection: Collection; products: Product[] } | null> {
   const found = COLLECTIONS.find((item) => item.slug === slug && item.isVisible);
   if (!found) return null;
-  const products = PRODUCTS.filter((item) => item.collectionId === found.id && item.status === 'published');
-  return { collection: found, products: products.sort((a, b) => Number(a.images.length === 0) - Number(b.images.length === 0)) };
+  const products = PRODUCTS.filter(
+    (item) => item.collectionId === found.id && item.status === 'published' && item.images.length > 0,
+  );
+  return { collection: found, products };
 }
 
 /** Published products with these ids, in the order given. */

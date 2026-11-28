@@ -40,7 +40,7 @@ const SQUARE = 'relative mx-auto block aspect-square w-full max-w-[24rem]';
 
 /** Where a cut-out sits inside each shape, clear of its curved edges. */
 const STAGES: Record<Shape, { box: string; inner: string }> = {
-  wide: { box: 'relative block h-[clamp(18rem,56vh,31rem)] w-full', inner: 'inset-[4%]' },
+  wide: { box: 'relative block aspect-[4/3] w-full lg:aspect-auto lg:h-[clamp(18rem,56vh,31rem)]', inner: 'inset-[4%]' },
   arch: {
     box: 'relative block h-[clamp(22rem,66vh,36rem)] w-full rounded-b-md rounded-t-full border border-hero-peach/45',
     inner: 'inset-x-[14%] bottom-[5%] top-[17%]',

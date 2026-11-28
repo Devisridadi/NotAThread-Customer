@@ -24,7 +24,7 @@ const FILTERS = [
 type Filter = (typeof FILTERS)[number]['key'];
 
 const VIEWS = [
-  { key: 'wall', label: 'Wall' },
+  { key: 'wall', label: 'Gallery' },
   { key: 'list', label: 'List' },
 ] as const;
 
