@@ -120,6 +120,78 @@
   box-shadow: 0 0 6px color-mix(in srgb, var(--thread) 45%, transparent);
   transform-origin: top;
 }
+/* The collections rail: a twisted yarn rope, and pieces that sway from their pegs. */
+/* The collections rail: a chrome rod with a bracket at each end. */
+[data-rail-rod] {
+  background: linear-gradient(to bottom, #fafafa 0%, #c9c9ce 30%, #7d7d84 55%, #d6d6da 75%, #8a8a90 100%);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.55), 0 0 1px rgb(255 255 255 / 0.4);
+}
+[data-rail-bracket] {
+  background: linear-gradient(90deg, #6f6f76, #e4e4e8 45%, #8d8d94);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.5);
+}
+@keyframes rail-sway {
+  0%, 100% { rotate: -1.6deg; }
+  50% { rotate: 1.6deg; }
+}
+[data-rail-swing] {
+  transform-origin: top center;
+  animation: rail-sway var(--sway-time, 6s) ease-in-out var(--sway-delay, 0s) infinite;
+}
+/*
+ * Each piece hangs side-on, facing left, in a narrow slot. Hovering or focusing it turns it to face
+ * the front, widens its slot and shows its details under the rail. Touch screens
+ * have no hover, so there every piece faces front with its details under it.
+ */
+[data-rail-item] {
+  width: 6.5rem;
+  transition: width 0.7s var(--ease-standard);
+}
+[data-rail-piece] {
+  transform: rotateY(-76deg);
+  filter: brightness(0.62) saturate(0.8);
+  transition: transform 0.8s var(--ease-standard), filter 0.8s var(--ease-standard);
+}
+[data-rail-details] {
+  opacity: 0;
+  translate: 0 10px;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-standard), translate 0.4s var(--ease-standard);
+}
+[data-rail-hint] {
+  transition: opacity 0.3s var(--ease-standard);
+}
+[data-rail-item]:has(a:hover, a:focus-visible) {
+  width: var(--rail-open);
+}
+[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-piece] {
+  transform: rotateY(0deg) scale(1.03);
+  filter: none;
+}
+[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-details] {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.15s;
+}
+[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-swing] {
+  animation-play-state: paused;
+}
+[data-rail-list]:has(a:hover, a:focus-visible) [data-rail-hint] {
+  opacity: 0;
+}
+@media (hover: none) {
+  [data-rail-item] { width: var(--rail-open); }
+  [data-rail-piece] { transform: none; filter: none; }
+  [data-rail-details] { position: static; opacity: 1; translate: none; margin-top: 1rem; }
+  [data-rail-hint] { display: none; }
+  [data-rail-tag] { display: none; }
+}
+[data-rail-tag] {
+  transition: opacity 0.3s var(--ease-standard);
+}
+[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-tag] {
+  opacity: 0;
+}
 /* The bulk section's orbit turns slowly; its pieces turn back to stay upright. */
 @keyframes orbit-turn { to { rotate: 360deg; } }
 @keyframes thread-grow { from { transform: scaleY(0); } }
