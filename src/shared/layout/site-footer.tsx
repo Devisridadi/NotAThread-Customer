@@ -1,0 +1,60 @@
+import type { SiteSettings } from '@nat/contracts/content/landing';
+import { routes } from '@nat/contracts/routes';
+import Link from 'next/link';
+import { Container } from '@/shared/ui/container';
+import type { NavLink } from './nav-links';
+import { Wordmark } from './wordmark';
+
+function FooterColumn({ title, links }: { title: string; links: NavLink[] }) {
+  return (
+    <nav aria-label={title}>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{title}</p>
+      <ul className="mt-3">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-text-inverse/80 hover:text-gold">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function SiteFooter({ settings, collectionLinks }: { settings: SiteSettings; collectionLinks: NavLink[] }) {
+  return (
+    <footer className="on-dark bg-night text-text-inverse">
+      <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Wordmark className="h-24" sizes="11rem" />
+          <p className="mt-3 max-w-xs text-sm text-text-inverse/80">
+            Handcrafted, custom made, unique creations. Delivering in {settings.serviceAreas.join(' and ')}.
+          </p>
+        </div>
+        <FooterColumn title="Collections" links={collectionLinks} />
+        <FooterColumn
+          title="Your account"
+          links={[
+            { label: 'Sign in', href: routes.auth.login() },
+            { label: 'My orders', href: routes.orders.list() },
+            { label: 'My custom orders', href: routes.customOrders.list() },
+          ]}
+        />
+        <FooterColumn
+          title="Help"
+          links={[
+            { label: 'Contact', href: routes.contact() },
+            { label: 'Privacy', href: routes.privacy() },
+            { label: 'Terms', href: routes.terms() },
+          ]}
+        />
+      </Container>
+      <div className="border-t border-lavender/20">
+        <Container className="py-5 text-xs text-text-inverse/70">
+          © {new Date().getFullYear()} Not a Thread. All rights reserved.
+        </Container>
+      </div>
+    </footer>
+  );
+}

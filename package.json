@@ -1,0 +1,34 @@
+{
+  "name": "nat-web",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "next typegen && tsc -p tsconfig.json",
+    "lint:boundaries": "depcruise src --config dependency-cruiser.cjs",
+    "sync": "node scripts/sync-shared.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "lucide-react": "1.83.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "0.187.0",
+    "dependency-cruiser": "18.9.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}
