@@ -13,13 +13,36 @@ export const PUBLIC_NAV: NavLink[] = [
   { label: 'Contact', href: routes.contact() },
 ];
 
+/** The items of the landing header. Only one of them is marked as current at a time. */
+export type NavKey = 'home' | 'collections' | 'about' | 'reviews' | 'contact';
+
+export interface LandingNavLink extends NavLink {
+  /** Set on the links that belong to a part of the landing page. */
+  key?: NavKey;
+}
+
 /** The landing header. The Collections menu sits after the first link. */
-export const LANDING_NAV: NavLink[] = [
-  { label: 'Home', href: routes.landing() },
-  { label: 'About', href: routes.landingAbout() },
-  { label: 'Reviews', href: routes.landingReviews() },
-  { label: 'Contact', href: routes.contact() },
+export const LANDING_NAV: LandingNavLink[] = [
+  { key: 'home', label: 'Home', href: routes.landing() },
+  { key: 'about', label: 'About', href: routes.landingAbout() },
+  { key: 'reviews', label: 'Reviews', href: routes.landingReviews() },
+  { key: 'contact', label: 'Contact', href: routes.contact() },
 ];
+
+/** Which header item each landing section belongs to, by section id. The hero has no id. */
+export const LANDING_SECTION_KEYS: Record<string, NavKey> = {
+  hero: 'home',
+  collections: 'collections',
+  featured: 'collections',
+  custom: 'collections',
+  story: 'about',
+  'how-it-works': 'about',
+  gallery: 'about',
+  offers: 'about',
+  bulk: 'about',
+  reviews: 'reviews',
+  contact: 'contact',
+};
 
 export const CUSTOMER_NAV: NavLink[] = [
   { label: 'My home', href: routes.home() },

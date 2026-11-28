@@ -5,7 +5,14 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { NavLink } from './nav-links';
 
-export function MobileNav({ links }: { links: NavLink[] }) {
+interface MobileNavProps {
+  links: NavLink[];
+  /** The address of the current part of the page, when the header tracks it. */
+  currentHref?: string;
+  onSelect?: (href: string) => void;
+}
+
+export function MobileNav({ links, currentHref, onSelect }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -42,7 +49,15 @@ export function MobileNav({ links }: { links: NavLink[] }) {
         <ul>
           {links.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center text-base">
+              <Link
+                href={link.href}
+                aria-current={link.href === currentHref ? 'location' : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  onSelect?.(link.href);
+                }}
+                className="flex min-h-12 items-center text-base underline-offset-8 aria-[current]:font-semibold aria-[current]:underline"
+              >
                 {link.label}
               </Link>
             </li>

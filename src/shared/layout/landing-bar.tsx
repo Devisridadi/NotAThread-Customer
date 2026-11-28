@@ -1,9 +1,8 @@
 import { routes } from '@nat/contracts/routes';
 import { ArrowRight, Heart, Search, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
-import { MobileNav } from './mobile-nav';
-import { NavDropdown } from './nav-dropdown';
-import { LANDING_NAV, type NavLink } from './nav-links';
+import { LandingMenu, LandingMobileMenu } from './landing-menu';
+import { LANDING_NAV, type LandingNavLink, type NavLink } from './nav-links';
 import { Wordmark } from './wordmark';
 
 const ICON_LINK = 'flex size-11 items-center justify-center rounded-full text-brand hover:bg-surface-muted';
@@ -15,9 +14,9 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
     { label: 'Custom order', href: routes.customOrders.new() },
     { label: 'Bulk order', href: routes.customOrders.newBulk() },
   ];
-  const mobileLinks = [
+  const mobileLinks: LandingNavLink[] = [
     home!,
-    { label: 'Collections', href: routes.landingCollections() },
+    { key: 'collections', label: 'Collections', href: routes.landingCollections() },
     ...rest,
     { label: 'Shop', href: routes.products.list() },
     ...custom,
@@ -31,29 +30,7 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
         <Wordmark className="h-12 xl:h-[4.5rem]" sizes="8rem" eager />
       </div>
 
-      <nav aria-label="Main" className="hidden lg:block">
-        <ul className="flex items-center gap-6 text-[0.95rem] xl:gap-12 xl:text-base">
-          <li>
-            <Link
-              href={home!.href}
-              aria-current="page"
-              className="relative inline-flex min-h-11 items-center after:absolute after:inset-x-0 after:bottom-1.5 after:h-px after:bg-current"
-            >
-              {home!.label}
-            </Link>
-          </li>
-          <li>
-            <NavDropdown label="Collections" links={[...collectionLinks, ...custom]} />
-          </li>
-          {rest.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="inline-flex min-h-11 items-center hover:text-brand-hover hover:underline">
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <LandingMenu home={home!} links={rest} menuLinks={[...collectionLinks, ...custom]} />
 
       <div className="flex items-center gap-0.5 justify-self-end xl:gap-2">
         <Link href={routes.products.list()} aria-label="Search products" className={ICON_LINK}>
@@ -72,7 +49,7 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
           Shop Now
           <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.6} />
         </Link>
-        <MobileNav links={mobileLinks} />
+        <LandingMobileMenu links={mobileLinks} />
       </div>
     </div>
   );

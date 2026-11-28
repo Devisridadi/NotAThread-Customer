@@ -6,10 +6,22 @@ import { useEffect, useRef, useState } from 'react';
 import type { NavLink } from './nav-links';
 
 /** A menu button in the header navigation. Closes on Escape, outside click and selection. */
-export function NavDropdown({ label, links }: { label: string; links: NavLink[] }) {
+interface NavDropdownProps {
+  label: string;
+  links: NavLink[];
+  /** Replaces the button's hover look. */
+  className?: string;
+  /** Marks the button as the current part of the page. */
+  current?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function NavDropdown({ label, links, className = 'hover:text-brand-hover', current = false, onOpenChange }: NavDropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
 
   useEffect(() => {
     if (!open) return;
@@ -38,8 +50,9 @@ export function NavDropdown({ label, links }: { label: string; links: NavLink[] 
         type="button"
         aria-expanded={open}
         aria-controls="nav-dropdown"
+        aria-current={current ? 'location' : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center gap-1.5 hover:text-brand-hover"
+        className={`inline-flex min-h-11 items-center gap-1.5 ${className}`}
       >
         {label}
         <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
