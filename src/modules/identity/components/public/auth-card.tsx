@@ -17,7 +17,14 @@ export function AuthCard({ title, description, panel, children }: AuthCardProps)
     <Container className="py-6 sm:py-12">
       <div className="mx-auto grid max-w-xl overflow-hidden rounded-3xl border border-border bg-surface lg:max-w-5xl lg:grid-cols-2">
         <div className="relative hidden flex-col justify-end bg-night-plum p-10 text-text-inverse lg:flex">
-          <Image src={panel.image.url} alt="" fill sizes="(min-width: 1024px) 32rem, 1px" className="object-cover" />
+          <Image
+            src={panel.image.url}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 32rem, 1px"
+            loading="eager"
+            className="object-cover"
+          />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/80 to-night/10" />
           <div className="relative">
             <p className="font-display text-4xl font-semibold text-gold">{panel.title}</p>

@@ -64,7 +64,7 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
   if (sent) {
     return (
       <Confirmation
-        title="Request summary"
+        title="Request preview"
         message="Preview: your request was not sent. Once this is connected, you get a reference number and can follow the request in your account."
       >
         <Link href={routes.customOrders.list()} className={buttonClass()}>
