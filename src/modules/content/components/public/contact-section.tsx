@@ -2,8 +2,9 @@ import type { SectionHeading as Heading, SiteSettings } from '@nat/contracts/con
 import { routes } from '@nat/contracts/routes';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { BrandStar } from '@/shared/ui/brand-star';
 import { SectionHeading } from '@/shared/ui/section-heading';
-import { BUTTON_SAND, SECTION_SPACE, SHELL } from '@/shared/ui/theme';
+import { BUTTON_SAND, GLASS_PANEL, PANEL_STAR, SECTION_SPACE, SHELL } from '@/shared/ui/theme';
 
 const FIELD =
   'w-full rounded-md border border-hero-lavender/70 bg-hero-black px-3.5 text-hero-sand disabled:cursor-not-allowed';
@@ -45,7 +46,8 @@ export function ContactSection({ settings, heading }: { settings: SiteSettings; 
         </div>
 
         {/* The fields stay disabled until the API can receive an enquiry, so nothing typed is lost. */}
-        <div className="flex flex-col gap-6 rounded-lg border border-hero-lavender/35 bg-hero-plum/60 p-6 sm:p-11">
+        <div className={`relative flex flex-col gap-6 p-6 sm:p-11 ${GLASS_PANEL}`}>
+          <BrandStar className={PANEL_STAR} />
           <p id="enquiry-note" className="text-sm text-hero-sand/90">
             The online enquiry form is not open yet.
           </p>

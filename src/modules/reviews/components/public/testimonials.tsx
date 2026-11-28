@@ -1,8 +1,9 @@
 import type { FeaturedReview, SectionHeading as Heading } from '@nat/contracts/content/landing';
 import { Star } from 'lucide-react';
+import { BrandStar } from '@/shared/ui/brand-star';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { SectionHeading } from '@/shared/ui/section-heading';
-import { SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
+import { GLASS_PANEL, PANEL_STAR, SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
 
 function Rating({ rating }: { rating: FeaturedReview['rating'] }) {
   return (
@@ -40,7 +41,8 @@ export function Testimonials({ reviews, heading }: { reviews: FeaturedReview[]; 
               className="mx-auto aspect-square w-full max-w-[26rem] rounded-full"
             />
           )}
-          <div className="flex flex-col gap-8">
+          <div className={`relative flex flex-col gap-8 p-6 sm:p-10 ${GLASS_PANEL}`}>
+            <BrandStar className={PANEL_STAR} />
             <figure className="flex flex-col gap-6">
               <Rating rating={first.rating} />
               <blockquote className={`${SERIF} text-[clamp(1.75rem,min(3vw,5.5vh),2.25rem)] italic leading-snug`}>

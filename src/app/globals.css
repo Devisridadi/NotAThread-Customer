@@ -107,6 +107,38 @@
   }
 }
 
+/*
+ * The landing page's yarn thread (shared/ui/yarn-thread.tsx). It is drawn as the page scrolls:
+ * its tip follows a line 70% down the screen. Without scroll-driven animation, or with reduced
+ * motion, it simply shows fully drawn.
+ */
+[data-landing] {
+  --thread: color-mix(in srgb, var(--color-hero-peach) 70%, #b76e79);
+}
+[data-thread-line] {
+  background: repeating-linear-gradient(to bottom, var(--thread) 0 6px, color-mix(in srgb, var(--thread) 55%, var(--color-hero-sand)) 6px 9px);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--thread) 45%, transparent);
+  transform-origin: top;
+}
+/* The bulk section's orbit turns slowly; its pieces turn back to stay upright. */
+@keyframes orbit-turn { to { rotate: 360deg; } }
+@keyframes thread-grow { from { transform: scaleY(0); } }
+@keyframes thread-sweep { from { clip-path: inset(0 100% 0 0); } }
+@keyframes thread-sweep-back { from { clip-path: inset(0 0 0 100%); } }
+@supports (animation-timeline: view()) {
+  [data-thread-run], [data-thread-seam] {
+    view-timeline: --thread block;
+    view-timeline-inset: 0% 30%;
+  }
+  [data-thread-line], [data-thread-seam] {
+    animation: thread-grow linear both;
+    animation-timeline: --thread;
+    animation-range: entry-crossing 0% entry-crossing 100%;
+  }
+  [data-thread-seam="on"] { animation-name: thread-sweep; }
+  [data-thread-seam="back"] { animation-name: thread-sweep-back; }
+}
+
 /* Scroll reveal: content is visible by default; JS only hides what is still off-screen. */
 [data-reveal] {
   transition: opacity 0.75s var(--ease-standard), transform 0.75s var(--ease-standard);

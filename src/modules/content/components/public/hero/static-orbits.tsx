@@ -1,7 +1,13 @@
-import type { HeroScenery } from '@nat/contracts/content/landing';
-import type { FileRef } from '@nat/contracts/entities';
-import Image from 'next/image';
-import { clearance, cutoutOpacity, orbitPoint, sceneryBox, type SceneLayout } from './orbit-layout';
+import type { HeroScenery } from "@nat/contracts/content/landing";
+import type { FileRef } from "@nat/contracts/entities";
+import Image from "next/image";
+import {
+  clearance,
+  cutoutOpacity,
+  orbitPoint,
+  sceneryBox,
+  type SceneLayout,
+} from "./orbit-layout";
 
 interface StaticOrbitsProps {
   layout: SceneLayout;
@@ -9,7 +15,8 @@ interface StaticOrbitsProps {
   scenery: HeroScenery[];
 }
 
-const GLOW = 'drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-hero-peach)_45%,transparent)]';
+const GLOW =
+  "drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-hero-peach)_45%,transparent)]";
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 
 /**
@@ -20,7 +27,11 @@ export function StaticOrbits({ layout, orbiters, scenery }: StaticOrbitsProps) {
   const { size, focus, tall, orbits } = layout;
   const pieces = orbiters.map((image, index) => {
     const orbit = orbits[index]!;
-    return { image, orbit, point: orbitPoint(orbit, orbit.centre, orbit.phase, orbit.tilt) };
+    return {
+      image,
+      orbit,
+      point: orbitPoint(orbit, orbit.centre, orbit.phase, orbit.tilt),
+    };
   });
 
   return (
@@ -37,21 +48,33 @@ export function StaticOrbits({ layout, orbiters, scenery }: StaticOrbitsProps) {
             unoptimized
             loading="eager"
             className="absolute max-w-none"
-            style={{ left: box.x - box.width / 2, top: box.y - box.height / 2, width: box.width, height: box.height }}
+            style={{
+              left: box.x - box.width / 2,
+              top: box.y - box.height / 2,
+              width: box.width,
+              height: box.height,
+            }}
           />
         );
       })}
-      <svg className="absolute inset-0 text-hero-peach" width={size.width} height={size.height} fill="none">
+      <svg
+        className="absolute inset-0 text-hero-peach"
+        width={size.width}
+        height={size.height}
+        fill="none"
+      >
         {pieces.map(({ image, orbit, point }) => (
           <g key={image.id} stroke="currentColor">
-            <ellipse
-              cx={orbit.centre.x}
-              cy={orbit.centre.y}
-              rx={orbit.rx}
-              ry={orbit.ry}
-              transform={`rotate(${degrees(orbit.tilt)} ${orbit.centre.x} ${orbit.centre.y})`}
-              strokeOpacity={0.42 * orbit.glow}
-            />
+            {orbit.drawsPath && (
+              <ellipse
+                cx={orbit.centre.x}
+                cy={orbit.centre.y}
+                rx={orbit.rx}
+                ry={orbit.ry}
+                transform={`rotate(${degrees(orbit.tilt)} ${orbit.centre.x} ${orbit.centre.y})`}
+                strokeOpacity={0.42 * orbit.glow}
+              />
+            )}
             {orbit.halo && (
               <ellipse
                 cx={point.x + orbit.halo.dx}
@@ -80,7 +103,10 @@ export function StaticOrbits({ layout, orbiters, scenery }: StaticOrbitsProps) {
             top: point.y - orbit.height / 2,
             width: orbit.width,
             height: orbit.height,
-            opacity: cutoutOpacity(clearance(point.x, point.y, orbit, focus), tall),
+            opacity: cutoutOpacity(
+              clearance(point.x, point.y, orbit, focus),
+              tall,
+            ),
           }}
         />
       ))}

@@ -46,8 +46,12 @@ export interface Orbit {
   width: number;
   height: number;
   halo: Halo | null;
-  /** Brightness of the path. Two lead and two stay faint, as in the artwork. */
+  /** Brightness of the path. */
   glow: number;
+  /** Which shared path the piece rides. Pieces on the same path move together. */
+  ring: number;
+  /** Only the first piece on each path draws it. */
+  drawsPath: boolean;
 }
 
 export interface SceneLayout {
@@ -67,41 +71,31 @@ export const SPIRAL = { x: 855 / ARTWORK.width, y: 390 / ARTWORK.height, tilt: -
 const TAU = Math.PI * 2;
 const DEGREE = Math.PI / 180;
 
-interface OrbitSpec {
-  /** Seconds taken for one revolution. */
-  period: number;
+/** One of the two shared paths. Every piece rides one of them. */
+interface RingSpec {
   depth: number;
   glow: number;
-  /** Cut-out size in artwork pixels. */
-  box: [number, number];
-  halo: Halo | null;
-  /* Upright artwork: at `phase` the path passes exactly where the mock-up shows the piece. */
-  wide: { rx: number; ry: number; tilt: number; phase: number };
-  /* Upright screens: fractions of the free area, with the piece above or below the text. */
-  tall: { sx: number; sy: number; tilt: number; phase: number };
+  wide: { rx: number; ry: number; tilt: number };
+  /* Upright screens: fractions of the free area. */
+  tall: { sx: number; sy: number; tilt: number };
 }
 
-const SPECS: OrbitSpec[] = [
-  {
-    period: 72, depth: 150, glow: 0.55, box: [220, 141], halo: { rx: 138, ry: 38, tilt: -27 * DEGREE, dx: -8, dy: 8 },
-    wide: { rx: 560, ry: 227, tilt: -11 * DEGREE, phase: 4.152 },
-    tall: { sx: 0.9, sy: 0.94, tilt: -0.06, phase: 4.1 },
-  },
-  {
-    period: 88, depth: 190, glow: 1.2, box: [222, 191], halo: null,
-    wide: { rx: 610, ry: 222, tilt: 5 * DEGREE, phase: 2.392 },
-    tall: { sx: 1, sy: 1, tilt: 0.05, phase: 2.2 },
-  },
-  {
-    period: 101, depth: 130, glow: 0.55, box: [197, 158], halo: { rx: 156, ry: 42, tilt: -27 * DEGREE, dx: 18, dy: -6 },
-    wide: { rx: 590, ry: 254, tilt: 1 * DEGREE, phase: 5.546 },
-    tall: { sx: 0.95, sy: 1, tilt: 0.04, phase: 5.35 },
-  },
-  {
-    period: 116, depth: 170, glow: 0.95, box: [228, 150], halo: { rx: 212, ry: 50, tilt: -14 * DEGREE, dx: 26, dy: -4 },
-    wide: { rx: 640, ry: 237, tilt: -4 * DEGREE, phase: 0.813 },
-    tall: { sx: 1, sy: 0.95, tilt: -0.03, phase: 0.95 },
-  },
+const RINGS: RingSpec[] = [
+  { depth: 170, glow: 1.15, wide: { rx: 625, ry: 255, tilt: -6 * DEGREE }, tall: { sx: 0.92, sy: 0.94, tilt: -0.05 } },
+  { depth: 150, glow: 0.8, wide: { rx: 700, ry: 278, tilt: 3 * DEGREE }, tall: { sx: 1, sy: 1, tilt: 0.04 } },
+];
+
+/** Seconds per revolution. Shared by every piece so the gaps between them never close. */
+const PERIOD = 96;
+/** Where the first piece starts; the others follow a quarter turn apart. */
+const START = Math.PI / 4;
+
+/** Cut-out sizes in artwork pixels, in the order the pieces are given. */
+const BOXES: [number, number][] = [
+  [220, 141],
+  [222, 191],
+  [197, 158],
+  [228, 150],
 ];
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -137,32 +131,31 @@ export function computeLayout(size: Size, focus: FocusBox, count: number): Scene
   // Squarer landscape screens crop the artwork's sides, so the paths are narrowed to stay in view.
   const squeeze = clamp((size.width / 2 - 110 * art.scale) / (620 * art.scale), 0.72, 1);
 
+  // Pieces alternate between the two paths and sit an equal step apart, so they never meet.
+  const step = (Math.PI * 2) / Math.max(count, 1);
   const orbits = Array.from({ length: count }, (_, index): Orbit => {
-    const spec = SPECS[index % SPECS.length]!;
+    const ring = index % RINGS.length;
+    const spec = RINGS[ring]!;
+    const box = BOXES[index % BOXES.length]!;
     const scale = tall ? longest / 225 : art.scale;
-    const path = tall ? spec.tall : spec.wide;
     return {
       centre: tall
         ? { x: size.width / 2, y: (top + bottom) / 2 }
         : { x: art.left + 818 * art.scale, y: art.top + 402 * art.scale },
       rx: tall ? reachX * spec.tall.sx : spec.wide.rx * art.scale * squeeze,
       ry: tall ? reachY * spec.tall.sy : spec.wide.ry * art.scale,
-      tilt: path.tilt,
-      phase: path.phase,
+      tilt: tall ? spec.tall.tilt : spec.wide.tilt,
+      phase: START + index * step,
       sway: tall ? 0.02 : 0.035,
-      swayRate: TAU / (70 + index * 13),
-      speed: TAU / spec.period,
+      swayRate: TAU / (70 + ring * 13),
+      speed: TAU / PERIOD,
       depth: spec.depth * (tall ? 0.7 : 1),
       glow: spec.glow,
-      width: spec.box[0] * scale,
-      height: spec.box[1] * scale,
-      halo: spec.halo && {
-        rx: spec.halo.rx * scale,
-        ry: spec.halo.ry * scale,
-        tilt: spec.halo.tilt,
-        dx: spec.halo.dx * scale,
-        dy: spec.halo.dy * scale,
-      },
+      width: box[0] * scale,
+      height: box[1] * scale,
+      halo: null,
+      ring,
+      drawsPath: index < RINGS.length,
     };
   });
 

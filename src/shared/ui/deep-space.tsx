@@ -1,3 +1,5 @@
+import { SPACE_TOP } from './theme';
+
 /**
  * The sky under the landing hero: a calm deep-space gradient, soft nebula clouds that change down
  * the page, and three layers of small stars. It is one piece from the collections to the footer and
@@ -5,7 +7,7 @@
  *
  * Everything is CSS and SVG drawn once on the server. Nothing moves, uses `filter` or a fixed
  * layer, so scrolling only shifts pixels that are already painted. The parent must be `relative
- * isolate`; the layer starts where the hero ends, which is black, so the join does not show.
+ * isolate`; the layer starts where the hero ends, and the hero fades into `SPACE_TOP`, so the join does not show.
  */
 
 /* Rose gold is not a theme token: it is the hero's peach deepened towards the plum. */
@@ -49,39 +51,53 @@ function random(seed: number) {
   };
 }
 
+/*
+ * Stars are three small SVG tiles used as repeating backgrounds. The browser draws each tile once
+ * and then repeats the bitmap, so scrolling costs almost nothing; hundreds of SVG circles spread
+ * down the whole page were redrawn tile by tile and halved the frame rate on slow laptops. The
+ * tile sizes share no common factor, so the combined pattern does not visibly repeat.
+ * Colours are written out: a CSS variable cannot reach inside a background image. They are the
+ * hero sand, lavender and peach.
+ */
 interface StarLayer {
   seed: number;
+  /** Tile edge in pixels. */
+  tile: number;
   count: number;
-  /** Radius in pixels; positions are shares of the page, so stars stay round at any size. */
   radius: [number, number];
   opacity: [number, number];
   colour: string;
 }
 
 const STAR_LAYERS: StarLayer[] = [
-  { seed: 11, count: 700, radius: [0.5, 0.85], opacity: [0.3, 0.6], colour: 'var(--color-hero-sand)' },
-  { seed: 23, count: 240, radius: [0.8, 1.2], opacity: [0.45, 0.8], colour: 'var(--color-hero-lavender)' },
-  { seed: 37, count: 70, radius: [1.1, 1.7], opacity: [0.65, 0.95], colour: 'var(--color-hero-peach)' },
+  { seed: 11, tile: 431, count: 12, radius: [0.5, 0.85], opacity: [0.3, 0.6], colour: '#e8dfd1' },
+  { seed: 23, tile: 613, count: 9, radius: [0.8, 1.2], opacity: [0.45, 0.8], colour: '#ac8dae' },
+  { seed: 37, tile: 887, count: 6, radius: [1.1, 1.7], opacity: [0.65, 0.95], colour: '#f2c4ae' },
 ];
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
-function starsFor({ seed, count, radius, opacity }: StarLayer) {
+function starTile({ seed, tile, count, radius, opacity, colour }: StarLayer): string {
   const next = random(seed);
   const between = ([low, high]: [number, number]) => round(low + next() * (high - low));
-  return Array.from({ length: count }, () => ({
-    x: round(next() * 100),
-    y: round(next() * 100),
-    r: between(radius),
-    o: between(opacity),
-  }));
+  // Kept a few pixels from the edges, so no star is cut where tiles meet.
+  const place = () => round(3 + next() * (tile - 6));
+  const circles = Array.from(
+    { length: count },
+    () => `<circle cx='${place()}' cy='${place()}' r='${between(radius)}' opacity='${between(opacity)}'/>`,
+  ).join('');
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${tile}' height='${tile}' fill='${colour}'>${circles}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-const STARS = STAR_LAYERS.map((layer) => ({ colour: layer.colour, stars: starsFor(layer) }));
+const STARS = {
+  backgroundImage: STAR_LAYERS.map(starTile).join(', '),
+  backgroundSize: STAR_LAYERS.map(({ tile }) => `${tile}px ${tile}px`).join(', '),
+};
 
-/* Black where the hero ends, deep plum through the middle, black again under the footer. */
+/* Plum-black where the hero ends, deep plum through the middle, black under the footer. */
 const BASE =
-  'linear-gradient(to bottom, var(--color-hero-black) 0%, ' +
+  `linear-gradient(to bottom, ${SPACE_TOP} 0%, ` +
   'color-mix(in srgb, var(--color-hero-plum) 38%, var(--color-hero-black)) 14%, ' +
   'color-mix(in srgb, var(--color-hero-plum) 24%, var(--color-hero-black)) 34%, ' +
   'color-mix(in srgb, var(--color-hero-plum) 44%, var(--color-hero-black)) 55%, ' +
@@ -112,13 +128,9 @@ export function DeepSpace({ className = '' }: { className?: string }) {
           }}
         />
       ))}
-      {STARS.map(({ colour, stars }, layer) => (
-        <svg key={layer} className="absolute inset-0 size-full" style={{ fill: colour }}>
-          {stars.map((star, index) => (
-            <circle key={index} cx={`${star.x}%`} cy={`${star.y}%`} r={star.r} opacity={star.o} />
-          ))}
-        </svg>
-      ))}
+      <div className="absolute inset-0" style={STARS} />
+      {/* Clouds and stars fade in, so the top edge is exactly the colour the hero fades into. */}
+      <div className="absolute inset-x-0 top-0 h-48" style={{ backgroundImage: `linear-gradient(to bottom, ${SPACE_TOP}, transparent)` }} />
     </div>
   );
 }

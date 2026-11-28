@@ -9,8 +9,10 @@ type Tone = 'top' | 'over' | 'page';
 
 const TONES: Record<Tone, string> = {
   top: 'header-over-hero border-transparent',
-  // Solid, not blurred: a backdrop blur makes scrolling stutter on weak graphics chips.
-  over: 'header-over-hero border-border bg-bg/95',
+  // Fully solid, so nothing shows through. Not blurred: a backdrop blur makes scrolling stutter on
+  // weak graphics chips. The plum tint matches the sky below.
+  over:
+    'header-over-hero border-border bg-[color-mix(in_srgb,var(--color-hero-plum)_28%,var(--color-hero-black))] shadow-[0_10px_30px_-18px_var(--color-hero-black)]',
   page: 'border-border bg-bg/95 backdrop-blur',
 };
 

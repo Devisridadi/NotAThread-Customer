@@ -15,26 +15,35 @@ const SPOTS = [
   'right-[1%] bottom-[16%] w-[38%]',
 ];
 
-/** Many pieces around one star: an orbit like the hero's, held still. */
+/*
+ * Many pieces around one star, turning slowly like the hero's orbits. The whole system turns and
+ * each piece turns back by the same amount, so the pieces travel round but stay upright. Both are
+ * transform animations, which the browser runs off the main thread; reduced motion stops them.
+ */
+const TURN = 'animate-[orbit-turn_120s_linear_infinite]';
+const UPRIGHT = 'animate-[orbit-turn_120s_linear_infinite_reverse]';
+
 function PieceOrbit({ pieces }: { pieces: FileRef[] }) {
   return (
     <div aria-hidden="true" className="relative mx-auto hidden aspect-square w-full max-w-[34rem] lg:block">
-      <svg viewBox="0 0 400 400" fill="none" className="absolute inset-0 size-full overflow-visible text-hero-peach">
-        <ellipse cx="200" cy="200" rx="196" ry="132" transform="rotate(-16 200 200)" stroke="currentColor" strokeOpacity="0.45" />
-        <ellipse cx="200" cy="200" rx="150" ry="62" transform="rotate(22 200 200)" stroke="currentColor" strokeOpacity="0.3" />
-      </svg>
+      <div className={`absolute inset-0 ${TURN}`}>
+        <svg viewBox="0 0 400 400" fill="none" className="absolute inset-0 size-full overflow-visible text-hero-peach">
+          <ellipse cx="200" cy="200" rx="196" ry="132" transform="rotate(-16 200 200)" stroke="currentColor" strokeOpacity="0.45" />
+          <ellipse cx="200" cy="200" rx="150" ry="62" transform="rotate(22 200 200)" stroke="currentColor" strokeOpacity="0.3" />
+        </svg>
+        {pieces.slice(0, SPOTS.length).map((piece, index) => (
+          <Image
+            key={piece.id}
+            src={piece.url}
+            alt=""
+            width={piece.width ?? 660}
+            height={piece.height ?? 450}
+            sizes="13rem"
+            className={`absolute h-auto ${SPOTS[index]} ${UPRIGHT}`}
+          />
+        ))}
+      </div>
       <BrandStar className="absolute left-1/2 top-1/2 h-16 w-[3.7rem] -translate-x-1/2 -translate-y-1/2 text-hero-peach" />
-      {pieces.slice(0, SPOTS.length).map((piece, index) => (
-        <Image
-          key={piece.id}
-          src={piece.url}
-          alt=""
-          width={piece.width ?? 660}
-          height={piece.height ?? 450}
-          sizes="13rem"
-          className={`absolute h-auto ${SPOTS[index]}`}
-        />
-      ))}
     </div>
   );
 }
@@ -55,7 +64,10 @@ export function BulkSection({ content, heading, pieces }: BulkSectionProps) {
           <SectionHeading id="bulk-title" heading={heading} />
           <ul className={`${SERIF} w-full divide-y divide-hero-lavender/40 text-2xl`}>
             {content.audiences.map((audience) => (
-              <li key={audience} className="py-3">
+              <li
+                key={audience}
+                className="-mx-3 rounded-md px-3 py-3 transition-colors duration-300 hover:bg-hero-plum/55 hover:text-hero-peach"
+              >
                 {audience}
               </li>
             ))}

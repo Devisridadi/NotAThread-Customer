@@ -2,7 +2,7 @@ import type { Offer, SectionHeading as Heading } from '@nat/contracts/content/la
 import type { FileRef } from '@nat/contracts/entities';
 import Image from 'next/image';
 import { formatDate } from '@/shared/lib/format';
-import { SERIF, SHELL } from '@/shared/ui/theme';
+import { GLASS_PANEL, SERIF, SHELL } from '@/shared/ui/theme';
 
 function Terms({ offer }: { offer: Offer }) {
   return (
@@ -26,7 +26,10 @@ interface OffersSectionProps {
   accent: FileRef;
 }
 
-/** The first offer is the large one; the rest are listed beside it. */
+/* Matching glass cards with a rose-gold edge. */
+const GLASS = `relative flex min-h-72 flex-col items-start justify-center gap-4 overflow-hidden p-6 sm:p-11 ${GLASS_PANEL}`;
+
+/** The first offer carries the accent picture; the cards are otherwise the same. */
 export function OffersSection({ offers, heading, accent }: OffersSectionProps) {
   const [first, ...rest] = offers;
   if (!first) return null;
@@ -38,33 +41,31 @@ export function OffersSection({ offers, heading, accent }: OffersSectionProps) {
           {heading.title}
           <span className="font-sans text-xs uppercase tracking-[0.2em] text-hero-peach">{heading.eyebrow}</span>
         </h2>
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          <article className={`relative flex min-h-72 flex-col items-start justify-center gap-4 overflow-hidden rounded-md border border-hero-peach/50 bg-hero-black/70 p-6 sm:p-11 ${rest.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+        <div className={`mt-10 grid gap-6 ${rest.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+          <article className={GLASS}>
             <Image
               src={accent.url}
               alt=""
               width={accent.width ?? 591}
               height={accent.height ?? 474}
               sizes="19rem"
-              className="absolute right-5 top-6 h-auto w-64 max-w-[40%] max-sm:bottom-6 max-sm:top-auto max-sm:max-w-[28%]"
+              className="absolute right-5 top-6 h-auto w-48 max-w-[34%] max-sm:bottom-6 max-sm:top-auto max-sm:max-w-[28%]"
             />
-            <h3 className={`${SERIF} relative text-[clamp(2.25rem,4vw,2.875rem)] leading-tight sm:max-w-[56%]`}>{first.title}</h3>
-            <p className="relative leading-relaxed text-hero-sand/90 sm:max-w-[52%]">{first.description}</p>
+            <h3 className={`${SERIF} relative text-[clamp(2.25rem,4vw,2.875rem)] leading-tight sm:max-w-[62%]`}>{first.title}</h3>
+            <p className="relative leading-relaxed text-hero-sand/90 sm:max-w-[62%]">{first.description}</p>
             <div className="relative space-y-3">
               <Terms offer={first} />
             </div>
           </article>
-          {rest.length > 0 && (
-            <ul className="flex flex-col justify-between gap-6">
-              {rest.map((offer) => (
-                <li key={offer.id} className="flex flex-1 flex-col justify-center gap-3 border-t border-hero-lavender/55 py-6">
-                  <h3 className={`${SERIF} text-3xl`}>{offer.title}</h3>
-                  <p className="text-sm leading-relaxed text-hero-sand/90">{offer.description}</p>
-                  <Terms offer={offer} />
-                </li>
-              ))}
-            </ul>
-          )}
+          {rest.map((offer) => (
+            <article key={offer.id} className={GLASS}>
+              <h3 className={`${SERIF} text-[clamp(2.25rem,4vw,2.875rem)] leading-tight`}>{offer.title}</h3>
+              <p className="leading-relaxed text-hero-sand/90">{offer.description}</p>
+              <div className="space-y-3">
+                <Terms offer={offer} />
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

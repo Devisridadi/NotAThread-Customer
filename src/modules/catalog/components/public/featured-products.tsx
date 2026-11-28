@@ -9,6 +9,23 @@ import { Reveal } from '@/shared/ui/reveal';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { BUTTON_LINE, BUTTON_SAND, SECTION_SPACE, SERIF, SHELL, TEXT_LINK } from '@/shared/ui/theme';
 
+/*
+ * Each piece floats on a soft halo and lifts a little when its card is hovered or a link in it has
+ * keyboard focus. Only `transform` and `opacity` change, so the movement stays smooth on weak
+ * graphics chips; reduced motion turns the transition off (globals.css).
+ */
+const FLOAT =
+  'relative transition-transform duration-500 ease-standard group-hover:-translate-y-1.5 group-focus-within:-translate-y-1.5';
+
+function Halo() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-x-4 -inset-y-[8%] rounded-full opacity-75 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-hero-peach)_20%,transparent),color-mix(in_srgb,var(--color-hero-lavender)_16%,transparent)_50%,transparent)]"
+    />
+  );
+}
+
 /** The small pictures take turns: arch, circle, square. */
 const SHAPES = ['rounded-b-md rounded-t-full', 'rounded-full', 'rounded-md'] as const;
 
@@ -64,13 +81,16 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
           <ul className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-12">
             <li className={`min-w-0 lg:row-span-3 ${rest.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
               <Reveal>
-                <article className="flex flex-col gap-6">
-                  <PhotoFrame
-                    image={first.images[0] ?? null}
-                    sizes="(min-width: 1024px) 46rem, 100vw"
-                    className="h-72 w-full rounded-md sm:h-[clamp(18rem,62vh,33rem)]"
-                    decorative
-                  />
+                <article className="group flex flex-col gap-6">
+                  <div className={FLOAT}>
+                    <Halo />
+                    <PhotoFrame
+                      image={first.images[0] ?? null}
+                      sizes="(min-width: 1024px) 46rem, 100vw"
+                      className="h-72 w-full rounded-md sm:h-[clamp(18rem,62vh,33rem)]"
+                      decorative
+                    />
+                  </div>
                   <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
                     <div className="flex flex-col gap-1.5">
                       <p className="text-sm text-hero-sand/90">{meta(first)}</p>
@@ -85,14 +105,17 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
             {rest.map((product, index) => (
               <li key={product.id} className="min-w-0 border-t border-hero-lavender/35 pt-10 lg:col-span-5 lg:border-t-0 lg:pt-0 lg:[&:nth-child(n+3)]:border-t lg:[&:nth-child(n+3)]:pt-10">
                 <Reveal delayMs={index * 80}>
-                  <article className="flex flex-col items-start gap-6 min-[420px]:flex-row min-[420px]:items-center">
-                    <PhotoFrame
-                      image={product.images[0] ?? null}
-                      sizes="(min-width: 640px) 16rem, 24rem"
-                      className={`size-44 shrink-0 ${SHAPES[index % SHAPES.length]}`}
-                      imageClassName="object-[center_62%]"
-                      decorative
-                    />
+                  <article className="group flex flex-col items-start gap-6 min-[420px]:flex-row min-[420px]:items-center">
+                    <div className={`shrink-0 ${FLOAT}`}>
+                      <Halo />
+                      <PhotoFrame
+                        image={product.images[0] ?? null}
+                        sizes="(min-width: 640px) 16rem, 24rem"
+                        className={`size-44 ${SHAPES[index % SHAPES.length]}`}
+                        imageClassName="object-[center_62%]"
+                        decorative
+                      />
+                    </div>
                     <div className="flex min-w-0 flex-col gap-1">
                       <p className="text-sm text-hero-sand/90">{meta(product)}</p>
                       <h3 className={`${SERIF} text-[1.75rem] leading-tight`}>{product.name}</h3>

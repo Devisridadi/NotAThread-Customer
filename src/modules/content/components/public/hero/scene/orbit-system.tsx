@@ -70,7 +70,8 @@ void main() {
   float d = abs(vSide);
   float line = exp(-d * d * 60.0) + exp(-d * d * 5.0) * 0.18;
   float trail = exp(-mod(uHead - vAngle, 6.2831853) * 1.2);
-  float glint = pow(max(0.0, cos(vAngle - uGlint)), 120.0);
+  float facing = max(0.0, cos(vAngle - uGlint));
+  float glint = pow(facing, 120.0) + 0.3 * pow(facing, 18.0);
   // The ends of the ellipse catch the light, as in the artwork.
   float ends = pow(abs(cos(vAngle)), 10.0);
   float near = 0.7 + 0.3 * sin(vAngle);
@@ -232,8 +233,8 @@ function OrbitPiece({ index, texture, layout, palette, motion, ring, plane }: Pi
     // The whole system leans with the pointer and widens as the page scrolls away.
     const spread = 1 + scroll * 0.3;
     const centre = {
-      x: orbit.centre.x - parallaxX * (9 + index * 3),
-      y: orbit.centre.y - parallaxY * (6 + index * 2) - scroll * 60,
+      x: orbit.centre.x - parallaxX * (9 + orbit.ring * 3),
+      y: orbit.centre.y - parallaxY * (6 + orbit.ring * 2) - scroll * 60,
     };
     const live = { ...orbit, rx: orbit.rx * spread, ry: orbit.ry * spread };
     const tilt = orbitTilt(orbit, time);
@@ -251,7 +252,7 @@ function OrbitPiece({ index, texture, layout, palette, motion, ring, plane }: Pi
     track.uTilt!.value = tilt;
     track.uWidth!.value = tall ? 5 : 6;
     track.uHead!.value = angle;
-    track.uGlint!.value = (index % 2 === 0 ? 1 : -1) * time * 0.14 + index * 1.7;
+    track.uGlint!.value = (orbit.ring % 2 === 0 ? 1 : -1) * time * 0.14 + orbit.ring * 1.7;
     track.uOpacity!.value = fade * orbit.glow * (tall ? 0.8 : 1);
 
     // Counter the perspective so the piece sits exactly on its path. Its size follows depth,
@@ -303,7 +304,9 @@ function OrbitPiece({ index, texture, layout, palette, motion, ring, plane }: Pi
 
   return (
     <>
-      <mesh geometry={ring} material={materials.track} renderOrder={10 + index} frustumCulled={false} />
+      {orbit.drawsPath && (
+        <mesh geometry={ring} material={materials.track} renderOrder={10 + index} frustumCulled={false} />
+      )}
       {orbit.halo && (
         <>
           <mesh ref={haloBack} geometry={ring} material={materials.back} frustumCulled={false} />

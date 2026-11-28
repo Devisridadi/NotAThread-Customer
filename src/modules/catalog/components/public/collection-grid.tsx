@@ -47,10 +47,40 @@ const STAGES: Record<Shape, string> = {
   tall: SQUARE,
 };
 
-/** A cut-out shown whole, straight on the sky, with nothing drawn around it. */
+/*
+ * Each collection is a small world: a soft planet glow behind the piece and a faint tilted orbit.
+ * Plain gradients and one SVG ellipse, so nothing is redrawn while scrolling. The glow brightens
+ * on hover and keyboard focus.
+ */
+const GLOW =
+  'pointer-events-none absolute inset-[6%] rounded-full opacity-70 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 ' +
+  'bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-hero-lavender)_42%,transparent),color-mix(in_srgb,var(--color-hero-plum)_70%,transparent)_55%,transparent)]';
+
+function World() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <span className={GLOW} />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" className="absolute inset-0 size-full overflow-visible">
+        <ellipse
+          cx="50"
+          cy="56"
+          rx="49"
+          ry="13"
+          transform="rotate(-8 50 56)"
+          stroke="var(--thread)"
+          strokeOpacity="0.45"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
+  );
+}
+
+/** A cut-out shown whole, floating in its own small world. */
 function Floating({ image, shape, sizes }: { image: FileRef; shape: Shape; sizes: string }) {
   return (
     <span className={STAGES[shape]}>
+      <World />
       <span className="absolute inset-[4%]">
         <Image src={image.url} alt={image.alt ?? ''} fill sizes={sizes} className={`object-contain ${ZOOM}`} />
       </span>
@@ -146,8 +176,6 @@ export function CollectionGrid({ collections, heading, planet }: CollectionGridP
 
   return (
     <section id="collections" aria-labelledby="collections-title" className={`relative overflow-clip ${SECTION_SPACE}`}>
-      {/* Carries the black at the foot of the hero into the sky. */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-hero-black to-transparent" />
       <div className={`relative ${SHELL}`}>
         <SectionHeading id="collections-title" heading={heading} centred />
         {ordered.length === 0 ? (
@@ -164,7 +192,7 @@ export function CollectionGrid({ collections, heading, planet }: CollectionGridP
                     <Link href={routes.collections.detail(collection.slug)} className="group flex flex-col gap-5">
                       <Artwork collection={collection} shape={shape} planet={planet} />
                       <span
-                        className={`flex flex-col gap-1.5 ${shape === 'wide' ? 'items-start pt-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4' : ''} ${centred ? 'items-center text-center' : ''}`}
+                        className={`flex flex-col gap-3 ${shape === 'wide' ? 'items-start pt-4' : ''} ${centred ? 'items-center text-center' : ''}`}
                       >
                         <span className="flex flex-col gap-1.5">
                           <span className={`${SERIF} text-4xl`}>{collection.name}</span>

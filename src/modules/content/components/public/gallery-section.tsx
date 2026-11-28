@@ -4,8 +4,16 @@ import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { SECTION_SPACE, SHELL } from '@/shared/ui/theme';
 
-/** Heights and shapes repeat down the columns, which staggers the grid. */
-const PHOTO_LOOKS = ['h-[32rem]', 'h-72', 'h-[22rem]', 'h-[30rem] rounded-t-full', 'h-64'];
+/*
+ * A loose constellation: an even grid whose middle column sits lower, so the pieces read as points
+ * scattered across the sky rather than rows. Every piece has the same room; the shapes take turns.
+ */
+const PHOTO_LOOKS = ['rounded-md', 'rounded-b-md rounded-t-full', 'rounded-md'];
+const LOOSE = 'lg:[&:nth-child(3n+2)]:translate-y-12';
+/* A soft glow behind the piece under the pointer. Only its opacity changes. */
+const GLOW =
+  'pointer-events-none absolute -inset-3 rounded-[2rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100 ' +
+  'bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-hero-peach)_22%,transparent),color-mix(in_srgb,var(--color-hero-lavender)_14%,transparent)_55%,transparent)]';
 const SIZES = '(min-width: 1024px) 40rem, (min-width: 640px) 70vw, 130vw';
 
 interface GallerySectionProps {
@@ -21,11 +29,12 @@ export function GallerySection({ items, heading }: GallerySectionProps) {
     <section id="gallery" aria-labelledby="gallery-title" className={SECTION_SPACE}>
       <div className={SHELL}>
         <SectionHeading id="gallery-title" heading={heading} />
-        <ul className="mt-12 gap-5 sm:columns-2 lg:columns-3">
+        <ul className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:pb-12">
           {items.map((item) => (
-            <li key={item.id} className="mb-5 break-inside-avoid">
+            <li key={item.id} className={`group relative ${LOOSE}`}>
+              <span aria-hidden="true" className={GLOW} />
               {item.cutout ? (
-                <figure className="flex h-80 flex-col items-center justify-center gap-4">
+                <figure className="relative flex h-80 flex-col items-center justify-center gap-4">
                   <Image
                     src={item.image.url}
                     alt={item.image.alt ?? ''}
@@ -43,7 +52,7 @@ export function GallerySection({ items, heading }: GallerySectionProps) {
                   <PhotoFrame
                     image={item.image}
                     sizes={SIZES}
-                    className={`w-full rounded-md ${PHOTO_LOOKS[photos.indexOf(item) % PHOTO_LOOKS.length]!}`}
+                    className={`h-80 w-full ${PHOTO_LOOKS[photos.indexOf(item) % PHOTO_LOOKS.length]!}`}
                   />
                   <figcaption className="absolute inset-x-0 bottom-0 rounded-b-md bg-gradient-to-t from-hero-black/95 via-hero-black/70 to-transparent px-5 pb-4 pt-12 text-sm">
                     {item.caption}

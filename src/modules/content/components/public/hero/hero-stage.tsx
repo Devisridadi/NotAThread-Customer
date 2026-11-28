@@ -5,6 +5,7 @@ import type { FileRef } from '@nat/contracts/entities';
 import { Pause, Play } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { SPACE_TOP } from '@/shared/ui/theme';
 import { computeLayout, type SceneLayout } from './orbit-layout';
 import { pickTier, type Tier } from './performance';
 import { SceneBoundary } from './scene-boundary';
@@ -197,8 +198,11 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
             </SceneBoundary>
           </div>
         )}
-        {/* Leads the artwork into the first section. */}
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-hero-black" />
+        {/* Leads the artwork into the sky below, ending on its exact colour so no band shows. */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-40"
+          style={{ backgroundImage: `linear-gradient(to bottom, transparent, ${SPACE_TOP})` }}
+        />
       </div>
 
       {children}

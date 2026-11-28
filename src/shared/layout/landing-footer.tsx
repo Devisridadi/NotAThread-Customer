@@ -1,7 +1,5 @@
 import type { SiteSettings } from '@nat/contracts/content/landing';
-import type { FileRef } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
-import Image from 'next/image';
 import Link from 'next/link';
 import { SHELL } from '@/shared/ui/theme';
 import type { NavLink } from './nav-links';
@@ -30,12 +28,19 @@ function Column({ title, links }: { title: string; links: NavLink[] }) {
 interface LandingFooterProps {
   settings: SiteSettings;
   collectionLinks: NavLink[];
-  /** The planet horizon from the hero artwork. */
-  horizon: FileRef;
 }
 
-/** The landing page's footer, under the planet horizon. */
-export function LandingFooter({ settings, collectionLinks, horizon }: LandingFooterProps) {
+/*
+ * A soft planet rising behind the footer: a wide dark disc with a rose-gold rim and a lavender
+ * glow above it. Plain CSS, drawn once.
+ */
+const PLANET =
+  'pointer-events-none absolute left-1/2 top-24 h-[60rem] w-[max(140%,64rem)] -translate-x-1/2 rounded-[50%] ' +
+  'bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--color-hero-plum)_85%,var(--color-hero-black)),var(--color-hero-black)_55%)] ' +
+  'shadow-[0_-1px_0_color-mix(in_srgb,var(--thread)_55%,transparent),0_-18px_60px_-10px_color-mix(in_srgb,var(--color-hero-lavender)_35%,transparent)]';
+
+/** The landing page's footer, on the planet horizon. */
+export function LandingFooter({ settings, collectionLinks }: LandingFooterProps) {
   const contacts = [
     { label: 'Phone', value: settings.phoneE164, href: settings.phoneE164 && `tel:${settings.phoneE164}` },
     { label: 'Email', value: settings.email, href: settings.email && `mailto:${settings.email}` },
@@ -49,14 +54,7 @@ export function LandingFooter({ settings, collectionLinks, horizon }: LandingFoo
 
   return (
     <footer className="relative overflow-clip">
-      <Image
-        src={horizon.url}
-        alt=""
-        width={horizon.width ?? 1050}
-        height={horizon.height ?? 466}
-        unoptimized
-        className="pointer-events-none absolute left-0 top-0 h-auto w-[56rem] max-w-full opacity-35 [mask-image:linear-gradient(to_bottom,black_45%,transparent)] lg:opacity-60"
-      />
+      <div aria-hidden="true" className={PLANET} />
       {/* Shades the foot of the page so the small print reads clearly over the sky. */}
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent via-hero-black/55 to-hero-black/90" />
       <div className={`relative grid gap-10 pt-32 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.2fr] ${SHELL}`}>

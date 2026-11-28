@@ -30,7 +30,9 @@ void main() {
   float depth = aStar.z;
   float seed = aStar.w;
   vec2 px = vec2(fract(aStar.x + uTime * 0.0011 * depth), aStar.y) * uSize + uShift * depth;
-  float twinkle = 0.72 + 0.28 * sin(uTime * (0.5 + seed * 1.4) + seed * 40.0);
+  // Near stars twinkle more deeply than far ones, so the field sparkles without flickering.
+  float wave = sin(uTime * (0.5 + seed * 1.4) + seed * 40.0);
+  float twinkle = 1.0 - (0.28 + 0.3 * depth) * (0.5 - 0.5 * wave);
   vColor = aColor;
   vAlpha = (0.25 + 0.6 * depth * depth) * twinkle * uFade;
   gl_PointSize = (1.4 + depth * depth * 3.4 * (0.4 + seed)) * uRatio;

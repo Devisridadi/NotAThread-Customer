@@ -19,3 +19,22 @@ export const BUTTON_LINE =
 
 export const TEXT_LINK =
   'inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-hero-peach underline decoration-hero-peach/40 underline-offset-8 hover:decoration-hero-peach';
+
+/**
+ * The colour at the very top of the landing sky. The hero fades into exactly this, so the two meet
+ * with no dark band between them.
+ */
+export const SPACE_TOP = 'color-mix(in srgb, var(--color-hero-plum) 30%, var(--color-hero-black))';
+
+/**
+ * Glass panels on the landing page: translucent plum with a light sheen at the top and a
+ * rose-gold edge. No backdrop blur, which makes scrolling stutter on weak graphics chips.
+ * `--thread` (rose gold) is set on the landing frame in globals.css.
+ */
+export const GLASS_PANEL =
+  'rounded-lg border border-[color-mix(in_srgb,var(--thread)_65%,transparent)] ' +
+  'bg-[linear-gradient(160deg,color-mix(in_srgb,var(--color-hero-sand)_7%,transparent),transparent_45%),linear-gradient(color-mix(in_srgb,var(--color-hero-plum)_55%,transparent),color-mix(in_srgb,var(--color-hero-black)_60%,transparent))] ' +
+  'shadow-[inset_0_1px_0_color-mix(in_srgb,var(--color-hero-sand)_14%,transparent),0_20px_50px_-30px_var(--thread)]';
+
+/** A small star sitting on a glass panel's top edge. The panel must be `relative`. */
+export const PANEL_STAR = 'absolute -top-3 right-8 h-6 w-6 text-hero-peach drop-shadow-[0_0_8px_var(--color-hero-peach)]';
