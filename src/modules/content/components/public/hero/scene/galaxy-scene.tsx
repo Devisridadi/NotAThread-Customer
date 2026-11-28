@@ -27,7 +27,6 @@ interface GalaxySceneProps {
   onReady: () => void;
   onError: () => void;
   /** Called when even the lightest setting is too heavy. */
-  onSlow: () => void;
 }
 
 interface Assets {
@@ -177,24 +176,23 @@ export function GalaxyScene({
   running,
   onReady,
   onError,
-  onSlow,
 }: GalaxySceneProps) {
   const motion = useRef<Motion>({ time: 0, parallaxX: 0, parallaxY: 0, scroll: 0 });
   const assets = useAssets(orbiters, scenery, horizon, onError);
   const [warm, setWarm] = useState(false);
-  const [slowed, setSlowed] = useState(false);
-  const quality = QUALITY[slowed ? 'lite' : tier];
+  // 0: the device's own setting, 1: light, 2: the floor. It only steps down, and never stops.
+  const [step, setStep] = useState(0);
+  const quality = step === 0 ? QUALITY[tier] : step === 1 ? QUALITY.lite : QUALITY.floor;
   // Stars are built once, so stepping down never rebuilds them mid-animation.
   const sparse = QUALITY[tier].sparse;
   const { width, height } = layout.size;
   const dpr = useMemo(() => pixelRatio(quality, width, height), [quality, width, height]);
 
   const markWarm = useCallback(() => setWarm(true), []);
-  // First step down to the light setting, then give up on motion.
+  // A slow device draws fewer, smaller frames rather than freezing the pieces.
   const stepDown = useCallback(() => {
-    if (tier === 'full' && !slowed) setSlowed(true);
-    else onSlow();
-  }, [tier, slowed, onSlow]);
+    setStep((current) => (current === 0 && tier === 'lite' ? 2 : Math.min(2, current + 1)));
+  }, [tier]);
 
   if (!assets) return null;
 

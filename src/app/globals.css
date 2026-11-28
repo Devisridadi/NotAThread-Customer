@@ -120,7 +120,6 @@
   box-shadow: 0 0 6px color-mix(in srgb, var(--thread) 45%, transparent);
   transform-origin: top;
 }
-/* The collections rail: a twisted yarn rope, and pieces that sway from their pegs. */
 /* The collections rail: a chrome rod with a bracket at each end. */
 [data-rail-rod] {
   background: linear-gradient(to bottom, #fafafa 0%, #c9c9ce 30%, #7d7d84 55%, #d6d6da 75%, #8a8a90 100%);
@@ -195,6 +194,22 @@
 /* The bulk section's orbit turns slowly; its pieces turn back to stay upright. */
 @keyframes orbit-turn { to { rotate: 360deg; } }
 @keyframes thread-grow { from { transform: scaleY(0); } }
+@keyframes thread-rocket {
+  0% { transform: translateY(-100%); opacity: 0; }
+  3%, 94% { opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes rocket-flame {
+  0%, 100% { transform: scaleY(0.75); opacity: 0.8; }
+  50% { transform: scaleY(1.1); opacity: 1; }
+}
+/* Hidden unless the browser can move it with the scroll (below). */
+[data-thread-rocket] { display: none; }
+[data-rocket-flame] {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: rocket-flame 0.18s ease-in-out infinite;
+}
 @keyframes thread-sweep { from { clip-path: inset(0 100% 0 0); } }
 @keyframes thread-sweep-back { from { clip-path: inset(0 0 0 100%); } }
 @supports (animation-timeline: view()) {
@@ -208,6 +223,15 @@
     animation-range: entry-crossing 0% entry-crossing 100%;
   }
   [data-thread-seam="on"] { animation-name: thread-sweep; }
+  /* The rocket rides the tip of a run while it draws, then fades away at the bottom. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-thread-rocket] {
+      display: block;
+      animation: thread-rocket linear both;
+      animation-timeline: --thread;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+  }
   [data-thread-seam="back"] { animation-name: thread-sweep-back; }
 }
 

@@ -377,7 +377,7 @@ export function FerrisWheelGallery({
               aria-label={`Wheel of ${plural}`}
               aria-describedby={helpId}
               // The wheel is never taller than the screen. A finger moving up or down still scrolls the page.
-              className="relative mx-auto w-full max-w-[380px] touch-pan-y select-none overflow-hidden rounded-3xl pb-4 @min-[600px]/ferris:max-w-[min(48rem,max(24rem,calc(100dvh-18rem)))]"
+              className="relative mx-auto w-full max-w-[380px] touch-pan-y select-none overflow-hidden rounded-3xl pb-4 @min-[600px]/ferris:max-w-[min(48rem,max(24rem,calc(100dvh-21rem)))]"
               onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(true)}
               onPointerLeave={() => setHovered(false)}
               onPointerDown={(event) => {

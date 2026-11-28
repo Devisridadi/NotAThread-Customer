@@ -56,8 +56,6 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
     setMode('still');
   }, []);
   const markReady = useCallback(() => setReady(true), []);
-  // On a device that cannot keep up, hold the picture still. The visitor can press play.
-  const slowDown = useCallback(() => setPaused(true), []);
 
   // Pick a mode after the page has loaded, so the 3D download never delays the first paint.
   useEffect(() => {
@@ -193,7 +191,6 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
                 running={!paused && onScreen && tabVisible && ready}
                 onReady={markReady}
                 onError={fail}
-                onSlow={slowDown}
               />
             </SceneBoundary>
           </div>

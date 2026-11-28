@@ -15,9 +15,11 @@ export interface Quality {
   sparse: boolean;
 }
 
-export const QUALITY: Record<Tier, Quality> = {
+export const QUALITY: Record<Tier | 'floor', Quality> = {
   full: { fps: 60, pixels: 2_100_000, sparse: false },
   lite: { fps: 30, pixels: 1_000_000, sparse: true },
+  /** Where a struggling device ends up: the pieces still move, just less often and less sharply. */
+  floor: { fps: 20, pixels: 600_000, sparse: true },
 };
 
 /** Canvas pixels per CSS pixel: never more than the screen shows, nor more than the budget. */

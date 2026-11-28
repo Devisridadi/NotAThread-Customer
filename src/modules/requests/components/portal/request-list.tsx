@@ -4,7 +4,7 @@ import type { CustomOrder, FileRef, Uuid } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { Brush, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatDate, formatInr } from '@/shared/lib/format';
 import { isCutout } from '@/shared/lib/photos';
 import { buttonClass } from '@/shared/ui/button-link';
@@ -33,6 +33,9 @@ const FILTERS = [
 ] as const;
 
 type Filter = (typeof FILTERS)[number]['key'];
+
+/** More than this would crowd the wheel. Older requests stay in the list. */
+const WHEEL_LIMIT = 8;
 
 const VIEWS = [
   { key: 'wheel', label: 'Wheel' },
@@ -64,7 +67,16 @@ export function RequestList({ requests, deliveredRefs, pictures }: RequestListPr
   /** The quoted amount, while it still counts. */
   const priceOf = ({ latestQuotation: quotation, status }: CustomOrder) =>
     quotation && (status === 'quoted' || status === 'accepted') ? formatInr(quotationTotal(quotation)) : null;
-  const wheelItems = shown.map((request) => {
+  const latest = [...shown].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, WHEEL_LIMIT);
+  /** True after leaving the wheel through the "see all" button, which then disappears. */
+  const focusList = useRef(false);
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (view !== 'list' || !focusList.current) return;
+    focusList.current = false;
+    listRef.current?.querySelector('a')?.focus();
+  }, [view]);
+  const wheelItems = latest.map((request) => {
     const status = statusOf(request);
     const picture = pictures[request.id];
     const price = priceOf(request);
@@ -108,19 +120,36 @@ export function RequestList({ requests, deliveredRefs, pictures }: RequestListPr
           }
         />
       ) : view === 'wheel' ? (
-        // A new key starts the wheel afresh for a new set of requests.
-        <FerrisWheelGallery
-          key={filter}
-          items={wheelItems}
-          noun="request"
-          plural="requests"
-          linkLabel="View request"
-          aria-label="Your requests on a wheel"
-          interval={4000}
-          autoplay
-        />
+        <>
+          {shown.length > latest.length && (
+            <p className="flex flex-wrap items-center gap-x-3 text-sm text-text-muted">
+              The wheel shows the latest {latest.length} of {shown.length} requests.
+              <button
+                type="button"
+                onClick={() => {
+                  focusList.current = true;
+                  setView('list');
+                }}
+                className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4"
+              >
+                See all in the list
+              </button>
+            </p>
+          )}
+          {/* A new key starts the wheel afresh for a new set of requests. */}
+          <FerrisWheelGallery
+            key={filter}
+            items={wheelItems}
+            noun="request"
+            plural="requests"
+            linkLabel="View request"
+            aria-label="Your requests on a wheel"
+            interval={4000}
+            autoplay
+          />
+        </>
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
+        <ul ref={listRef} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
           {shown.map((request) => {
             const status = statusOf(request);
             const price = priceOf(request);
