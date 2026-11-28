@@ -1,13 +1,15 @@
 'use client';
 
-import type { CustomOrder } from '@nat/contracts/entities';
+import type { CustomOrder, FileRef, Uuid } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { Brush, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatDate, formatInr } from '@/shared/lib/format';
+import { isCutout } from '@/shared/lib/photos';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { FerrisWheelGallery } from '@/shared/ui/ferris-wheel-gallery';
 import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import { KIND_LABELS, quotationTotal, REQUEST_STATUS } from '../request-labels';
@@ -32,19 +34,65 @@ const FILTERS = [
 
 type Filter = (typeof FILTERS)[number]['key'];
 
+const VIEWS = [
+  { key: 'wheel', label: 'Wheel' },
+  { key: 'list', label: 'List' },
+] as const;
+
+/** A picture for a request, and what to say about it when it is not the customer's own. */
+export interface RequestPicture {
+  image: FileRef;
+  note: string | null;
+}
+
 interface RequestListProps {
   requests: CustomOrder[];
   deliveredRefs: string[];
+  /** By request id. */
+  pictures: Record<Uuid, RequestPicture>;
 }
 
-export function RequestList({ requests, deliveredRefs }: RequestListProps) {
+export function RequestList({ requests, deliveredRefs, pictures }: RequestListProps) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [view, setView] = useState<(typeof VIEWS)[number]['key']>('wheel');
   const active = FILTERS.find((entry) => entry.key === filter) ?? FILTERS[0];
   const shown = requests.filter((request) => active.matches(request, deliveredRefs));
+  const statusOf = (request: CustomOrder) =>
+    deliveredRefs.includes(request.ref)
+      ? { label: 'Delivered', tone: 'success' as const }
+      : REQUEST_STATUS[request.status];
+  /** The quoted amount, while it still counts. */
+  const priceOf = ({ latestQuotation: quotation, status }: CustomOrder) =>
+    quotation && (status === 'quoted' || status === 'accepted') ? formatInr(quotationTotal(quotation)) : null;
+  const wheelItems = shown.map((request) => {
+    const status = statusOf(request);
+    const picture = pictures[request.id];
+    const price = priceOf(request);
+    return {
+      id: request.id,
+      title: request.ref,
+      src: picture?.image.url,
+      contain: picture ? isCutout(picture.image) : false,
+      alt: picture?.image.alt ?? '',
+      badge: <StatusBadge tone={status.tone}>{status.label}</StatusBadge>,
+      meta: [
+        KIND_LABELS[request.kind],
+        `Quantity ${request.quantity}`,
+        formatDate(request.createdAt),
+        ...(price ? [price] : []),
+      ].join(' · '),
+      description: request.description,
+      note: picture?.note ?? (picture ? undefined : 'No picture yet.'),
+      href: routes.customOrders.detail(request.ref),
+    };
+  });
 
   return (
     <div className="space-y-4">
-      <FilterTabs label="Show requests" options={FILTERS} value={filter} onChange={setFilter} />
+      <div className="flex flex-wrap justify-between gap-3">
+        <FilterTabs label="Show requests" options={FILTERS} value={filter} onChange={setFilter} />
+        <FilterTabs label="View requests as" options={VIEWS} value={view} onChange={setView} />
+      </div>
       <p role="status" className="sr-only">
         {shown.length === 1 ? '1 request shown' : `${shown.length} requests shown`}
       </p>
@@ -59,13 +107,23 @@ export function RequestList({ requests, deliveredRefs }: RequestListProps) {
             </Link>
           }
         />
+      ) : view === 'wheel' ? (
+        // A new key starts the wheel afresh for a new set of requests.
+        <FerrisWheelGallery
+          key={filter}
+          items={wheelItems}
+          noun="request"
+          plural="requests"
+          linkLabel="View request"
+          aria-label="Your requests on a wheel"
+          interval={4000}
+          autoplay
+        />
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
           {shown.map((request) => {
-            const status = deliveredRefs.includes(request.ref)
-              ? { label: 'Delivered', tone: 'success' as const }
-              : REQUEST_STATUS[request.status];
-            const quotation = request.latestQuotation;
+            const status = statusOf(request);
+            const price = priceOf(request);
             return (
               <li key={request.id} className="grid">
                 <Link
@@ -81,10 +139,10 @@ export function RequestList({ requests, deliveredRefs }: RequestListProps) {
                     <span className="line-clamp-2 text-sm text-text-muted">{request.description}</span>
                     <span className="text-sm text-text-muted">
                       Quantity {request.quantity} · {formatDate(request.createdAt)}
-                      {quotation && (request.status === 'quoted' || request.status === 'accepted') && (
+                      {price && (
                         <>
                           {' '}
-                          · <span className="font-semibold text-text">{formatInr(quotationTotal(quotation))}</span>
+                          · <span className="font-semibold text-text">{price}</span>
                         </>
                       )}
                     </span>

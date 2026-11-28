@@ -4,7 +4,7 @@ import { getCollections } from '@/modules/catalog';
 import { getLandingContent, getSiteSettings } from '@/modules/content';
 import { LandingFooter } from '@/shared/layout/landing-footer';
 import { SiteHeader } from '@/shared/layout/site-header';
-import { GalaxySky } from '@/shared/ui/galaxy-sky';
+import { DeepSpace } from '@/shared/ui/deep-space';
 import { HashScroll } from '@/shared/ui/hash-scroll';
 
 /** The landing page has its own frame, so its galaxy theme does not reach other pages. */
@@ -15,7 +15,8 @@ export default async function LandingLayout({ children }: { children: ReactNode 
   return (
     // `data-landing` switches the page tokens to the hero palette (globals.css).
     <div data-landing="" className="relative isolate bg-hero-black text-hero-sand">
-      <GalaxySky image={content.sky} />
+      {/* Starts where the hero ends and scrolls with the page down to the footer. */}
+      <DeepSpace className="top-[max(100svh,30rem)]" />
       <SiteHeader collectionLinks={collectionLinks} />
       <main id="main">{children}</main>
       <LandingFooter settings={settings} collectionLinks={collectionLinks} horizon={content.hero.horizon} />
