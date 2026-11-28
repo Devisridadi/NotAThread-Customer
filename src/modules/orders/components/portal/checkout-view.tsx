@@ -2,12 +2,13 @@
 
 import type { Address, OrderItem, PriceBreakdown } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
-import { Banknote, CircleCheck } from 'lucide-react';
+import { Banknote } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { formatInr } from '@/shared/lib/format';
 import { previewSubmit } from '@/shared/lib/preview-submit';
 import { buttonClass } from '@/shared/ui/button-link';
+import { Confirmation } from '@/shared/ui/confirmation';
 import { TextAreaField, TextField } from '@/shared/ui/form-field';
 import { Notice } from '@/shared/ui/notice';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -28,40 +29,26 @@ interface CheckoutViewProps {
   addAddress: ReactNode;
 }
 
-function Placed() {
-  const ref = useRef<HTMLHeadingElement>(null);
+export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddress }: CheckoutViewProps) {
+  const [placed, setPlaced] = useState(false);
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
+  const preferred = addresses.find((address) => address.isDefault) ?? addresses[0];
 
-  useEffect(() => {
-    ref.current?.focus();
-  }, []);
-
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-surface px-5 py-14 text-center">
-      <CircleCheck aria-hidden="true" className="size-12 text-success" />
-      <h1 ref={ref} tabIndex={-1} className="text-3xl font-semibold text-brand sm:text-4xl">
-        Order confirmation
-      </h1>
-      <p className="max-w-md text-text-muted">
-        Preview: no order was placed. Once checkout is connected, your order number and details appear here.
-      </p>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+  if (placed) {
+    return (
+      <Confirmation
+        title="Order confirmation"
+        message="Preview: no order was placed. Once checkout is connected, your order number and details appear here."
+      >
         <Link href={routes.orders.list()} className={buttonClass()}>
           View my orders
         </Link>
         <Link href={routes.products.list()} className={buttonClass('outline')}>
           Continue shopping
         </Link>
-      </div>
-    </div>
-  );
-}
-
-export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddress }: CheckoutViewProps) {
-  const [placed, setPlaced] = useState(false);
-  const [couponMessage, setCouponMessage] = useState<string | null>(null);
-  const preferred = addresses.find((address) => address.isDefault) ?? addresses[0];
-
-  if (placed) return <Placed />;
+      </Confirmation>
+    );
+  }
 
   return (
     <>

@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { RequestForm } from '@/modules/requests';
+import { getRequestFormData } from '../../_lib/request-form-data';
 
 export const metadata: Metadata = { title: 'Request a custom piece' };
 
-export default function NewCustomOrderPage() {
-  return (
-    <PageStub
-      title={'Request a custom piece'}
-      description={'Requirements and reference photos.'}
-      plan="Batch 5"
-    />
-  );
+export default async function NewCustomOrderPage() {
+  const data = await getRequestFormData();
+
+  return <RequestForm kind="custom" {...data} />;
 }

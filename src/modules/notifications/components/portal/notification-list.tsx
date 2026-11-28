@@ -5,6 +5,7 @@ import { Bell, CheckCheck } from 'lucide-react';
 import { useState } from 'react';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { NotificationItem } from './notification-item';
 
 const FILTERS = [
@@ -26,22 +27,14 @@ export function NotificationList({ notifications }: { notifications: Notificatio
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Show notifications" className="flex gap-2">
-          {FILTERS.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-              className={`min-h-11 rounded-full px-5 text-sm font-semibold ${
-                filter === key ? 'bg-brand text-brand-contrast' : 'border border-border bg-surface hover:border-brand'
-              }`}
-            >
-              {label}
-              {key === 'unread' && ` (${unreadCount})`}
-            </button>
-          ))}
-        </div>
+        <FilterTabs
+          label="Show notifications"
+          options={FILTERS.map((entry) =>
+            entry.key === 'unread' ? { key: entry.key, label: `${entry.label} (${unreadCount})` } : entry,
+          )}
+          value={filter}
+          onChange={setFilter}
+        />
         <button
           type="button"
           disabled={unreadCount === 0}

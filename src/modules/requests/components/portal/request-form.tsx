@@ -1,0 +1,180 @@
+'use client';
+
+import type { CustomOrder } from '@nat/contracts/entities';
+import { routes } from '@nat/contracts/routes';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { previewSubmit } from '@/shared/lib/preview-submit';
+import { buttonClass } from '@/shared/ui/button-link';
+import { Confirmation } from '@/shared/ui/confirmation';
+import { SelectField, TextAreaField, TextField } from '@/shared/ui/form-field';
+import { Notice } from '@/shared/ui/notice';
+import { PageHeader } from '@/shared/ui/page-header';
+import { Panel } from '@/shared/ui/panel';
+import { PhotoPicker } from '@/shared/ui/photo-picker';
+
+/** Photos allowed on one request (ARCHITECTURE.md D9). */
+const MAX_PHOTOS = 5;
+
+const COPY = {
+  custom: {
+    title: 'Request a custom piece',
+    description: 'Tell us what you have in mind. We reply with a quotation.',
+    prompt: 'Describe your idea',
+    placeholder: 'What should we make, and who or what is it for?',
+    quantity: '1',
+    other: { label: 'Need a larger quantity?', link: 'Send a bulk enquiry', href: routes.customOrders.newBulk() },
+  },
+  bulk: {
+    title: 'Bulk order enquiry',
+    description: 'For events, gifting and larger quantities. We reply with a quotation.',
+    prompt: 'Describe your requirement',
+    placeholder: 'What do you need, and what is the occasion?',
+    quantity: '',
+    other: { label: 'Only one piece?', link: 'Request a custom piece', href: routes.customOrders.new() },
+  },
+} as const;
+
+export interface Option {
+  value: string;
+  label: string;
+}
+
+interface RequestFormProps {
+  kind: CustomOrder['kind'];
+  collections: Option[];
+  products: Option[];
+  /** The customer's saved mobile number, without the country code. */
+  defaultPhone: string;
+  /** How a request proceeds, and where the business delivers. */
+  steps: { title: string; body: string }[];
+  deliveryNote: string;
+}
+
+export function RequestForm({ kind, collections, products, defaultPhone, steps, deliveryNote }: RequestFormProps) {
+  const copy = COPY[kind];
+  const [sent, setSent] = useState(false);
+  const [today, setToday] = useState<string>();
+
+  // Set in the browser, so a page built earlier does not carry an old date.
+  useEffect(() => {
+    setToday(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()));
+  }, []);
+
+  if (sent) {
+    return (
+      <Confirmation
+        title="Request summary"
+        message="Preview: your request was not sent. Once this is connected, you get a reference number and can follow the request in your account."
+      >
+        <Link href={routes.customOrders.list()} className={buttonClass()}>
+          View my requests
+        </Link>
+        <button type="button" onClick={() => setSent(false)} className={buttonClass('outline')}>
+          Start another
+        </button>
+      </Confirmation>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader title={copy.title} description={copy.description} />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <form {...previewSubmit(() => setSent(true))} className="space-y-6">
+          <Panel title="What you need">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField label="Collection" name="collectionId" placeholder="Not sure yet" options={collections} />
+              <SelectField label="Based on a product" name="productId" placeholder="No, a new idea" options={products} />
+              <div className="sm:col-span-2">
+                <TextAreaField
+                  label={copy.prompt}
+                  name="description"
+                  placeholder={copy.placeholder}
+                  rows={5}
+                  maxLength={2000}
+                  required
+                />
+              </div>
+              <TextField
+                label="Quantity"
+                name="quantity"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                defaultValue={copy.quantity}
+                required
+              />
+              <TextField label="Needed by" name="neededByDate" type="date" min={today} />
+            </div>
+          </Panel>
+          <Panel title="Design details">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField label="Size" name="requestedSize" placeholder="For example 3 ft x 2 ft" maxLength={100} />
+              <TextField label="Preferred colours" name="preferredColours" maxLength={200} />
+              <TextField label="Names or message to include" name="namesOrMessages" maxLength={200} className="sm:col-span-2" />
+              <div className="sm:col-span-2">
+                <TextAreaField label="Design preferences" name="designPreferences" maxLength={1000} />
+              </div>
+              <div className="sm:col-span-2">
+                <PhotoPicker label="Reference photos" maxFiles={MAX_PHOTOS} />
+              </div>
+            </div>
+          </Panel>
+          <Panel title="Contact">
+            <TextField
+              label="Mobile number"
+              name="contactPhone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              prefix="+91"
+              pattern="[0-9]{10}"
+              maxLength={10}
+              title="Enter a 10-digit mobile number"
+              hint="We use it only to talk about this request."
+              defaultValue={defaultPhone}
+              required
+              className="sm:max-w-sm"
+            />
+          </Panel>
+          <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
+            Send request
+          </button>
+          <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
+        </form>
+        <div className="space-y-6">
+          <Panel title="How it works">
+            <ol className="space-y-4">
+              {steps.map((step, index) => (
+                <li key={step.title} className="flex gap-3 text-sm">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-brand-contrast"
+                  >
+                    {index + 1}
+                  </span>
+                  <span>
+                    <span className="block font-semibold">{step.title}</span>
+                    <span className="text-text-muted">{step.body}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 border-t border-border pt-4 text-sm text-text-muted">{deliveryNote}</p>
+          </Panel>
+          <p className="text-sm">
+            {copy.other.label}{' '}
+            <Link
+              href={copy.other.href}
+              className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4"
+            >
+              {copy.other.link}
+            </Link>
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}

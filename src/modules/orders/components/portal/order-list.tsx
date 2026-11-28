@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { formatDate, formatInr } from '@/shared/lib/format';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { Media } from '@/shared/ui/media';
 import { PAYMENT_STATUS_LABELS, showsPayment } from '../order-labels';
 import { OrderStatusBadge } from './order-status-badge';
@@ -34,21 +35,7 @@ export function OrderList({ orders, images }: OrderListProps) {
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Show orders" className="flex flex-wrap gap-2">
-        {FILTERS.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={filter === key}
-            onClick={() => setFilter(key)}
-            className={`min-h-11 rounded-full px-5 text-sm font-semibold ${
-              filter === key ? 'bg-brand text-brand-contrast' : 'border border-border bg-surface hover:border-brand'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <FilterTabs label="Show orders" options={FILTERS} value={filter} onChange={setFilter} />
       <p role="status" className="sr-only">
         {shown.length === 1 ? '1 order shown' : `${shown.length} orders shown`}
       </p>

@@ -1,0 +1,38 @@
+import { formatDate } from '@/shared/lib/format';
+import { Panel } from '@/shared/ui/panel';
+import type { RequestMessage } from '../../services/requests.service';
+import { MessageComposer } from './message-composer';
+
+/** Messages between the customer and the business about one request. */
+export function MessageThread({ messages, canReply }: { messages: RequestMessage[]; canReply: boolean }) {
+  return (
+    <Panel title="Messages">
+      <div className="space-y-5">
+        {messages.length === 0 ? (
+          <p className="text-sm text-text-muted">No messages yet.</p>
+        ) : (
+          <ol className="space-y-3">
+            {messages.map((message) => {
+              const own = message.authorRole === 'customer';
+              return (
+                <li
+                  key={message.id}
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
+                    own ? 'ml-auto bg-surface-muted' : 'border border-border'
+                  }`}
+                >
+                  <p className="font-semibold">{own ? 'You' : 'Not a Thread'}</p>
+                  <p className="mt-0.5 break-words">{message.body}</p>
+                  <time dateTime={message.createdAt} className="mt-1 block text-xs text-text-muted">
+                    {formatDate(message.createdAt)}
+                  </time>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {canReply && <MessageComposer />}
+      </div>
+    </Panel>
+  );
+}

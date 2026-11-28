@@ -1,4 +1,10 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
 
 const INPUT_CLASS =
   'min-h-12 w-full rounded-2xl border border-text-muted/50 bg-surface px-4 text-base text-text placeholder:text-text-muted/70 aria-invalid:border-danger';
@@ -24,6 +30,35 @@ export function TextAreaField({ label, ...input }: TextareaHTMLAttributes<HTMLTe
         {!input.required && <span className="font-normal text-text-muted"> (optional)</span>}
       </label>
       <textarea id={id} rows={3} className={`${INPUT_CLASS} py-3`} {...input} />
+    </div>
+  );
+}
+
+interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  label: string;
+  /** Text of the first, empty choice. */
+  placeholder: string;
+  options: readonly { value: string; label: string }[];
+}
+
+/** A labelled drop-down. Optional unless `required` is set. */
+export function SelectField({ label, placeholder, options, ...select }: SelectFieldProps) {
+  const id = useId();
+
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+        {label}
+        {!select.required && <span className="font-normal text-text-muted"> (optional)</span>}
+      </label>
+      <select id={id} defaultValue="" className={INPUT_CLASS} {...select}>
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

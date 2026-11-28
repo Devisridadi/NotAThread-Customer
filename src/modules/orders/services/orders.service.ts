@@ -80,7 +80,7 @@ function order(sample: SampleOrder): Order {
   };
 }
 
-/** Newest first. Regular orders only: custom and bulk orders have their own pages. */
+/** Newest first. */
 const ORDERS: Order[] = [
   order({
     ref: 'NAT-ORD-000125',
@@ -117,12 +117,48 @@ const ORDERS: Order[] = [
   }),
 ];
 
+/** Made from an accepted quotation. It reuses the request's reference (ARCHITECTURE.md D23). */
+const CUSTOM_ORDERS: Order[] = [
+  {
+    ...order({
+      ref: 'NAT-CUS-000041',
+      status: 'in_production',
+      paymentStatus: 'partially_paid',
+      items: [item('custom', 'Sample bulk order of 20 gift mats', 17000)],
+      placedAt: '2026-11-12T05:00:00Z',
+      productionStartedAt: '2026-11-16T04:30:00Z',
+    }),
+    type: 'custom',
+    customOrderId: 'request-NAT-CUS-000041',
+    quotationVersionId: 'quotation-NAT-CUS-000041-1',
+    // Matches the accepted quotation.
+    pricing: {
+      subtotalPaise: 1800000,
+      discountPaise: 100000,
+      deliveryChargePaise: 0,
+      taxPaise: 0,
+      totalPaise: 1700000,
+      appliedPromotions: [],
+      deliveryRule: 'quotation',
+    },
+    paidPaise: 500000,
+    balancePaise: 1200000,
+    canCustomerCancel: false,
+  },
+];
+
+/** Regular orders only: custom and bulk orders have their own pages. */
 export async function getOrders(): Promise<Order[]> {
   return ORDERS;
 }
 
 export async function getOrder(ref: string): Promise<Order | null> {
   return ORDERS.find((entry) => entry.ref === ref) ?? null;
+}
+
+/** The order behind an accepted custom or bulk request. */
+export async function getCustomOrderDelivery(ref: string): Promise<Order | null> {
+  return CUSTOM_ORDERS.find((entry) => entry.ref === ref) ?? null;
 }
 
 /** The amounts shown before an order is placed. */

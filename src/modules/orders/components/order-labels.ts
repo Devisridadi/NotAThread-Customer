@@ -31,10 +31,15 @@ export function priceRows(pricing: PriceBreakdown): SummaryRow[] {
   return [
     { label: 'Subtotal', value: formatInr(pricing.subtotalPaise) },
     ...(pricing.discountPaise > 0 ? [{ label: 'Discount', value: `−${formatInr(pricing.discountPaise)}` }] : []),
-    {
-      label: 'Delivery',
-      value: pricing.deliveryChargePaise === 0 ? 'Free' : formatInr(pricing.deliveryChargePaise),
-    },
+    // A quotation without a separate delivery charge says nothing about delivery.
+    ...(pricing.deliveryRule === 'quotation' && pricing.deliveryChargePaise === 0
+      ? []
+      : [
+          {
+            label: 'Delivery',
+            value: pricing.deliveryChargePaise === 0 ? 'Free' : formatInr(pricing.deliveryChargePaise),
+          },
+        ]),
     ...(pricing.taxPaise > 0 ? [{ label: 'Tax', value: formatInr(pricing.taxPaise) }] : []),
     { label: 'Total', value: formatInr(pricing.totalPaise), total: true },
   ];

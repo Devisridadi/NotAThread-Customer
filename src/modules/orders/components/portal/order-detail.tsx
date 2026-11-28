@@ -1,16 +1,14 @@
 import type { FileRef, Order, Uuid } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { formatDate, formatInr } from '@/shared/lib/format';
+import { BackLink } from '@/shared/ui/back-link';
 import { Media } from '@/shared/ui/media';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
-import { SummaryList } from '@/shared/ui/summary-list';
-import { PAYMENT_STATUS_LABELS, priceRows, showsPayment } from '../order-labels';
 import { OrderActions } from './order-actions';
 import { OrderStatusBadge } from './order-status-badge';
 import { OrderTimeline } from './order-timeline';
+import { PaymentPanel } from './payment-panel';
 
 interface OrderDetailProps {
   order: Order;
@@ -24,13 +22,7 @@ export function OrderDetail({ order, images, needsProduction }: OrderDetailProps
 
   return (
     <>
-      <Link
-        href={routes.orders.list()}
-        className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:underline"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        All orders
-      </Link>
+      <BackLink href={routes.orders.list()} label="All orders" />
       <PageHeader
         title={order.ref}
         description={`Placed on ${formatDate(order.placedAt)}`}
@@ -77,26 +69,7 @@ export function OrderDetail({ order, images, needsProduction }: OrderDetailProps
           </Panel>
         </div>
         <div className="space-y-6">
-          <Panel
-            title="Payment"
-            description={
-              showsPayment(order)
-                ? `Cash on delivery · ${PAYMENT_STATUS_LABELS[order.paymentStatus]}`
-                : 'Cash on delivery · Nothing was charged'
-            }
-          >
-            <SummaryList rows={priceRows(order.pricing)} />
-            {order.status !== 'cancelled' && (
-              <div className="mt-4 border-t border-border pt-4">
-                <SummaryList
-                  rows={[
-                    { label: 'Paid', value: formatInr(order.paidPaise) },
-                    { label: 'Balance due', value: formatInr(order.balancePaise) },
-                  ]}
-                />
-              </div>
-            )}
-          </Panel>
+          <PaymentPanel order={order} method="Cash on delivery" />
           <OrderActions order={order} />
         </div>
       </div>
