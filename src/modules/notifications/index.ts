@@ -1,2 +1,3 @@
-// Public API of the notifications module. Nothing built yet.
-export {};
+export { NotificationList } from './components/portal/notification-list';
+export { RecentNotifications } from './components/portal/recent-notifications';
+export { getNotifications } from './services/notifications.service';

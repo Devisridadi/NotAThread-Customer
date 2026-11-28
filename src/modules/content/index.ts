@@ -1,6 +1,13 @@
 export { ContactSection } from './components/public/contact-section';
 export { HeroSection } from './components/public/hero/hero-section';
 export { HomeHero } from './components/portal/hero/home-hero';
+export { HomeOffers } from './components/portal/home-offers';
+export { HomePromo } from './components/portal/home-promo';
+export { HomeShortcuts } from './components/portal/home-shortcuts';
+export { getHomePromo, getHomeShortcuts } from './services/home.service';
+export { BulkSection } from './components/public/bulk-section';
+export { CustomiseSection } from './components/public/customise-section';
+export { GallerySection } from './components/public/gallery-section';
 export { OffersSection } from './components/public/offers-section';
 export { ProcessSection } from './components/public/process-section';
 export { StorySection } from './components/public/story-section';

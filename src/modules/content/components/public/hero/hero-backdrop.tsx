@@ -18,8 +18,8 @@ export function HeroBackdrop({ image, horizon }: { image: FileRef; horizon: File
         alt=""
         width={image.width ?? ARTWORK.width}
         height={image.height ?? ARTWORK.height}
-        preload
-        fetchPriority="high"
+        // Early, but behind the logo, which is the largest paint.
+        loading="eager"
         quality={65}
         // On upright screens the artwork is about 180vh wide. Dense screens ask for less than that,
         // which stays sharp enough for soft artwork and keeps mobile data low.

@@ -14,14 +14,19 @@ export function Reveal({ children, delayMs = 0, className }: RevealProps) {
   useEffect(() => {
     const node = ref.current;
     if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (node.getBoundingClientRect().top < window.innerHeight) return;
-
-    node.dataset.reveal = 'hidden';
+    // The observer's first report says where the box is, so the page is never laid out early to
+    // measure it. That matters for the sections the browser has not drawn yet.
+    let first = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        node.dataset.reveal = 'shown';
-        observer.disconnect();
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (!first) node.dataset.reveal = 'shown';
+          observer.disconnect();
+        } else if (first) {
+          node.dataset.reveal = 'hidden';
+        }
+        first = false;
       },
       { threshold: 0.15 },
     );

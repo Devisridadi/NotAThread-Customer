@@ -7,6 +7,11 @@ const VARIANTS = {
   gold: 'bg-gold text-night hover:brightness-105',  'outline-light': 'border border-lavender/50 text-text-inverse hover:border-gold hover:text-gold',
 } as const;
 
+/** The same look for links and buttons. */
+export function buttonClass(variant: keyof typeof VARIANTS = 'primary'): string {
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition ${VARIANTS[variant]}`;
+}
+
 interface ButtonLinkProps {
   href: string;
   variant?: keyof typeof VARIANTS;
@@ -15,10 +20,7 @@ interface ButtonLinkProps {
 
 export function ButtonLink({ href, variant = 'primary', children }: ButtonLinkProps) {
   return (
-    <Link
-      href={href}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition ${VARIANTS[variant]}`}
-    >
+    <Link href={href} className={buttonClass(variant)}>
       {children}
     </Link>
   );

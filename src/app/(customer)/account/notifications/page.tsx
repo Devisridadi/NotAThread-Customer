@@ -1,14 +1,18 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { getNotifications, NotificationList } from '@/modules/notifications';
+import { PageHeader } from '@/shared/ui/page-header';
 
 export const metadata: Metadata = { title: 'Notifications' };
 
-export default function NotificationsPage() {
+export default async function NotificationsPage() {
+  const notifications = await getNotifications();
+
   return (
-    <PageStub
-      title={'Notifications'}
-      description={'Updates about your orders and requests.'}
-      plan="Batch 5"
-    />
+    <>
+      <PageHeader title="Notifications" description="Updates about your orders and requests." />
+      <div className="max-w-3xl">
+        <NotificationList notifications={notifications} />
+      </div>
+    </>
   );
 }

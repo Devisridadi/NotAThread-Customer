@@ -1,4 +1,4 @@
-import type { Collection, FileRef, Product } from '@nat/contracts/entities';
+import type { Collection, FileRef, Product, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
 import { photo } from '@/shared/lib/photos';
 
@@ -83,4 +83,9 @@ export async function getCollections(): Promise<Collection[]> {
 
 export async function getFeaturedProducts(): Promise<Product[]> {
   return PRODUCTS.filter((item) => item.isFeatured && item.status === 'published');
+}
+
+/** Published products with these ids, in the order given. */
+export async function getProductsByIds(ids: Uuid[]): Promise<Product[]> {
+  return ids.flatMap((id) => PRODUCTS.filter((item) => item.id === id && item.status === 'published'));
 }

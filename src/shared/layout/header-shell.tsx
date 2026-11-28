@@ -2,14 +2,15 @@
 
 import { routes } from '@nat/contracts/routes';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-/** `top` and `over` sit on the landing hero; `page` is the normal light header. */
+/** `top` and `over` belong to the landing page; `page` is the normal light header. */
 type Tone = 'top' | 'over' | 'page';
 
 const TONES: Record<Tone, string> = {
-  top: 'header-over-hero on-dark border-transparent',
-  over: 'header-over-hero on-dark border-border bg-bg/80 backdrop-blur',
+  top: 'header-over-hero border-transparent',
+  // Solid, not blurred: a backdrop blur makes scrolling stutter on weak graphics chips.
+  over: 'header-over-hero border-border bg-bg/95',
   page: 'border-border bg-bg/95 backdrop-blur',
 };
 
@@ -23,31 +24,28 @@ interface HeaderShellProps {
 export function HeaderShell({ landing, page }: HeaderShellProps) {
   const onLanding = usePathname() === routes.landing();
   const [scrolled, setScrolled] = useState<Tone>('top');
+  const topRef = useRef<HTMLDivElement>(null);
 
+  // A marker at the very top of the page. Watching it costs nothing while scrolling, unlike a
+  // scroll listener that reads the position.
   useEffect(() => {
-    if (!onLanding) return;
-    const update = () => {
-      const hero = document.querySelector('[data-hero]');
-      // Turn light as the section below the hero reaches the header.
-      const past = !hero || hero.getBoundingClientRect().bottom <= 88;
-      setScrolled(past ? 'page' : window.scrollY > 8 ? 'over' : 'top');
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
+    const marker = topRef.current;
+    if (!onLanding || !marker) return;
+    const observer = new IntersectionObserver(([entry]) => setScrolled(entry?.isIntersecting ? 'top' : 'over'));
+    observer.observe(marker);
+    return () => observer.disconnect();
   }, [onLanding]);
 
   const tone = onLanding ? scrolled : 'page';
 
   return (
-    <header
-      className={`inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${onLanding ? 'fixed' : 'sticky'} ${TONES[tone]}`}
-    >
-      {onLanding ? landing : page}
-    </header>
+    <>
+      {onLanding && <div ref={topRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-2 w-px" />}
+      <header
+        className={`inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${onLanding ? 'fixed' : 'sticky'} ${TONES[tone]}`}
+      >
+        {onLanding ? landing : page}
+      </header>
+    </>
   );
 }

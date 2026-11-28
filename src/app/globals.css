@@ -82,8 +82,21 @@
   .on-dark {
     --color-focus-ring: #f5d69b;
   }
-  /* The header while it sits over the landing hero: the same utilities, in the hero palette. */
+  /*
+   * The landing page only: the body, the skip link and the focus ring take the hero palette.
+   * Every other page keeps the tokens above.
+   */
+  body:has([data-landing]) {
+    --color-bg: var(--color-hero-black);
+    --color-text: var(--color-hero-sand);
+    --color-brand: var(--color-hero-sand);
+    --color-brand-contrast: var(--color-hero-black);
+    --color-focus-ring: var(--color-hero-peach);
+    color-scheme: dark;
+  }
+  /* The landing header: the same utilities, in the hero palette. */
   .header-over-hero {
+    --color-focus-ring: var(--color-hero-peach);
     --color-bg: var(--color-hero-black);
     --color-text: var(--color-hero-sand);
     --color-brand: var(--color-hero-sand);

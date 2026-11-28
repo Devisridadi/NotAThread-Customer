@@ -17,7 +17,9 @@ const UNITS =
   '[@media(max-aspect-ratio:11/10)]:[--u:min(calc(100cqw/500),calc(100cqh/900))] [@media(max-aspect-ratio:11/10)]:top-[calc(46cqh-var(--u)*195)]';
 
 /* Fades and lifts the brand block as the page scrolls away. `--hero-exit` is set by HeroStage. */
-const EXIT = '[opacity:calc(1-var(--hero-exit,0)*1.15)] [translate:0_calc(var(--hero-exit,0)*-3rem)]';
+// Its own layer, so the logo's shadow is drawn once and not on every scroll frame.
+const EXIT =
+  '[opacity:calc(1-var(--hero-exit,0)*1.15)] [translate:0_calc(var(--hero-exit,0)*-3rem)] [will-change:opacity,translate]';
 
 const SHADOW = '[text-shadow:0_1px_3px_var(--color-hero-black),0_0_18px_var(--color-hero-black)]';
 
@@ -41,7 +43,7 @@ export function HeroSection({ content }: { content: LandingHeroContent }) {
                   alt={content.logo.alt ?? ''}
                   width={content.logo.width ?? 1600}
                   height={content.logo.height ?? 903}
-                  loading="eager"
+                  preload
                   fetchPriority="high"
                   quality={65}
                   sizes="(max-aspect-ratio: 11/10) 70vw, 22vw"

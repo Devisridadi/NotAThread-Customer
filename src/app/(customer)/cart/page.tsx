@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { CartView } from '@/modules/cart';
+import { PageHeader } from '@/shared/ui/page-header';
+import { getCartLines } from '../_lib/cart-lines';
 
 export const metadata: Metadata = { title: 'Cart' };
 
-export default function CartPage() {
+export default async function CartPage() {
+  const lines = await getCartLines();
+
   return (
-    <PageStub
-      title={'Cart'}
-      description={'Items, quantities and subtotal.'}
-      plan="Batch 4"
-    />
+    <>
+      <PageHeader title="Cart" description="Check your items and quantities." />
+      <CartView lines={lines} />
+    </>
   );
 }

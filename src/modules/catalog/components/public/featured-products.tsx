@@ -1,38 +1,111 @@
-import type { Product } from '@nat/contracts/entities';
+import type { SectionHeading as Heading } from '@nat/contracts/content/landing';
+import type { Collection, Product } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
-import { ButtonLink } from '@/shared/ui/button-link';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { formatInr } from '@/shared/lib/format';
+import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { Reveal } from '@/shared/ui/reveal';
-import { Section } from '@/shared/ui/section';
-import { ProductCard } from './product-card';
+import { SectionHeading } from '@/shared/ui/section-heading';
+import { BUTTON_LINE, BUTTON_SAND, SECTION_SPACE, SERIF, SHELL, TEXT_LINK } from '@/shared/ui/theme';
 
-export function FeaturedProducts({ products }: { products: Product[] }) {
+/** The small pictures take turns: arch, circle, square. */
+const SHAPES = ['rounded-b-md rounded-t-full', 'rounded-full', 'rounded-md'] as const;
+
+function priceLabel(product: Product): string {
+  if (product.fulfilmentType === 'quotation_only' || product.variants.length === 0) return 'Price on quotation';
+  const prices = product.variants.map((variant) => variant.pricePaise);
+  const lowest = Math.min(...prices);
+  return lowest === Math.max(...prices) ? formatInr(lowest) : `From ${formatInr(lowest)}`;
+}
+
+function availability(product: Product): string {
+  if (product.fulfilmentType === 'made_to_order') return 'Made to order';
+  if (product.fulfilmentType === 'quotation_only') return 'Quotation only';
+  return product.variants.some((variant) => variant.inStock) ? 'Ready-made · In stock' : 'Ready-made · Sold out';
+}
+
+function Action({ product, className }: { product: Product; className: string }) {
+  const quote = product.fulfilmentType === 'quotation_only';
   return (
-    <Section
-      id="featured"
-      eyebrow="Sample products and prices"
-      title="Featured pieces"
-      muted
-      action={
-        <div>
-          <ButtonLink href={routes.products.list()} variant="outline">
-            Shop all
-          </ButtonLink>
+    <Link href={quote ? routes.customOrders.new() : routes.products.detail(product.slug)} className={className}>
+      {quote ? 'Request a quotation' : 'View product'}
+      <span className="sr-only">: {product.name}</span>
+      <ArrowRight aria-hidden="true" className="size-4" />
+    </Link>
+  );
+}
+
+interface FeaturedProductsProps {
+  products: Product[];
+  collections: Collection[];
+  heading: Heading;
+}
+
+export function FeaturedProducts({ products, collections, heading }: FeaturedProductsProps) {
+  const [first, ...rest] = products;
+  const category = (product: Product) => collections.find((item) => item.id === product.collectionId)?.name;
+  const meta = (product: Product) => [category(product), availability(product)].filter(Boolean).join(' · ');
+
+  return (
+    <section id="featured" aria-labelledby="featured-title" className={`border-t border-hero-peach/25 bg-hero-plum ${SECTION_SPACE}`}>
+      <div className={SHELL}>
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <SectionHeading id="featured-title" heading={heading} />
+          <Link href={routes.products.list()} className={BUTTON_LINE}>
+            Shop all pieces
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
         </div>
-      }
-    >
-      {products.length === 0 ? (
-        <p className="text-text-muted">Featured pieces will appear here soon.</p>
-      ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product, index) => (
-            <li key={product.id}>
-              <Reveal delayMs={index * 80} className="h-full">
-                <ProductCard product={product} tone={index + 1} />
+
+        {!first ? (
+          <p className="mt-12 text-hero-sand/80">Featured pieces will appear here soon.</p>
+        ) : (
+          <ul className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-12">
+            <li className={`min-w-0 lg:row-span-3 ${rest.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
+              <Reveal>
+                <article className="flex flex-col gap-6">
+                  <PhotoFrame
+                    image={first.images[0] ?? null}
+                    sizes="(min-width: 1024px) 46rem, 100vw"
+                    className="h-[clamp(18rem,62vh,33rem)] w-full rounded-md"
+                    decorative
+                  />
+                  <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-sm text-hero-lavender">{meta(first)}</p>
+                      <h3 className={`${SERIF} text-4xl leading-tight`}>{first.name}</h3>
+                      <p className="text-lg font-semibold">{priceLabel(first)}</p>
+                    </div>
+                    <Action product={first} className={`${BUTTON_SAND} shrink-0`} />
+                  </div>
+                </article>
               </Reveal>
             </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+            {rest.map((product, index) => (
+              <li key={product.id} className="min-w-0 border-t border-hero-lavender/35 pt-10 lg:col-span-5 lg:border-t-0 lg:pt-0 lg:[&:nth-child(n+3)]:border-t lg:[&:nth-child(n+3)]:pt-10">
+                <Reveal delayMs={index * 80}>
+                  <article className="flex flex-col items-start gap-6 min-[420px]:flex-row min-[420px]:items-center">
+                    <PhotoFrame
+                      image={product.images[0] ?? null}
+                      sizes="(min-width: 640px) 16rem, 24rem"
+                      className={`size-44 shrink-0 ${SHAPES[index % SHAPES.length]}`}
+                      imageClassName="object-[center_62%]"
+                      decorative
+                    />
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="text-sm text-hero-lavender">{meta(product)}</p>
+                      <h3 className={`${SERIF} text-[1.75rem] leading-tight`}>{product.name}</h3>
+                      <p className="font-semibold">{priceLabel(product)}</p>
+                      <Action product={product} className={`${TEXT_LINK} self-start`} />
+                    </div>
+                  </article>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }

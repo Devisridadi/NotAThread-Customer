@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { AuthCard, getAuthPanel, ResetPasswordForm } from '@/modules/identity';
 
 export const metadata: Metadata = { title: 'Reset password' };
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  const panel = await getAuthPanel();
+
   return (
-    <PageStub
-      title={'Reset password'}
-      description={'Set a new password from the emailed link.'}
-      plan="Batch 3"
-    />
+    <AuthCard title="Reset password" description="Choose a new password for your account." panel={panel}>
+      <ResetPasswordForm />
+    </AuthCard>
   );
 }

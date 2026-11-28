@@ -1,19 +1,13 @@
 import type { HeroContent, HeroScenery, LandingContent, SiteSettings } from '@nat/contracts/content/landing';
-import type { FileRef } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { photo } from '@/shared/lib/photos';
+import { LANDING_SECTIONS } from './landing-sections';
+import { localImage as image } from './local-image';
 
 /*
  * SAMPLE DATA. Replace the bodies with calls to GET /content/landing and GET /site-settings
  * once the API exists. Callers already treat these as async.
  */
-
-/** Local stand-in for an uploaded file. `path` is relative to public/images. */
-function image(path: string, width: number, height: number, alt: string): FileRef {
-  const extension = path.slice(path.lastIndexOf('.') + 1);
-  const mimeType = `image/${extension === 'jpg' ? 'jpeg' : extension}`;
-  return { id: `image-${path}`, url: `/images/${path}`, mimeType, width, height, alt };
-}
 
 /** A decorative body placed on the backdrop artwork (files are twice the placed size). */
 function scenery(name: string, x: number, y: number, width: number, height: number): HeroScenery {
@@ -69,26 +63,7 @@ const LANDING: LandingContent = {
       endsAt: null,
     },
   ],
-  processSteps: [
-    { title: 'Share your idea', body: 'Describe what you want and add reference photos.' },
-    { title: 'Get a quotation', body: 'We review your request and send you a price to accept or reject.' },
-    { title: 'We make it by hand', body: 'Your piece is tufted, finished and quality checked.' },
-    { title: 'Delivered to you', body: 'Follow each stage from your account until it arrives.' },
-  ],
-  story: {
-    eyebrow: 'Our story',
-    title: 'Every thread has a story',
-    paragraphs: [
-      'Not a Thread began with a simple belief: the objects inside our homes should carry warmth, memory and human touch.',
-      'We turn ordinary yarn into handmade art: wedding keepsakes, soulful pet portraits, expressive tufted rugs and heirloom gift hampers.',
-    ],
-    highlights: [
-      { title: 'Personalised', body: 'Names, colours, sizes and designs chosen by you.' },
-      { title: 'Handmade', body: 'Crafted individually rather than mass produced.' },
-      { title: 'Local', body: 'Serving Visakhapatnam and Anakapalli first.' },
-    ],
-    image: photo('studio-craft', 1200, 896, 'Hands trimming a tufted rug on a wooden frame beside yarn cones'),
-  },
+  ...LANDING_SECTIONS,
 };
 
 const SETTINGS: SiteSettings = {
@@ -102,10 +77,10 @@ const SETTINGS: SiteSettings = {
 const HOME_HERO: HeroContent = {
   eyebrow: 'Welcome back',
   title: 'Pick up where you left off',
-  subtitle: 'Placeholder for the signed-in home banner.',
+  subtitle: 'Browse handmade pieces, follow your requests and manage your account.',
   primaryCta: { label: 'Continue shopping', href: routes.products.list() },
   secondaryCta: { label: 'My orders', href: routes.orders.list() },
-  image: null,
+  image: photo('detail-rug', 1200, 900, 'Close view of a tufted rug with flowing plum, lavender and cream shapes'),
 };
 
 export async function getHomeHero(): Promise<HeroContent> {

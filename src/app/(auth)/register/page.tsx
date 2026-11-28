@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { AuthCard, getAuthPanel, RegisterForm } from '@/modules/identity';
 
 export const metadata: Metadata = { title: 'Create account' };
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const panel = await getAuthPanel();
+
   return (
-    <PageStub
-      title={'Create account'}
-      description={'Name, email, mobile number and password.'}
-      plan="Batch 3"
-    />
+    <AuthCard title="Create account" description="Order, save pieces and follow your requests." panel={panel}>
+      <RegisterForm />
+    </AuthCard>
   );
 }

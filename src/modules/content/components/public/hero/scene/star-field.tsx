@@ -86,10 +86,12 @@ interface StarFieldProps {
   layout: SceneLayout;
   palette: Palette;
   motion: MotionRef;
+  /** Fewer points for modest devices. */
+  sparse: boolean;
 }
 
-export function StarField({ layout, palette, motion }: StarFieldProps) {
-  const narrow = layout.size.width < 768;
+export function StarField({ layout, palette, motion, sparse }: StarFieldProps) {
+  const narrow = sparse || layout.size.width < 768;
 
   const stars = useMemo(() => {
     const count = narrow ? 120 : 320;

@@ -1,0 +1,65 @@
+import type { Address, FileRef, User } from '@nat/contracts/entities';
+import { photo } from '@/shared/lib/photos';
+
+/*
+ * SAMPLE DATA (not a real person or address). Replace the bodies with calls to
+ * GET /me and GET /me/addresses once the API exists.
+ */
+
+const USER: User = {
+  id: 'sample-user',
+  role: 'customer',
+  name: 'Sample Customer',
+  email: 'sample.customer@example.com',
+  mobileE164: '+910000000000',
+  hasPassword: true,
+  hasGoogle: false,
+  status: 'active',
+  createdAt: '2026-11-01T00:00:00Z',
+};
+
+function address(id: string, label: string, line1: string, city: string, isDefault: boolean): Address {
+  return {
+    id,
+    label,
+    recipientName: 'Sample Customer',
+    phoneE164: '+910000000000',
+    line1,
+    line2: 'Sample Street',
+    landmark: null,
+    city,
+    state: 'Andhra Pradesh',
+    pinCode: '000000',
+    isDefault,
+  };
+}
+
+const ADDRESSES: Address[] = [
+  address('sample-address-1', 'Home (sample)', 'Flat 1, Sample Apartments', 'Visakhapatnam', true),
+  address('sample-address-2', 'Work (sample)', 'Office 2, Sample Towers', 'Anakapalli', false),
+];
+
+export interface AuthPanelContent {
+  title: string;
+  points: string[];
+  image: FileRef;
+}
+
+/** The picture and text beside the sign-in forms. */
+const AUTH_PANEL: AuthPanelContent = {
+  title: 'Handmade pieces, made for you',
+  points: ['Follow your orders and custom requests', 'Save the pieces you love', 'Keep your delivery addresses ready'],
+  image: photo('studio-craft', 1200, 896, 'Hands trimming a tufted rug on a wooden frame beside yarn cones'),
+};
+
+export async function getCurrentUser(): Promise<User> {
+  return USER;
+}
+
+export async function getAddresses(): Promise<Address[]> {
+  return ADDRESSES;
+}
+
+export async function getAuthPanel(): Promise<AuthPanelContent> {
+  return AUTH_PANEL;
+}

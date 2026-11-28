@@ -1,2 +1,10 @@
-// Public API of the identity module. Nothing built yet.
-export {};
+export { AddAddress } from './components/portal/add-address';
+export { AddressBook } from './components/portal/address-book';
+export { PasswordForm } from './components/portal/password-form';
+export { ProfileForm } from './components/portal/profile-form';
+export { AuthCard } from './components/public/auth-card';
+export { ForgotPasswordForm } from './components/public/forgot-password-form';
+export { LoginForm } from './components/public/login-form';
+export { RegisterForm } from './components/public/register-form';
+export { ResetPasswordForm } from './components/public/reset-password-form';
+export { getAddresses, getAuthPanel, getCurrentUser } from './services/identity.service';

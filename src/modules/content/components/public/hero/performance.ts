@@ -1,0 +1,53 @@
+/*
+ * How much 3D this device should attempt. The orbits move slowly, so a weaker machine can draw
+ * them less often and less sharply with little visible difference.
+ */
+
+/** `lite` is for modest laptops and phones. */
+export type Tier = 'full' | 'lite';
+
+export interface Quality {
+  /** Frames drawn each second. */
+  fps: number;
+  /** The most pixels the canvas may draw per frame. */
+  pixels: number;
+  /** Fewer stars and dust. */
+  sparse: boolean;
+}
+
+export const QUALITY: Record<Tier, Quality> = {
+  full: { fps: 60, pixels: 2_100_000, sparse: false },
+  lite: { fps: 30, pixels: 1_000_000, sparse: true },
+};
+
+/** Canvas pixels per CSS pixel: never more than the screen shows, nor more than the budget. */
+export function pixelRatio(quality: Quality, width: number, height: number): number {
+  const budget = Math.sqrt(quality.pixels / Math.max(1, width * height));
+  return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 1.5, budget));
+}
+
+/**
+ * Returns null when the still picture serves better: no hardware graphics, data saving, or a
+ * very small machine.
+ */
+export function pickTier(): Tier | null {
+  const device = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  const cores = device.hardwareConcurrency || 4;
+  const memory = device.deviceMemory ?? 8;
+  if (device.connection?.saveData || cores <= 2 || memory <= 2) return null;
+
+  try {
+    // The browser refuses this context when it would have to draw 3D without a graphics chip.
+    const context = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    if (!context) return null;
+    const info = context.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER));
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) return null;
+  } catch {
+    return null;
+  }
+
+  const phone = window.matchMedia('(pointer: coarse)').matches;
+  return phone || cores <= 4 || memory <= 4 ? 'lite' : 'full';
+}

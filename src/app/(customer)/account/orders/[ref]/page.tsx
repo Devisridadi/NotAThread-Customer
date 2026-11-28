@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { notFound } from 'next/navigation';
+import { getProductsByIds } from '@/modules/catalog';
+import { getOrder, OrderDetail } from '@/modules/orders';
+import { getProductImages } from '../../../_lib/cart-lines';
 
-export const metadata: Metadata = { title: 'Order' };
+type Props = { params: Promise<{ ref: string }> };
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ ref: string }> }) {
-  const { ref } = await params;
-  return (
-    <PageStub
-      title={`Order: ${ref}`}
-      description={'Status history, payments, receipt and cancellation.'}
-      plan="Batch 4"
-    />
-  );
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const order = await getOrder((await params).ref);
+  return { title: order ? `Order ${order.ref}` : 'Order not found' };
+}
+
+export default async function OrderDetailPage({ params }: Props) {
+  const order = await getOrder((await params).ref);
+  if (!order) notFound();
+
+  const ids = order.items.map((item) => item.productId);
+  const [images, products] = await Promise.all([getProductImages(ids), getProductsByIds(ids)]);
+  const needsProduction = products.some((product) => product.fulfilmentType === 'made_to_order');
+
+  return <OrderDetail order={order} images={images} needsProduction={needsProduction} />;
 }

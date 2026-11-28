@@ -18,7 +18,8 @@ function priceLabel(product: Product): string {
   return lowest === Math.max(...prices) ? formatInr(lowest) : `From ${formatInr(lowest)}`;
 }
 
-export function ProductCard({ product, tone = 0 }: { product: Product; tone?: number }) {
+/** `eager` is for a card that is on screen at first paint. */
+export function ProductCard({ product, tone = 0, eager = false }: { product: Product; tone?: number; eager?: boolean }) {
   return (
     <Link
       href={routes.products.detail(product.slug)}
@@ -30,6 +31,7 @@ export function ProductCard({ product, tone = 0 }: { product: Product; tone?: nu
         sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
         className="aspect-square w-full"
         decorative
+        eager={eager}
       />
       <span className="flex flex-1 flex-col items-start gap-2 p-5">
         <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-text-muted">

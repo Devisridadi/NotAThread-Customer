@@ -1,14 +1,19 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { getCurrentUser, PasswordForm, ProfileForm } from '@/modules/identity';
+import { PageHeader } from '@/shared/ui/page-header';
 
 export const metadata: Metadata = { title: 'Profile' };
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const user = await getCurrentUser();
+
   return (
-    <PageStub
-      title={'Profile'}
-      description={'Your name, contact details and password.'}
-      plan="Batch 3"
-    />
+    <>
+      <PageHeader title="Profile" description="Your name, contact details and password." />
+      <div className="max-w-3xl space-y-6">
+        <ProfileForm user={user} />
+        <PasswordForm />
+      </div>
+    </>
   );
 }

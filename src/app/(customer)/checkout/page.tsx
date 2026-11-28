@@ -1,14 +1,26 @@
+import { routes } from '@nat/contracts/routes';
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { redirect } from 'next/navigation';
+import { getSiteSettings } from '@/modules/content';
+import { AddAddress, getAddresses } from '@/modules/identity';
+import { CheckoutView, getCheckoutPricing } from '@/modules/orders';
+import { getCartLines } from '../_lib/cart-lines';
 
 export const metadata: Metadata = { title: 'Checkout' };
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  const [lines, addresses, settings] = await Promise.all([getCartLines(), getAddresses(), getSiteSettings()]);
+  if (lines.length === 0) redirect(routes.cart());
+
+  const items = lines.map((line) => line.item);
+
   return (
-    <PageStub
-      title={'Checkout'}
-      description={'Address, delivery charge, offers and Cash on Delivery.'}
-      plan="Batch 4"
+    <CheckoutView
+      items={items}
+      pricing={await getCheckoutPricing(items)}
+      addresses={addresses}
+      deliveryNote={`We deliver in ${settings.serviceAreas.join(' and ')}.`}
+      addAddress={<AddAddress />}
     />
   );
 }

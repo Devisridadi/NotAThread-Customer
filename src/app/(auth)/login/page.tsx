@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { AuthCard, getAuthPanel, LoginForm } from '@/modules/identity';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const panel = await getAuthPanel();
+
   return (
-    <PageStub
-      title={'Sign in'}
-      description={'Mobile number and password, or Google.'}
-      plan="Batch 3"
-    />
+    <AuthCard title="Sign in" description="Use your mobile number and password, or Google." panel={panel}>
+      <LoginForm />
+    </AuthCard>
   );
 }

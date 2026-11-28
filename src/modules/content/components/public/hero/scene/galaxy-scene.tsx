@@ -3,12 +3,14 @@
 import type { HeroScenery } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef, useState } from 'react';
-import { LinearFilter, TextureLoader, type PerspectiveCamera, type Texture } from 'three';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LinearFilter, Texture, type PerspectiveCamera } from 'three';
 import { CAMERA_DISTANCE, type SceneLayout } from '../orbit-layout';
+import { pixelRatio, QUALITY, type Tier } from '../performance';
 import { BackdropPlane } from './backdrop-plane';
 import { readPalette, type Motion, type MotionRef, type Palette } from './motion';
 import { OrbitSystem } from './orbit-system';
+import { Pacer, SpeedWatch, Warmup } from './pacing';
 import { Scenery } from './scenery';
 import { StarField } from './star-field';
 
@@ -18,10 +20,14 @@ interface GalaxySceneProps {
   scenery: HeroScenery[];
   horizon: FileRef;
   scrollRef: { current: number };
+  /** Where the scene starts. It steps down by itself if the device cannot keep up. */
+  tier: Tier;
   /** False pauses every movement. */
   running: boolean;
   onReady: () => void;
   onError: () => void;
+  /** Called when even the lightest setting is too heavy. */
+  onSlow: () => void;
 }
 
 interface Assets {
@@ -29,6 +35,7 @@ interface Assets {
   horizon: Texture;
   orbiters: Texture[];
   scenery: Texture[];
+  all: Texture[];
   palette: Palette;
 }
 
@@ -44,11 +51,15 @@ function useAssets(
   useEffect(() => {
     let cancelled = false;
     const loaded: Texture[] = [];
-    const loader = new TextureLoader();
+    // Decoding before the upload keeps that work off the main thread.
     const fetchTexture = async (url: string) => {
-      const texture = await loader.loadAsync(url);
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const texture = new Texture(image);
       texture.minFilter = LinearFilter;
       texture.generateMipmaps = false;
+      texture.needsUpdate = true;
       loaded.push(texture);
       return texture;
     };
@@ -66,7 +77,14 @@ function useAssets(
         Promise.all(scenery.map((item) => fetchTexture(item.image.url))),
       ]);
       if (!cancelled) {
-        setAssets({ backdrop, horizon: ground, orbiters: pieces, scenery: bodies, palette: readPalette(poster) });
+        setAssets({
+          backdrop,
+          horizon: ground,
+          orbiters: pieces,
+          scenery: bodies,
+          all: [backdrop, ground, ...pieces, ...bodies],
+          palette: readPalette(poster),
+        });
       }
     };
 
@@ -96,16 +114,12 @@ function Driver({
   height: number;
 }) {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
-  const invalidate = useThree((state) => state.invalidate);
-  const setDpr = useThree((state) => state.setDpr);
   const pointer = useRef({ x: 0, y: 0, mouse: false });
-  const speed = useRef({ frames: 0, seconds: 0, lowered: false });
 
   useEffect(() => {
     camera.fov = (2 * Math.atan(height / 2 / CAMERA_DISTANCE) * 180) / Math.PI;
     camera.updateProjectionMatrix();
-    invalidate();
-  }, [camera, height, invalidate]);
+  }, [camera, height]);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -135,34 +149,21 @@ function Driver({
     const ease = 1 - Math.exp(-step * 2.4);
     state.parallaxX += (targetX - state.parallaxX) * ease;
     state.parallaxY += (targetY - state.parallaxY) * ease;
-
-    // Drop to one pixel per point if the device cannot keep up.
-    const sample = speed.current;
-    if (sample.lowered || delta > 0.25) return;
-    sample.frames += 1;
-    sample.seconds += delta;
-    if (sample.frames === 120) {
-      if (sample.seconds / sample.frames > 1 / 42) {
-        sample.lowered = true;
-        setDpr(1);
-      }
-      sample.frames = 0;
-      sample.seconds = 0;
-    }
   }, -1);
 
   return null;
 }
 
-/** Reports once the first frames are on screen. */
+/** Draws the first frame and reports it. */
 function Ready({ onReady }: { onReady: () => void }) {
-  const frames = useRef(0);
-  const invalidate = useThree((state) => state.invalidate);
-  useFrame(() => {
-    frames.current += 1;
-    if (frames.current === 2) onReady();
-    else if (frames.current < 2) invalidate();
-  });
+  const advance = useThree((state) => state.advance);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame((now) => {
+      advance(now / 1000);
+      onReady();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [advance, onReady]);
   return null;
 }
 
@@ -172,12 +173,29 @@ export function GalaxyScene({
   scenery,
   horizon,
   scrollRef,
+  tier,
   running,
   onReady,
   onError,
+  onSlow,
 }: GalaxySceneProps) {
   const motion = useRef<Motion>({ time: 0, parallaxX: 0, parallaxY: 0, scroll: 0 });
   const assets = useAssets(orbiters, scenery, horizon, onError);
+  const [warm, setWarm] = useState(false);
+  const [slowed, setSlowed] = useState(false);
+  const quality = QUALITY[slowed ? 'lite' : tier];
+  // Stars are built once, so stepping down never rebuilds them mid-animation.
+  const sparse = QUALITY[tier].sparse;
+  const { width, height } = layout.size;
+  const dpr = useMemo(() => pixelRatio(quality, width, height), [quality, width, height]);
+
+  const markWarm = useCallback(() => setWarm(true), []);
+  // First step down to the light setting, then give up on motion.
+  const stepDown = useCallback(() => {
+    if (tier === 'full' && !slowed) setSlowed(true);
+    else onSlow();
+  }, [tier, slowed, onSlow]);
+
   if (!assets) return null;
 
   return (
@@ -185,10 +203,12 @@ export function GalaxyScene({
       flat
       linear
       legacy
-      frameloop={running ? 'always' : 'demand'}
-      dpr={[1, layout.size.width < 768 ? 1.5 : 1.75]}
+      // Nothing draws until the graphics are prepared. After that, Pacer draws every frame.
+      frameloop="never"
+      dpr={dpr}
       camera={{ position: [0, 0, CAMERA_DISTANCE], near: 10, far: 4000 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      // Every edge here is a soft texture or a shader glow, so antialiasing would only cost speed.
+      gl={{ antialias: false, depth: false, stencil: false, powerPreference: 'default' }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener(
           'webglcontextlost',
@@ -200,9 +220,9 @@ export function GalaxyScene({
         );
       }}
     >
-      <Driver motion={motion} running={running} scrollRef={scrollRef} height={layout.size.height} />
+      <Driver motion={motion} running={running} scrollRef={scrollRef} height={height} />
       <BackdropPlane texture={assets.backdrop} layout={layout} palette={assets.palette} motion={motion} />
-      <StarField layout={layout} palette={assets.palette} motion={motion} />
+      <StarField layout={layout} palette={assets.palette} motion={motion} sparse={sparse} />
       <Scenery
         scenery={scenery}
         textures={assets.scenery}
@@ -217,7 +237,14 @@ export function GalaxyScene({
         palette={assets.palette}
         motion={motion}
       />
-      <Ready onReady={onReady} />
+      <Warmup textures={assets.all} onDone={markWarm} />
+      {warm && (
+        <>
+          <Ready onReady={onReady} />
+          <Pacer running={running} fps={quality.fps} redrawFor={layout} />
+          <SpeedWatch running={running} fps={quality.fps} onSlow={stepDown} />
+        </>
+      )}
     </Canvas>
   );
 }

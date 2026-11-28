@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
-import { PageStub } from '@/shared/layout/page-stub';
+import { getSiteSettings } from '@/modules/content';
+import { AddressBook, getAddresses } from '@/modules/identity';
 
 export const metadata: Metadata = { title: 'Addresses' };
 
-export default function AddressesPage() {
+export default async function AddressesPage() {
+  const [addresses, settings] = await Promise.all([getAddresses(), getSiteSettings()]);
+
   return (
-    <PageStub
-      title={'Addresses'}
-      description={'Saved delivery addresses.'}
-      plan="Batch 3"
-    />
+    <AddressBook addresses={addresses} deliveryNote={`We deliver in ${settings.serviceAreas.join(' and ')}.`} />
   );
 }

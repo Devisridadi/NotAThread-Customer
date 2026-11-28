@@ -14,10 +14,12 @@ interface MediaProps {
   decorative?: boolean;
   /** Only for the hero image. */
   preload?: boolean;
+  /** For another image that is on screen at first paint. Do not combine with `preload`. */
+  eager?: boolean;
 }
 
 /** An image cropped to fill its box. */
-export function Media({ image, sizes, className, tone = 0, decorative = false, preload = false }: MediaProps) {
+export function Media({ image, sizes, className, tone = 0, decorative = false, preload = false, eager = false }: MediaProps) {
   if (!image) return <PlaceholderArt tone={tone} className={className} />;
 
   return (
@@ -28,6 +30,7 @@ export function Media({ image, sizes, className, tone = 0, decorative = false, p
         fill
         sizes={sizes}
         preload={preload}
+        loading={eager ? 'eager' : undefined}
         className="object-cover"
       />
     </span>

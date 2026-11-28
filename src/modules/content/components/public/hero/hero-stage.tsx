@@ -6,6 +6,7 @@ import { Pause, Play } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { computeLayout, type SceneLayout } from './orbit-layout';
+import { pickTier, type Tier } from './performance';
 import { SceneBoundary } from './scene-boundary';
 import { StaticOrbits } from './static-orbits';
 
@@ -22,21 +23,8 @@ interface HeroStageProps {
   children: ReactNode;
 }
 
-/** `still` covers reduced motion, data saving, missing WebGL and scene failures. */
+/** `still` covers reduced motion, data saving, weak or missing graphics and scene failures. */
 type Mode = 'pending' | 'scene' | 'still';
-
-/** False without WebGL, or when the visitor has asked the browser to save data. */
-function canRunScene(): boolean {
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (connection?.saveData) return false;
-  try {
-    const context = document.createElement('canvas').getContext('webgl2');
-    context?.getExtension('WEBGL_lose_context')?.loseContext();
-    return context !== null;
-  } catch {
-    return false;
-  }
-}
 
 /** Runs `task` when the browser is free. Safari lacks requestIdleCallback. */
 function whenIdle(task: () => void): () => void {
@@ -55,6 +43,7 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
   const failedRef = useRef(false);
   const [layout, setLayout] = useState<SceneLayout | null>(null);
   const [mode, setMode] = useState<Mode>('pending');
+  const [tier, setTier] = useState<Tier>('lite');
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
@@ -66,6 +55,8 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
     setMode('still');
   }, []);
   const markReady = useCallback(() => setReady(true), []);
+  // On a device that cannot keep up, hold the picture still. The visitor can press play.
+  const slowDown = useCallback(() => setPaused(true), []);
 
   // Pick a mode after the page has loaded, so the 3D download never delays the first paint.
   useEffect(() => {
@@ -73,11 +64,13 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
     let cancelIdle = () => {};
     const choose = () => {
       cancelIdle();
-      if (reduced.matches || failedRef.current || !canRunScene()) {
+      const next = reduced.matches || failedRef.current ? null : pickTier();
+      if (!next) {
         setReady(false);
         setMode('still');
         return;
       }
+      setTier(next);
       cancelIdle = whenIdle(() => setMode('scene'));
     };
     if (document.readyState === 'complete') choose();
@@ -121,7 +114,11 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry?.isIntersecting ?? true));
+    // A sliver of the hero is not worth drawing while the visitor reads below it.
+    const observer = new IntersectionObserver(
+      ([entry]) => setOnScreen((entry?.intersectionRatio ?? 1) >= 0.14),
+      { threshold: 0.15 },
+    );
     observer.observe(section);
     const onVisibility = () => setTabVisible(!document.hidden);
     document.addEventListener('visibilitychange', onVisibility);
@@ -142,16 +139,24 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
       const progress = reduced.matches
         ? 0
         : Math.min(1, Math.max(0, -section.getBoundingClientRect().top / section.offsetHeight));
+      // Further down the page nothing changes, so no styles are recalculated.
+      if (progress === scrollRef.current) return;
       scrollRef.current = progress;
       section.style.setProperty('--hero-exit', progress.toFixed(3));
     };
     const schedule = () => {
       frame ||= window.requestAnimationFrame(update);
     };
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
+    // Listens only while some of the hero is on screen, so reading further down costs nothing.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) window.addEventListener('scroll', schedule, { passive: true });
+      else window.removeEventListener('scroll', schedule);
+      schedule();
+    });
+    observer.observe(section);
     reduced.addEventListener('change', schedule);
     return () => {
+      observer.disconnect();
       window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       reduced.removeEventListener('change', schedule);
@@ -163,12 +168,17 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
       ref={sectionRef}
       data-hero=""
       aria-labelledby={labelledBy}
-      className="on-dark relative isolate flex min-h-[max(100svh,30rem)] flex-col overflow-hidden bg-hero-black text-hero-sand"
+      className="relative isolate flex min-h-[max(100svh,30rem)] flex-col overflow-hidden bg-hero-black text-hero-sand"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {backdrop}
-        {/* Underneath the canvas: the first frame while it loads, and the picture if it cannot run. */}
-        {layout && <StaticOrbits layout={layout} orbiters={orbiters} scenery={scenery} />}
+        {/*
+          Underneath the canvas: the first frame while it loads, and the picture if it cannot run.
+          Once the canvas covers it, it is hidden so the browser stops compositing it.
+        */}
+        <div className={`absolute inset-0 ${ready ? 'invisible transition-[visibility] duration-700' : ''}`}>
+          {backdrop}
+          {layout && <StaticOrbits layout={layout} orbiters={orbiters} scenery={scenery} />}
+        </div>
         {mode === 'scene' && layout && (
           <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
             <SceneBoundary onError={fail}>
@@ -178,13 +188,17 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
                 scenery={scenery}
                 horizon={horizon}
                 scrollRef={scrollRef}
+                tier={tier}
                 running={!paused && onScreen && tabVisible && ready}
                 onReady={markReady}
                 onError={fail}
+                onSlow={slowDown}
               />
             </SceneBoundary>
           </div>
         )}
+        {/* Leads the artwork into the first section. */}
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-hero-black" />
       </div>
 
       {children}
@@ -194,7 +208,7 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
           type="button"
           onClick={() => setPaused((value) => !value)}
           aria-label={paused ? 'Play background animation' : 'Pause background animation'}
-          className="absolute right-3 top-[4.5rem] z-20 lg:bottom-4 lg:left-4 lg:right-auto lg:top-auto flex size-11 items-center justify-center rounded-full border border-hero-lavender/45 bg-hero-black/55 text-hero-sand backdrop-blur hover:border-gold hover:text-gold"
+          className="absolute right-3 top-[4.5rem] z-20 lg:bottom-4 lg:left-4 lg:right-auto lg:top-auto flex size-11 items-center justify-center rounded-full border border-hero-lavender/45 bg-hero-black/55 text-hero-sand hover:border-hero-peach hover:text-hero-peach"
         >
           {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
         </button>
