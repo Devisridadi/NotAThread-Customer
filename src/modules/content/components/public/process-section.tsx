@@ -4,10 +4,10 @@ import { Reveal } from '@/shared/ui/reveal';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
 
-/** Alternating looks: an open peach path, then a lavender one on a plum panel. */
+/** Alternating looks: an open peach path, then a lavender one on a clear plum panel. */
 const LOOKS = [
   { panel: '', title: 'text-hero-peach', line: 'bg-hero-peach/60', star: 'text-hero-peach' },
-  { panel: 'rounded-lg bg-hero-plum px-5 py-9 sm:px-8 sm:py-12', title: 'text-hero-lavender', line: 'bg-hero-lavender/60', star: 'text-hero-sand' },
+  { panel: 'rounded-lg border border-hero-lavender/30 bg-hero-plum/60 px-5 py-9 sm:px-8 sm:py-12', title: 'text-hero-lavender', line: 'bg-hero-lavender/60', star: 'text-hero-sand' },
 ];
 
 export function ProcessSection({ paths, heading }: { paths: ProcessPath[]; heading: Heading }) {
@@ -36,7 +36,7 @@ export function ProcessSection({ paths, heading }: { paths: ProcessPath[]; headi
                         <p className="font-semibold">
                           {index + 1}. {step.title}
                         </p>
-                        <p className="mt-2 text-sm leading-relaxed text-hero-sand/75">{step.body}</p>
+                        <p className="mt-2 text-sm leading-relaxed text-hero-sand/90">{step.body}</p>
                       </li>
                     ))}
                   </ol>

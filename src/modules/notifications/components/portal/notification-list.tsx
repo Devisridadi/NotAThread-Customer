@@ -3,6 +3,7 @@
 import type { Notification } from '@nat/contracts/entities';
 import { Bell, CheckCheck } from 'lucide-react';
 import { useState } from 'react';
+import { usePublishHeaderCount } from '@/shared/lib/header-counts';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { FilterTabs } from '@/shared/ui/filter-tabs';
@@ -22,6 +23,7 @@ export function NotificationList({ notifications }: { notifications: Notificatio
 
   const isUnread = (item: Notification) => !allRead && item.readAt === null;
   const unreadCount = notifications.filter(isUnread).length;
+  usePublishHeaderCount('unread', unreadCount);
   const shown = filter === 'all' ? notifications : notifications.filter(isUnread);
 
   return (

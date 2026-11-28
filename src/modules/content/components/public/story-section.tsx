@@ -12,7 +12,7 @@ const FRAMES = [
 
 function Caption({ frame }: { frame: CraftFrame }) {
   return (
-    <figcaption className="text-sm leading-relaxed text-hero-sand/80">
+    <figcaption className="text-sm leading-relaxed text-hero-sand/90">
       <strong className="font-semibold text-hero-peach">{frame.title}.</strong> {frame.caption}
     </figcaption>
   );
@@ -22,16 +22,16 @@ export function StorySection({ story }: { story: StoryContent }) {
   const [first, ...rest] = story.frames;
 
   return (
-    <section id="story" aria-labelledby="story-title" className={`border-t border-hero-peach/25 bg-hero-plum ${SECTION_SPACE}`}>
+    <section id="story" aria-labelledby="story-title" className={SECTION_SPACE}>
       <div className={SHELL}>
         <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[5fr_7fr]">
           <div className="flex flex-col gap-5">
-            <p className="text-xs font-medium uppercase tracking-[0.28em] text-hero-lavender">{story.eyebrow}</p>
+            <p className="text-xs font-medium uppercase tracking-[0.28em] text-hero-peach">{story.eyebrow}</p>
             <h2 id="story-title" className={`${SERIF} text-balance text-[clamp(2.5rem,min(4.8vw,9vh),4.25rem)] leading-[1.05]`}>
               {story.title}
             </h2>
             {story.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="leading-loose text-hero-sand/85">
+              <p key={paragraph} className="leading-loose text-hero-sand/90">
                 {paragraph}
               </p>
             ))}

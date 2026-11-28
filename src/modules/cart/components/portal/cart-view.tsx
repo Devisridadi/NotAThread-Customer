@@ -1,11 +1,12 @@
 'use client';
 
-import type { FileRef, OrderItem } from '@nat/contracts/entities';
+import type { FileRef, OrderItem, Paise } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatInr } from '@/shared/lib/format';
+import { usePublishHeaderCount } from '@/shared/lib/header-counts';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Media } from '@/shared/ui/media';
@@ -18,6 +19,10 @@ export interface CartLine {
   slug: string;
   image: FileRef | null;
   madeToOrder: boolean;
+  /** False when the item is out of stock. */
+  available: boolean;
+  /** Set when the price differs from the one the customer saw before. */
+  previousUnitPricePaise: Paise | null;
 }
 
 /**
@@ -43,8 +48,11 @@ export function CartView({ lines }: { lines: CartLine[] }) {
     setMessage(`“${line.item.nameSnapshot}” removed. (Preview: it returns when you reload.)`);
   };
 
-  const subtotal = items.reduce((sum, line) => sum + line.item.lineTotalPaise, 0);
-  const count = items.reduce((sum, line) => sum + line.item.quantity, 0);
+  const available = items.filter((line) => line.available);
+  const blocked = available.length < items.length;
+  const subtotal = available.reduce((sum, line) => sum + line.item.lineTotalPaise, 0);
+  const count = available.reduce((sum, line) => sum + line.item.quantity, 0);
+  usePublishHeaderCount('cart', items.reduce((sum, line) => sum + line.item.quantity, 0));
 
   return (
     <div className="space-y-4">
@@ -82,14 +90,23 @@ export function CartView({ lines }: { lines: CartLine[] }) {
                     {formatInr(line.item.unitPricePaise)} each
                     {line.madeToOrder && ' · Made to order'}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                    <QuantityStepper
-                      name={line.item.nameSnapshot}
-                      quantity={line.item.quantity}
-                      onChange={(quantity) => setQuantity(line.item.id, quantity)}
-                    />
-                    <p className="font-semibold">{formatInr(line.item.lineTotalPaise)}</p>
-                  </div>
+                  {line.previousUnitPricePaise !== null && line.available && (
+                    <p className="text-sm font-semibold text-warning">
+                      Price changed: was {formatInr(line.previousUnitPricePaise)} each.
+                    </p>
+                  )}
+                  {line.available ? (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                      <QuantityStepper
+                        name={line.item.nameSnapshot}
+                        quantity={line.item.quantity}
+                        onChange={(quantity) => setQuantity(line.item.id, quantity)}
+                      />
+                      <p className="font-semibold">{formatInr(line.item.lineTotalPaise)}</p>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm font-semibold text-danger">Out of stock. Remove it to continue.</p>
+                  )}
                   <button
                     type="button"
                     onClick={() => remove(line)}
@@ -113,9 +130,18 @@ export function CartView({ lines }: { lines: CartLine[] }) {
                 { label: 'Subtotal', value: formatInr(subtotal), total: true },
               ]}
             />
-            <Link href={routes.checkout()} className={`${buttonClass()} mt-5 w-full`}>
-              Go to checkout
-            </Link>
+            {blocked ? (
+              <>
+                <button type="button" disabled className={`${buttonClass()} mt-5 w-full opacity-50`}>
+                  Go to checkout
+                </button>
+                <p className="mt-2 text-sm text-text-muted">Remove the out-of-stock item to check out.</p>
+              </>
+            ) : (
+              <Link href={routes.checkout()} className={`${buttonClass()} mt-5 w-full`}>
+                Go to checkout
+              </Link>
+            )}
             <Link href={routes.products.list()} className={`${buttonClass('outline')} mt-3 w-full`}>
               Continue shopping
             </Link>

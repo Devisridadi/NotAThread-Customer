@@ -7,8 +7,8 @@ import { useState } from 'react';
 import { previewSubmit } from '@/shared/lib/preview-submit';
 import { buttonClass } from '@/shared/ui/button-link';
 import { TextField } from '@/shared/ui/form-field';
+import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
-import { MobileField } from '../mobile-field';
 import { confirmMatches, NewPasswordFields, PASSWORD_MISMATCH } from '../new-password-fields';
 import { GoogleButton } from './google-button';
 

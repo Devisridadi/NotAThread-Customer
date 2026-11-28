@@ -5,7 +5,6 @@ import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { GalaxyBackdrop } from '@/shared/ui/galaxy-backdrop';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { Reveal } from '@/shared/ui/reveal';
 import { SectionHeading } from '@/shared/ui/section-heading';
@@ -107,7 +106,7 @@ function Artwork({ collection, shape, planet }: { collection: Collection; shape:
               sizes="12rem"
               className={`absolute left-1/4 top-1/4 h-auto w-1/2 ${ZOOM}`}
             />
-            <span className="absolute inset-x-0 bottom-5 text-center text-[0.7rem] uppercase tracking-[0.18em] text-hero-lavender">
+            <span className="absolute inset-x-0 bottom-5 text-center text-[0.7rem] uppercase tracking-[0.18em] text-hero-sand/90">
               Photograph coming soon
             </span>
           </>
@@ -132,24 +131,21 @@ function Artwork({ collection, shape, planet }: { collection: Collection; shape:
 interface CollectionGridProps {
   collections: Collection[];
   heading: Heading;
-  backdrop: FileRef;
   /** Stands in for a collection that has no photograph yet. */
   planet: FileRef;
 }
 
-export function CollectionGrid({ collections, heading, backdrop, planet }: CollectionGridProps) {
+export function CollectionGrid({ collections, heading, planet }: CollectionGridProps) {
   const ordered = [...collections].sort((a, b) => ORDER.indexOf(shapeOf(a)) - ORDER.indexOf(shapeOf(b)));
 
   return (
     <section id="collections" aria-labelledby="collections-title" className={`relative overflow-clip ${SECTION_SPACE}`}>
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[40rem]">
-        <GalaxyBackdrop image={backdrop} className="opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-hero-black via-transparent to-hero-black" />
-      </div>
+      {/* Carries the black at the foot of the hero into the sky. */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-hero-black to-transparent" />
       <div className={`relative ${SHELL}`}>
         <SectionHeading id="collections-title" heading={heading} centred />
         {ordered.length === 0 ? (
-          <p className="mt-12 text-center text-hero-sand/80">Collections will appear here soon.</p>
+          <p className="mt-12 text-center text-hero-sand/90">Collections will appear here soon.</p>
         ) : (
           <ul className="mt-14 grid items-start gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-12">
             {ordered.map((collection, index) => {
@@ -166,7 +162,7 @@ export function CollectionGrid({ collections, heading, backdrop, planet }: Colle
                       >
                         <span className="flex flex-col gap-1.5">
                           <span className={`${SERIF} text-4xl`}>{collection.name}</span>
-                          <span className="max-w-sm text-sm leading-relaxed text-hero-sand/75">{collection.description}</span>
+                          <span className="max-w-sm text-sm leading-relaxed text-hero-sand/90">{collection.description}</span>
                         </span>
                         <span className={TEXT_LINK}>
                           Explore collection

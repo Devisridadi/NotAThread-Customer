@@ -8,6 +8,7 @@ import { previewSubmit } from '@/shared/lib/preview-submit';
 import { buttonClass } from '@/shared/ui/button-link';
 import { Confirmation } from '@/shared/ui/confirmation';
 import { SelectField, TextAreaField, TextField } from '@/shared/ui/form-field';
+import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
@@ -123,19 +124,10 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
             </div>
           </Panel>
           <Panel title="Contact">
-            <TextField
-              label="Mobile number"
+            <MobileField
               name="contactPhone"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              prefix="+91"
-              pattern="[0-9]{10}"
-              maxLength={10}
-              title="Enter a 10-digit mobile number"
               hint="We use it only to talk about this request."
               defaultValue={defaultPhone}
-              required
               className="sm:max-w-sm"
             />
           </Panel>

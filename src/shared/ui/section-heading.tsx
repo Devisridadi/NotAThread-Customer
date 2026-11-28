@@ -16,7 +16,7 @@ export function SectionHeading({ id, heading, centred = false, large = false, cl
   return (
     <div className={`flex flex-col gap-3 ${centred ? 'items-center text-center' : 'items-start'} ${className}`}>
       {centred && <BrandStar className="h-10 w-9 text-hero-peach" />}
-      <p className="text-xs font-medium uppercase tracking-[0.28em] text-hero-lavender">{heading.eyebrow}</p>
+      <p className="text-xs font-medium uppercase tracking-[0.28em] text-hero-peach">{heading.eyebrow}</p>
       <h2
         id={id}
         className={`${SERIF} text-balance leading-[1.05] ${
@@ -25,7 +25,7 @@ export function SectionHeading({ id, heading, centred = false, large = false, cl
       >
         {heading.title}
       </h2>
-      {heading.intro && <p className="max-w-xl leading-relaxed text-hero-sand/80">{heading.intro}</p>}
+      {heading.intro && <p className="max-w-xl leading-relaxed text-hero-sand/90">{heading.intro}</p>}
     </div>
   );
 }

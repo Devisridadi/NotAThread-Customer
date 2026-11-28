@@ -6,8 +6,8 @@ import { useState } from 'react';
 const RATINGS = [1, 2, 3, 4, 5] as const;
 
 /** A one-to-five star rating built from radio buttons, so arrow keys work. */
-export function RatingInput() {
-  const [rating, setRating] = useState(0);
+export function RatingInput({ initial = 0 }: { initial?: number }) {
+  const [rating, setRating] = useState(initial);
 
   return (
     <fieldset>

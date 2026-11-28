@@ -21,16 +21,16 @@ export function ContactSection({ settings, heading }: { settings: SiteSettings; 
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className={`border-t border-hero-peach/25 ${SECTION_SPACE}`}>
+    <section id="contact" aria-labelledby="contact-title" className={SECTION_SPACE}>
       <div className={`grid gap-14 lg:grid-cols-[4fr_6fr] ${SHELL}`}>
         <div className="flex flex-col gap-6">
           <SectionHeading id="contact-title" heading={heading} />
-          <p className="leading-relaxed text-hero-sand/80">Serving {settings.serviceAreas.join(' and ')}.</p>
+          <p className="leading-relaxed text-hero-sand/90">Serving {settings.serviceAreas.join(' and ')}.</p>
           <dl className="divide-y divide-hero-lavender/40 border-y border-hero-lavender/40">
             {channels.map(({ label, value, href }) => (
               <div key={label} className="flex min-h-16 flex-wrap items-center justify-between gap-x-4">
                 <dt className="font-semibold">{label}</dt>
-                <dd className="text-hero-lavender">
+                <dd className="text-hero-sand/90">
                   {value && href ? (
                     <a href={href} className="inline-flex min-h-11 items-center break-all underline underline-offset-4 hover:text-hero-peach">
                       {value}
@@ -45,8 +45,8 @@ export function ContactSection({ settings, heading }: { settings: SiteSettings; 
         </div>
 
         {/* The fields stay disabled until the API can receive an enquiry, so nothing typed is lost. */}
-        <div className="flex flex-col gap-6 rounded-lg bg-hero-plum p-6 sm:p-11">
-          <p id="enquiry-note" className="text-sm text-hero-sand/85">
+        <div className="flex flex-col gap-6 rounded-lg border border-hero-lavender/35 bg-hero-plum/60 p-6 sm:p-11">
+          <p id="enquiry-note" className="text-sm text-hero-sand/90">
             The online enquiry form is not open yet.
           </p>
           <fieldset disabled aria-describedby="enquiry-note" className="grid gap-5 opacity-70 sm:grid-cols-2">

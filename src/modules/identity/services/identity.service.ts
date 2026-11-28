@@ -37,6 +37,7 @@ function address(id: string, label: string, line1: string, city: string, isDefau
 const ADDRESSES: Address[] = [
   address('sample-address-1', 'Home (sample)', 'Flat 1, Sample Apartments', 'Visakhapatnam', true),
   address('sample-address-2', 'Work (sample)', 'Office 2, Sample Towers', 'Anakapalli', false),
+  address('sample-address-3', 'Family (sample)', 'House 3, Sample Colony', 'Sample City', false),
 ];
 
 export interface AuthPanelContent {

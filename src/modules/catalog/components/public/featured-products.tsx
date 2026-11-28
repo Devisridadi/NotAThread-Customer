@@ -48,7 +48,7 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
   const meta = (product: Product) => [category(product), availability(product)].filter(Boolean).join(' · ');
 
   return (
-    <section id="featured" aria-labelledby="featured-title" className={`border-t border-hero-peach/25 bg-hero-plum ${SECTION_SPACE}`}>
+    <section id="featured" aria-labelledby="featured-title" className={SECTION_SPACE}>
       <div className={SHELL}>
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <SectionHeading id="featured-title" heading={heading} />
@@ -59,7 +59,7 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
         </div>
 
         {!first ? (
-          <p className="mt-12 text-hero-sand/80">Featured pieces will appear here soon.</p>
+          <p className="mt-12 text-hero-sand/90">Featured pieces will appear here soon.</p>
         ) : (
           <ul className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-12">
             <li className={`min-w-0 lg:row-span-3 ${rest.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
@@ -73,7 +73,7 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
                   />
                   <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
                     <div className="flex flex-col gap-1.5">
-                      <p className="text-sm text-hero-lavender">{meta(first)}</p>
+                      <p className="text-sm text-hero-sand/90">{meta(first)}</p>
                       <h3 className={`${SERIF} text-4xl leading-tight`}>{first.name}</h3>
                       <p className="text-lg font-semibold">{priceLabel(first)}</p>
                     </div>
@@ -94,7 +94,7 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
                       decorative
                     />
                     <div className="flex min-w-0 flex-col gap-1">
-                      <p className="text-sm text-hero-lavender">{meta(product)}</p>
+                      <p className="text-sm text-hero-sand/90">{meta(product)}</p>
                       <h3 className={`${SERIF} text-[1.75rem] leading-tight`}>{product.name}</h3>
                       <p className="font-semibold">{priceLabel(product)}</p>
                       <Action product={product} className={`${TEXT_LINK} self-start`} />

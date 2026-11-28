@@ -1,4 +1,4 @@
-import type { CustomOrder, IsoDateTime, QuotationVersion, Uuid } from '@nat/contracts/entities';
+import type { CustomOrder, FileRef, IsoDateTime, QuotationVersion, Uuid } from '@nat/contracts/entities';
 import type { CustomOrderStatus, QuotationStatus, Role } from '@nat/contracts/enums';
 import { photo } from '@/shared/lib/photos';
 
@@ -12,6 +12,7 @@ export interface RequestMessage {
   id: Uuid;
   authorRole: Role;
   body: string;
+  attachments: FileRef[];
   createdAt: IsoDateTime;
 }
 
@@ -77,8 +78,14 @@ function detail(
   };
 }
 
-function message(id: string, authorRole: Role, body: string, createdAt: IsoDateTime): RequestMessage {
-  return { id, authorRole, body, createdAt };
+function message(
+  id: string,
+  authorRole: Role,
+  body: string,
+  createdAt: IsoDateTime,
+  attachments: FileRef[] = [],
+): RequestMessage {
+  return { id, authorRole, body, attachments, createdAt };
 }
 
 const status = (value: CustomOrderStatus) => value;
@@ -116,7 +123,9 @@ const REQUESTS: CustomRequestDetail[] = [
     ],
     [
       message('m1', 'admin', 'Sample message: would a smaller size work for you?', '2026-11-24T10:05:00Z'),
-      message('m2', 'customer', 'Sample reply: yes, 2 ft x 2 ft is fine.', '2026-11-25T06:30:00Z'),
+      message('m2', 'customer', 'Sample reply: yes, 2 ft x 2 ft is fine.', '2026-11-25T06:30:00Z', [
+        photo('detail-yarn', 1100, 1100, 'Yarn colours attached to the message'),
+      ]),
       message('m3', 'admin', 'Sample message: I have sent an updated quotation.', '2026-11-27T10:02:00Z'),
     ],
   ),
@@ -150,6 +159,48 @@ const REQUESTS: CustomRequestDetail[] = [
       createdAt: '2026-10-18T11:00:00Z',
     },
     [quotation('NAT-CUS-000037', 1, 'expired', 4800, 0, '2026-10-20T11:00:00Z', '2026-10-27T18:29:00Z')],
+  ),
+  detail(
+    'NAT-CUS-000033',
+    {
+      kind: 'custom',
+      status: status('rejected'),
+      description: 'Sample request: a round rug in two colours.',
+      quantity: 1,
+      collectionId: 'col-custom-rugs',
+      createdAt: '2026-10-05T09:00:00Z',
+    },
+    [
+      quotation(
+        'NAT-CUS-000033', 1, 'rejected', 7200, 0,
+        '2026-10-07T09:00:00Z', '2026-10-14T18:29:00Z', '2026-10-08T05:00:00Z',
+      ),
+    ],
+  ),
+  detail('NAT-CUS-000030', {
+    kind: 'bulk',
+    status: status('withdrawn'),
+    description: 'Sample bulk request: small keepsakes for an event.',
+    quantity: 12,
+    createdAt: '2026-09-20T09:00:00Z',
+  }),
+  detail(
+    'NAT-CUS-000029',
+    {
+      kind: 'custom',
+      status: status('accepted'),
+      description: 'Sample request: a name mat, now delivered.',
+      quantity: 1,
+      collectionId: 'col-custom-rugs',
+      orderId: 'order-NAT-CUS-000029',
+      createdAt: '2026-09-04T09:00:00Z',
+    },
+    [
+      quotation(
+        'NAT-CUS-000029', 1, 'accepted', 4500, 0,
+        '2026-09-06T09:00:00Z', '2026-09-13T18:29:00Z', '2026-09-08T05:00:00Z',
+      ),
+    ],
   ),
 ];
 

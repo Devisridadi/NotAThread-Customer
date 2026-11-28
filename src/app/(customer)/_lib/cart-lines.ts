@@ -1,10 +1,10 @@
 import type { FileRef, OrderItem, Uuid } from '@nat/contracts/entities';
-import { getCartEntries, type CartLine } from '@/modules/cart';
+import { getCartEntries, getCartIssues, type CartLine } from '@/modules/cart';
 import { getProductsByIds } from '@/modules/catalog';
 
 /** The cart with product details. Once the API exists, GET /cart returns this joined. */
-export async function getCartLines(): Promise<CartLine[]> {
-  const entries = await getCartEntries();
+export async function getCartLines(sample: string | null = null): Promise<CartLine[]> {
+  const [entries, issues] = await Promise.all([getCartEntries(), getCartIssues(sample)]);
   const products = await getProductsByIds(entries.map((entry) => entry.productId));
 
   return entries.flatMap((entry) => {
@@ -29,6 +29,8 @@ export async function getCartLines(): Promise<CartLine[]> {
         slug: product.slug,
         image: product.images[0] ?? null,
         madeToOrder: product.fulfilmentType === 'made_to_order',
+        available: !issues.unavailableVariantIds.includes(variant.id),
+        previousUnitPricePaise: issues.previousPricePaise[variant.id] ?? null,
       },
     ];
   });
@@ -39,3 +41,8 @@ export async function getProductImages(ids: Uuid[]): Promise<Record<Uuid, FileRe
   const products = await getProductsByIds([...new Set(ids)]);
   return Object.fromEntries(products.flatMap((product) => (product.images[0] ? [[product.id, product.images[0]]] : [])));
 }
+
+/** The first value of a query parameter. */
+export const firstParam = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? null;
+
+export type SearchParams = Promise<Record<string, string | string[] | undefined>>;

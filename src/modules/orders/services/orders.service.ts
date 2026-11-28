@@ -1,4 +1,4 @@
-import type { Order, OrderItem, Paise, PriceBreakdown } from '@nat/contracts/entities';
+import type { IsoDateTime, Order, OrderItem, Paise, PriceBreakdown, Uuid } from '@nat/contracts/entities';
 import type { OrderStatus, PaymentStatus } from '@nat/contracts/enums';
 
 /*
@@ -98,6 +98,13 @@ const ORDERS: Order[] = [
     productionStartedAt: '2026-11-25T08:30:00Z',
   }),
   order({
+    ref: 'NAT-ORD-000121',
+    status: 'out_for_delivery',
+    paymentStatus: 'unpaid',
+    items: [item('heirloom-occasion-gift-hamper', 'The Heirloom Occasion Hamper', 3499)],
+    placedAt: '2026-11-18T08:00:00Z',
+  }),
+  order({
     ref: 'NAT-ORD-000118',
     status: 'delivered',
     paymentStatus: 'paid',
@@ -114,6 +121,18 @@ const ORDERS: Order[] = [
     placedAt: '2026-10-14T05:30:00Z',
     cancelledAt: '2026-10-14T12:00:00Z',
     cancelReason: 'Sample reason: ordered by mistake.',
+  }),
+  order({
+    ref: 'NAT-ORD-000104',
+    status: 'delivered',
+    paymentStatus: 'paid',
+    items: [
+      item('heirloom-occasion-gift-hamper', 'The Heirloom Occasion Hamper', 3499),
+      item('solstice-sculpted-wave-rug', 'Solstice Sculpted Wave Rug', 8999),
+    ],
+    placedAt: '2026-10-02T07:00:00Z',
+    productionStartedAt: '2026-10-03T07:00:00Z',
+    deliveredAt: '2026-10-10T12:00:00Z',
   }),
 ];
 
@@ -145,6 +164,32 @@ const CUSTOM_ORDERS: Order[] = [
     balancePaise: 1200000,
     canCustomerCancel: false,
   },
+  {
+    ...order({
+      ref: 'NAT-CUS-000029',
+      status: 'delivered',
+      paymentStatus: 'paid',
+      items: [item('custom', 'Sample custom name mat', 4500)],
+      placedAt: '2026-09-08T05:00:00Z',
+      productionStartedAt: '2026-09-10T05:00:00Z',
+      deliveredAt: '2026-09-24T11:00:00Z',
+    }),
+    type: 'custom',
+    customOrderId: 'request-NAT-CUS-000029',
+    quotationVersionId: 'quotation-NAT-CUS-000029-1',
+    pricing: {
+      subtotalPaise: 450000,
+      discountPaise: 0,
+      deliveryChargePaise: 0,
+      taxPaise: 0,
+      totalPaise: 450000,
+      appliedPromotions: [],
+      deliveryRule: 'quotation',
+    },
+    paidPaise: 450000,
+    balancePaise: 0,
+    canCustomerCancel: false,
+  },
 ];
 
 /** Regular orders only: custom and bulk orders have their own pages. */
@@ -156,12 +201,79 @@ export async function getOrder(ref: string): Promise<Order | null> {
   return ORDERS.find((entry) => entry.ref === ref) ?? null;
 }
 
+/** Delivery details the business records by hand. Move to the contracts when the API is built. */
+export interface DeliveryRecord {
+  carrierName: string;
+  trackingRef: string | null;
+  trackingUrl: string | null;
+  deliveryNote: string | null;
+  dispatchedAt: IsoDateTime | null;
+  deliveredAt: IsoDateTime | null;
+}
+
+const DELIVERIES: Record<string, DeliveryRecord> = {
+  'NAT-ORD-000121': {
+    carrierName: 'Sample delivery person',
+    trackingRef: 'SAMPLE-TRACK-121',
+    trackingUrl: null,
+    deliveryNote: 'Sample delivery note.',
+    dispatchedAt: '2026-11-28T03:30:00Z',
+    deliveredAt: null,
+  },
+  'NAT-ORD-000118': {
+    carrierName: 'Sample delivery person',
+    trackingRef: null,
+    trackingUrl: null,
+    deliveryNote: null,
+    dispatchedAt: '2026-11-12T05:00:00Z',
+    deliveredAt: '2026-11-12T13:45:00Z',
+  },
+};
+
+export async function getDeliveryRecord(ref: string): Promise<DeliveryRecord | null> {
+  return DELIVERIES[ref] ?? null;
+}
+
+/** Every order made from an accepted quotation. */
+export async function getCustomOrderDeliveries(): Promise<Order[]> {
+  return CUSTOM_ORDERS;
+}
+
 /** The order behind an accepted custom or bulk request. */
 export async function getCustomOrderDelivery(ref: string): Promise<Order | null> {
   return CUSTOM_ORDERS.find((entry) => entry.ref === ref) ?? null;
 }
 
-/** The amounts shown before an order is placed. */
-export async function getCheckoutPricing(items: OrderItem[]): Promise<PriceBreakdown> {
-  return pricing(items);
+/** What the server says about a cart before it is ordered (POST /checkout/quote and POST /orders). */
+export interface CheckoutQuote {
+  items: OrderItem[];
+  pricing: PriceBreakdown;
+  unavailableItemIds: Uuid[];
+  /** Addresses whose PIN code is outside the delivery area. */
+  unserviceableAddressIds: Uuid[];
+  /** The new quote the server returns if a price changed since the customer last saw it. */
+  changed: { items: OrderItem[]; pricing: PriceBreakdown } | null;
+}
+
+function raised(items: OrderItem[]): OrderItem[] {
+  return items.map((entry, index) => {
+    if (index > 0) return entry;
+    const unitPricePaise = entry.unitPricePaise + 50000;
+    return { ...entry, unitPricePaise, lineTotalPaise: unitPricePaise * entry.quantity };
+  });
+}
+
+/**
+ * `sample` shows made-up problems in the preview: `/checkout?sample=out-of-stock` or
+ * `?sample=price-changed`. The third sample address is always outside the delivery area.
+ */
+export async function getCheckoutQuote(items: OrderItem[], sample: string | null): Promise<CheckoutQuote> {
+  const next = sample === 'price-changed' ? raised(items) : null;
+  return {
+    items,
+    pricing: pricing(items),
+    unavailableItemIds: sample === 'out-of-stock' ? items.slice(1).map((entry) => entry.id) : [],
+    unserviceableAddressIds: ['sample-address-3'],
+    changed: next && { items: next, pricing: pricing(next) },
+  };
 }

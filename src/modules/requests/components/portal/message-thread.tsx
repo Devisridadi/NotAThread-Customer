@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { formatDate } from '@/shared/lib/format';
 import { Panel } from '@/shared/ui/panel';
 import type { RequestMessage } from '../../services/requests.service';
@@ -23,6 +24,22 @@ export function MessageThread({ messages, canReply }: { messages: RequestMessage
                 >
                   <p className="font-semibold">{own ? 'You' : 'Not a Thread'}</p>
                   <p className="mt-0.5 break-words">{message.body}</p>
+                  {message.attachments.length > 0 && (
+                    <ul aria-label="Attached photos" className="mt-2 flex flex-wrap gap-2">
+                      {message.attachments.map((file) => (
+                        <li key={file.id}>
+                          <Image
+                            src={file.url}
+                            alt={file.alt ?? 'Attached photo'}
+                            width={96}
+                            height={96}
+                            sizes="6rem"
+                            className="size-24 rounded-xl border border-border object-cover"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <time dateTime={message.createdAt} className="mt-1 block text-xs text-text-muted">
                     {formatDate(message.createdAt)}
                   </time>

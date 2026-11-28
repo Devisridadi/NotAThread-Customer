@@ -5,6 +5,9 @@ import { BackLink } from '@/shared/ui/back-link';
 import { Media } from '@/shared/ui/media';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
+import type { ReactNode } from 'react';
+import type { DeliveryRecord } from '../../services/orders.service';
+import { DeliveryPanel } from './delivery-panel';
 import { OrderActions } from './order-actions';
 import { OrderStatusBadge } from './order-status-badge';
 import { OrderTimeline } from './order-timeline';
@@ -15,9 +18,12 @@ interface OrderDetailProps {
   /** Product pictures, by product id. */
   images: Record<Uuid, FileRef>;
   needsProduction: boolean;
+  delivery: DeliveryRecord | null;
+  /** Shown under an item, by item id: the page supplies the review links of a delivered order. */
+  itemExtras: Record<Uuid, ReactNode>;
 }
 
-export function OrderDetail({ order, images, needsProduction }: OrderDetailProps) {
+export function OrderDetail({ order, images, needsProduction, delivery, itemExtras }: OrderDetailProps) {
   const address = order.shippingAddress;
 
   return (
@@ -50,12 +56,14 @@ export function OrderDetail({ order, images, needsProduction }: OrderDetailProps
                     <p className="text-sm text-text-muted">
                       {formatInr(item.unitPricePaise)} × {item.quantity}
                     </p>
+                    {itemExtras[item.id]}
                   </div>
                   <p className="font-semibold">{formatInr(item.lineTotalPaise)}</p>
                 </li>
               ))}
             </ul>
           </Panel>
+          {delivery && <DeliveryPanel delivery={delivery} />}
           <Panel title="Delivery address">
             <address className="text-sm not-italic leading-6">
               {address.recipientName}

@@ -1,6 +1,6 @@
 'use client';
 
-import type { FileRef, IsoDateTime, Uuid } from '@nat/contracts/entities';
+import type { FileRef, IsoDateTime, Review, Uuid } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { Star } from 'lucide-react';
 import Link from 'next/link';
@@ -21,16 +21,21 @@ import { RatingInput } from './rating-input';
 /** Photos allowed on one review (ARCHITECTURE.md D9). */
 const MAX_PHOTOS = 3;
 
-/** A delivered item that has not been reviewed yet. */
+/** A delivered item, with the customer's review of it if there is one. */
 export interface ReviewTarget {
   orderRef: string;
-  productId: Uuid;
+  /** Null for a custom order. */
+  productId: Uuid | null;
   name: string;
   image: FileRef | null;
   deliveredAt: IsoDateTime | null;
+  review: Review | null;
 }
 
-const keyOf = (target: ReviewTarget) => `${target.orderRef}:${target.productId}`;
+const keyOf = (target: ReviewTarget) => `${target.orderRef}:${target.productId ?? 'custom'}`;
+
+/** A review can be written once, and edited until it is approved (ARCHITECTURE.md D12). */
+const canWrite = (target: ReviewTarget) => !target.review || target.review.status === 'pending';
 
 interface ReviewFormProps {
   targets: ReviewTarget[];
@@ -39,21 +44,29 @@ interface ReviewFormProps {
 }
 
 export function ReviewForm({ targets, requested }: ReviewFormProps) {
-  const match = targets.find(
+  const open = targets.filter(canWrite);
+  const named = targets.find(
     (target) =>
       target.orderRef === requested?.orderRef && (!requested.productId || target.productId === requested.productId),
   );
+  const match = named && canWrite(named) ? named : null;
   const [selected, setSelected] = useState(() => {
-    const first = match ?? targets[0];
+    // The named item, or else the first one still without a review.
+    const first = match ?? open.find((target) => !target.review) ?? open[0];
     return first ? keyOf(first) : '';
   });
   const [sent, setSent] = useState(false);
+  const review = open.find((target) => keyOf(target) === selected)?.review ?? null;
 
   if (sent) {
     return (
       <Confirmation
         title="Thank you"
-        message="Preview: your review was not sent. Once this is connected, it appears after we approve it."
+        message={
+          review
+            ? 'Preview: your changes were not saved.'
+            : 'Preview: your review was not sent. Once this is connected, it appears after we approve it.'
+        }
       >
         <Link href={routes.orders.list()} className={buttonClass()}>
           Back to my orders
@@ -64,12 +77,19 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
 
   return (
     <>
-      <PageHeader title="Write a review" description="Share how your piece turned out." />
+      <PageHeader
+        title={review ? 'Edit your review' : 'Write a review'}
+        description="Share how your piece turned out."
+      />
       <div className="max-w-3xl space-y-4">
         {requested && !match && (
-          <Notice>That item cannot be reviewed. Reviews open once an order is delivered, one for each item.</Notice>
+          <Notice>
+            {named
+              ? 'Your review of that item can no longer be edited.'
+              : 'That item cannot be reviewed. Reviews open once an order is delivered, one for each item.'}
+          </Notice>
         )}
-        {targets.length === 0 ? (
+        {open.length === 0 ? (
           <EmptyState
             icon={<Star className="size-6" />}
             title="Nothing to review yet"
@@ -85,7 +105,7 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
             <Panel title="Your item">
               <fieldset className="space-y-3">
                 <legend className="sr-only">Item to review</legend>
-                {targets.map((target) => (
+                {open.map((target) => (
                   <label
                     key={keyOf(target)}
                     className="flex cursor-pointer items-center gap-4 rounded-2xl border border-border p-3 has-checked:border-brand has-checked:bg-surface-muted"
@@ -105,6 +125,7 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
                         {target.orderRef}
                         {target.deliveredAt && ` · Delivered ${formatDate(target.deliveredAt)}`}
                       </span>
+                      {target.review && <span className="block text-warning">Waiting for approval</span>}
                     </span>
                   </label>
                 ))}
@@ -113,13 +134,17 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
             {/* The key clears the answers when another item is chosen. */}
             <Panel key={selected} title="Your review" description="You can edit it until it is approved.">
               <div className="space-y-5">
-                <RatingInput />
-                <TextAreaField label="Review" name="body" rows={5} maxLength={2000} required />
-                <PhotoPicker label="Photos of your piece" maxFiles={MAX_PHOTOS} />
+                <RatingInput initial={review?.rating} />
+                <TextAreaField label="Review" name="body" rows={5} maxLength={2000} defaultValue={review?.body} required />
+                <PhotoPicker
+                  label="Photos of your piece"
+                  maxFiles={MAX_PHOTOS}
+                  initial={review?.images.map((file) => ({ url: file.url, name: file.alt ?? 'Review photo' }))}
+                />
               </div>
             </Panel>
             <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
-              Send review
+              {review ? 'Save changes' : 'Send review'}
             </button>
             <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
           </form>

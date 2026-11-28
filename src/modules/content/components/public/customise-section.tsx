@@ -1,7 +1,6 @@
 import type { CustomiseContent, SectionHeading as Heading } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
 import Image from 'next/image';
-import { GalaxyBackdrop } from '@/shared/ui/galaxy-backdrop';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { SECTION_SPACE, SHELL } from '@/shared/ui/theme';
@@ -36,16 +35,11 @@ function Examples({ images, accent }: { images: FileRef[]; accent: FileRef }) {
 interface CustomiseSectionProps {
   content: CustomiseContent;
   heading: Heading;
-  backdrop: FileRef;
 }
 
-export function CustomiseSection({ content, heading, backdrop }: CustomiseSectionProps) {
+export function CustomiseSection({ content, heading }: CustomiseSectionProps) {
   return (
-    <section id="custom" aria-labelledby="custom-title" className={`relative overflow-clip border-t border-hero-peach/25 ${SECTION_SPACE}`}>
-      <div aria-hidden="true" className="absolute inset-0">
-        <GalaxyBackdrop image={backdrop} className="opacity-45" />
-        <div className="absolute inset-0 bg-gradient-to-b from-hero-black via-transparent to-hero-black" />
-      </div>
+    <section id="custom" aria-labelledby="custom-title" className={`relative overflow-clip ${SECTION_SPACE}`}>
       <div className={`relative ${SHELL}`}>
         <SectionHeading id="custom-title" heading={heading} centred large />
         <CustomiseStepper

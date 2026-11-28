@@ -7,7 +7,7 @@ import { localImage } from './local-image';
  * SAMPLE DATA for the landing sections below the hero. The admin will manage it later.
  * The cut-outs come from the approved hero mock-up.
  */
-export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'offers'> = {
+export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> = {
   headings: {
     collections: {
       eyebrow: 'Our collections',

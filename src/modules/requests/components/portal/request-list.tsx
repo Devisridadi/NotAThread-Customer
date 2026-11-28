@@ -12,27 +12,35 @@ import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import { KIND_LABELS, quotationTotal, REQUEST_STATUS } from '../request-labels';
 
+/** `done` holds the references of requests whose order has been delivered. */
 const FILTERS = [
   { key: 'all', label: 'All', matches: () => true },
   { key: 'reply', label: 'Needs your reply', matches: (r: CustomOrder) => r.status === 'quoted' },
   {
     key: 'open',
     label: 'In progress',
-    matches: (r: CustomOrder) => ['submitted', 'under_review', 'accepted'].includes(r.status),
+    matches: (r: CustomOrder, done: string[]) =>
+      ['submitted', 'under_review', 'accepted'].includes(r.status) && !done.includes(r.ref),
   },
   {
     key: 'closed',
     label: 'Closed',
-    matches: (r: CustomOrder) => ['rejected', 'expired', 'withdrawn'].includes(r.status),
+    matches: (r: CustomOrder, done: string[]) =>
+      ['rejected', 'expired', 'withdrawn'].includes(r.status) || done.includes(r.ref),
   },
 ] as const;
 
 type Filter = (typeof FILTERS)[number]['key'];
 
-export function RequestList({ requests }: { requests: CustomOrder[] }) {
+interface RequestListProps {
+  requests: CustomOrder[];
+  deliveredRefs: string[];
+}
+
+export function RequestList({ requests, deliveredRefs }: RequestListProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const active = FILTERS.find((entry) => entry.key === filter) ?? FILTERS[0];
-  const shown = requests.filter(active.matches);
+  const shown = requests.filter((request) => active.matches(request, deliveredRefs));
 
   return (
     <div className="space-y-4">
@@ -54,7 +62,9 @@ export function RequestList({ requests }: { requests: CustomOrder[] }) {
       ) : (
         <ul className="space-y-3">
           {shown.map((request) => {
-            const status = REQUEST_STATUS[request.status];
+            const status = deliveredRefs.includes(request.ref)
+              ? { label: 'Delivered', tone: 'success' as const }
+              : REQUEST_STATUS[request.status];
             const quotation = request.latestQuotation;
             return (
               <li key={request.id}>

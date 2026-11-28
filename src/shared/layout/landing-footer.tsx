@@ -48,21 +48,21 @@ export function LandingFooter({ settings, collectionLinks, horizon }: LandingFoo
   ];
 
   return (
-    <footer className="relative overflow-clip border-t border-hero-peach/25 bg-hero-black">
+    <footer className="relative overflow-clip">
       <Image
         src={horizon.url}
         alt=""
         width={horizon.width ?? 1050}
         height={horizon.height ?? 466}
         unoptimized
-        className="pointer-events-none absolute left-0 top-0 h-auto w-[56rem] max-w-full opacity-60"
+        className="pointer-events-none absolute left-0 top-0 h-auto w-[56rem] max-w-full opacity-35 [mask-image:linear-gradient(to_bottom,black_45%,transparent)] lg:opacity-60"
       />
-      {/* Fades the artwork into the page. */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-96 bg-gradient-to-b from-transparent via-hero-black/60 to-hero-black" />
+      {/* Shades the foot of the page so the small print reads clearly over the sky. */}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent via-hero-black/55 to-hero-black/90" />
       <div className={`relative grid gap-10 pt-32 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.2fr] ${SHELL}`}>
         <div className="space-y-4">
           <Wordmark className="h-28" sizes="13rem" />
-          <p className="max-w-xs text-sm leading-relaxed text-hero-sand/80">
+          <p className="max-w-xs text-sm leading-relaxed text-hero-sand/90">
             Handcrafted, custom made, unique creations. Delivering in {settings.serviceAreas.join(' and ')}.
           </p>
         </div>
@@ -87,7 +87,7 @@ export function LandingFooter({ settings, collectionLinks, horizon }: LandingFoo
                     {value}
                   </a>
                 ) : (
-                  <span className="inline-flex min-h-9 items-center text-hero-sand/70">{label}: to be added</span>
+                  <span className="inline-flex min-h-9 items-center text-hero-sand/90">{label}: to be added</span>
                 )}
               </li>
             ))}
@@ -96,7 +96,7 @@ export function LandingFooter({ settings, collectionLinks, horizon }: LandingFoo
       </div>
       <div className="relative mt-12 border-t border-hero-lavender/35">
         <div className={`flex flex-wrap items-center justify-between gap-x-6 py-4 text-sm ${SHELL}`}>
-          <p className="flex min-h-11 items-center text-hero-lavender">
+          <p className="flex min-h-11 items-center text-hero-sand/90">
             © {new Date().getFullYear()} Not a Thread. All rights reserved.
           </p>
           <p className="flex gap-7">

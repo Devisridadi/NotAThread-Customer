@@ -13,6 +13,7 @@ import {
   StorySection,
 } from '@/modules/content';
 import { getFeaturedReviews, Testimonials } from '@/modules/reviews';
+import { OrbitSeam } from '@/shared/ui/orbit-seam';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -28,20 +29,29 @@ export default async function LandingPage() {
     getFeaturedReviews(),
   ]);
   const { headings, hero } = content;
-  const planet = hero.scenery[0]?.image ?? hero.horizon;
+  // The planet comes first in the hero scenery, then the rocks.
+  const bodies = hero.scenery.map((item) => item.image);
+  const planet = bodies[0] ?? hero.horizon;
+  const drift = (...picks: number[]) => picks.flatMap((pick) => bodies[pick] ?? []);
 
   return (
     <>
       <HeroSection content={hero} />
-      <CollectionGrid collections={collections} heading={headings.collections} backdrop={hero.backdrop} planet={planet} />
+      <CollectionGrid collections={collections} heading={headings.collections} planet={planet} />
+      <OrbitSeam side="left" bodies={drift(5, 2)} />
       <FeaturedProducts products={products} collections={collections} heading={headings.featured} />
-      <CustomiseSection content={content.customise} heading={headings.customise} backdrop={hero.backdrop} />
+      <OrbitSeam side="right" bodies={drift(0, 3)} />
+      <CustomiseSection content={content.customise} heading={headings.customise} />
+      <OrbitSeam side="left" bodies={drift(6, 4)} />
       <StorySection story={content.story} />
       <ProcessSection paths={content.processPaths} heading={headings.process} />
+      <OrbitSeam side="right" bodies={drift(8, 7)} />
       <GallerySection items={content.gallery} heading={headings.gallery} backdrop={hero.backdrop} />
       <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
-      <BulkSection content={content.bulk} heading={headings.bulk} backdrop={hero.backdrop} />
+      <OrbitSeam side="left" bodies={drift(1, 3)} />
+      <BulkSection content={content.bulk} heading={headings.bulk} pieces={hero.orbiters} />
       <Testimonials reviews={reviews} heading={headings.reviews} />
+      <OrbitSeam side="right" bodies={drift(5, 2)} />
       <ContactSection settings={settings} heading={headings.contact} />
     </>
   );

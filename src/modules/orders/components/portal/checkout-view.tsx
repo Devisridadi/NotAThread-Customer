@@ -1,6 +1,6 @@
 'use client';
 
-import type { Address, OrderItem, PriceBreakdown } from '@nat/contracts/entities';
+import type { Address } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { Banknote } from 'lucide-react';
 import Link from 'next/link';
@@ -10,10 +10,12 @@ import { previewSubmit } from '@/shared/lib/preview-submit';
 import { buttonClass } from '@/shared/ui/button-link';
 import { Confirmation } from '@/shared/ui/confirmation';
 import { TextAreaField, TextField } from '@/shared/ui/form-field';
+import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
 import { SummaryList } from '@/shared/ui/summary-list';
+import type { CheckoutQuote } from '../../services/orders.service';
 import { priceRows } from '../order-labels';
 
 const FORM_ID = 'checkout-form';
@@ -21,18 +23,33 @@ const CHOICE =
   'flex cursor-pointer gap-3 rounded-2xl border border-border p-4 has-checked:border-brand has-checked:bg-surface-muted';
 
 interface CheckoutViewProps {
-  items: OrderItem[];
-  pricing: PriceBreakdown;
+  quote: CheckoutQuote;
   addresses: Address[];
+  /** True for an account without a mobile number, which is needed before the first order. */
+  mobileRequired: boolean;
   deliveryNote: string;
   /** The "add an address" control, supplied by the page from the identity module. */
   addAddress: ReactNode;
 }
 
-export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddress }: CheckoutViewProps) {
+export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, addAddress }: CheckoutViewProps) {
   const [placed, setPlaced] = useState(false);
   const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const preferred = addresses.find((address) => address.isDefault) ?? addresses[0];
+  const [addressId, setAddressId] = useState(preferred?.id ?? '');
+  /** True once the server has answered that a price changed. */
+  const [repriced, setRepriced] = useState(false);
+
+  const { items, pricing } = repriced && quote.changed ? quote.changed : quote;
+  const outsideArea = quote.unserviceableAddressIds.includes(addressId);
+  const outOfStock = quote.unavailableItemIds.length > 0;
+  const blocked = addresses.length === 0 || outsideArea || outOfStock;
+
+  const placeOrder = () => {
+    if (blocked) return;
+    if (quote.changed && !repriced) setRepriced(true);
+    else setPlaced(true);
+  };
 
   if (placed) {
     return (
@@ -53,6 +70,19 @@ export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddre
   return (
     <>
       <PageHeader title="Checkout" description="Check your address and total, then place the order." />
+      <div className="mb-6 empty:mb-0">
+        <Notice tone="warning">
+          {outOfStock && (
+            <>
+              An item is out of stock.{' '}
+              <Link href={routes.cart()} className="font-semibold underline underline-offset-4">
+                Remove it from your cart
+              </Link>{' '}
+              to continue.
+            </>
+          )}
+        </Notice>
+      </div>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
           <Panel title="Delivery address" description={deliveryNote}>
@@ -68,7 +98,8 @@ export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddre
                       form={FORM_ID}
                       name="addressId"
                       value={address.id}
-                      defaultChecked={address.id === preferred?.id}
+                      checked={address.id === addressId}
+                      onChange={() => setAddressId(address.id)}
                       required
                       className="mt-1 size-5 shrink-0 accent-brand"
                     />
@@ -82,8 +113,26 @@ export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddre
                 ))}
               </fieldset>
             )}
+            <div className="mb-4 empty:mb-0">
+              <Notice tone="warning">
+                {outsideArea && (
+                  <>
+                    We do not deliver to this address yet. Choose another one, or{' '}
+                    <Link href={routes.customOrders.new()} className="font-semibold underline underline-offset-4">
+                      send a custom request
+                    </Link>
+                    .
+                  </>
+                )}
+              </Notice>
+            </div>
             {addAddress}
           </Panel>
+          {mobileRequired && (
+            <Panel title="Your mobile number" description="Needed before your first order.">
+              <MobileField form={FORM_ID} className="sm:max-w-sm" />
+            </Panel>
+          )}
           <Panel title="Payment">
             <label className={CHOICE}>
               <input
@@ -102,7 +151,7 @@ export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddre
             </label>
           </Panel>
           <Panel title="Order note">
-            <form id={FORM_ID} {...previewSubmit(() => setPlaced(true))}>
+            <form id={FORM_ID} {...previewSubmit(placeOrder)}>
               <TextAreaField label="Anything we should know?" name="note" maxLength={500} />
             </form>
           </Panel>
@@ -114,6 +163,9 @@ export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddre
                 <li key={item.id} className="flex justify-between gap-4">
                   <span>
                     {item.nameSnapshot} <span className="text-text-muted">× {item.quantity}</span>
+                    {quote.unavailableItemIds.includes(item.id) && (
+                      <span className="block font-semibold text-danger">Out of stock</span>
+                    )}
                   </span>
                   <span>{formatInr(item.lineTotalPaise)}</span>
                 </li>
@@ -132,14 +184,28 @@ export function CheckoutView({ items, pricing, addresses, deliveryNote, addAddre
               </div>
               <Notice tone="success">{couponMessage}</Notice>
             </form>
-            <SummaryList rows={priceRows(pricing)} />
+            <SummaryList
+              rows={
+                outsideArea
+                  ? [
+                      { label: 'Subtotal', value: formatInr(pricing.subtotalPaise) },
+                      { label: 'Delivery', value: 'Not available here' },
+                    ]
+                  : priceRows(pricing)
+              }
+            />
+            <div className="mt-4 empty:mt-0">
+              <Notice tone="warning">
+                {repriced && 'A price changed since you last saw it. Check the new total, then place the order again.'}
+              </Notice>
+            </div>
             <button
               type="submit"
               form={FORM_ID}
-              disabled={addresses.length === 0}
+              disabled={blocked}
               className={`${buttonClass()} mt-5 w-full disabled:pointer-events-none disabled:opacity-50`}
             >
-              Place order · {formatInr(pricing.totalPaise)}
+              {outsideArea || outOfStock ? 'Place order' : `Place order · ${formatInr(pricing.totalPaise)}`}
             </button>
             <Link
               href={routes.cart()}

@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { previewSubmit } from '@/shared/lib/preview-submit';
 import { buttonClass } from '@/shared/ui/button-link';
 import { TextField } from '@/shared/ui/form-field';
+import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
 import { Panel } from '@/shared/ui/panel';
-import { MobileField } from '../mobile-field';
 
 export function ProfileForm({ user }: { user: User }) {
   const [saved, setSaved] = useState(false);

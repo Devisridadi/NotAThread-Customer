@@ -18,7 +18,7 @@ function Author({ review }: { review: FeaturedReview }) {
   return (
     <figcaption className="text-sm">
       <strong className="block font-semibold">{review.userDisplayName}</strong>
-      <span className="text-hero-lavender">{review.productName}</span>
+      <span className="text-hero-sand/90">{review.productName}</span>
     </figcaption>
   );
 }
@@ -29,7 +29,7 @@ export function Testimonials({ reviews, heading }: { reviews: FeaturedReview[]; 
   if (!first) return null;
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className={`border-t border-hero-peach/25 bg-hero-plum ${SECTION_SPACE}`}>
+    <section id="reviews" aria-labelledby="reviews-title" className={SECTION_SPACE}>
       <div className={SHELL}>
         <SectionHeading id="reviews-title" heading={heading} centred />
         <div className={`mt-12 grid items-center gap-12 ${first.image ? 'lg:grid-cols-[5fr_6fr]' : ''}`}>
@@ -54,7 +54,7 @@ export function Testimonials({ reviews, heading }: { reviews: FeaturedReview[]; 
                   <li key={review.id}>
                     <figure className="flex flex-col gap-3">
                       <Rating rating={review.rating} />
-                      <blockquote className="text-sm leading-relaxed text-hero-sand/80">“{review.body}”</blockquote>
+                      <blockquote className="text-sm leading-relaxed text-hero-sand/90">“{review.body}”</blockquote>
                       <Author review={review} />
                     </figure>
                   </li>

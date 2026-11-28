@@ -55,7 +55,7 @@ export function CustomiseStepper({ steps, cta, examples }: CustomiseStepperProps
       </div>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[6fr_5fr]">
-        <div className="flex min-w-0 flex-col justify-between gap-10 rounded-lg border border-hero-lavender/45 bg-hero-black/90 p-6 sm:p-10">
+        <div className="flex min-w-0 flex-col justify-between gap-10 rounded-lg border border-hero-lavender/45 bg-hero-black/75 p-6 sm:p-10">
           <div aria-live="polite">
             {steps.map((step, index) => (
               <div key={step.label} hidden={index !== active} className="space-y-6">

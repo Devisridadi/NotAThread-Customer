@@ -21,7 +21,7 @@ export function GallerySection({ items, heading, backdrop }: GallerySectionProps
   const photos = items.filter((item) => !item.cutout);
 
   return (
-    <section id="gallery" aria-labelledby="gallery-title" className={`border-t border-hero-peach/25 ${SECTION_SPACE}`}>
+    <section id="gallery" aria-labelledby="gallery-title" className={SECTION_SPACE}>
       <div className={SHELL}>
         <SectionHeading id="gallery-title" heading={heading} />
         <ul className="mt-12 gap-5 sm:columns-2 lg:columns-3">
@@ -49,7 +49,7 @@ export function GallerySection({ items, heading, backdrop }: GallerySectionProps
                     sizes={SIZES}
                     className={`w-full rounded-md ${PHOTO_LOOKS[photos.indexOf(item) % PHOTO_LOOKS.length]!}`}
                   />
-                  <figcaption className="absolute inset-x-0 bottom-0 rounded-b-md bg-gradient-to-t from-hero-black/95 to-transparent px-5 pb-4 pt-12 text-sm">
+                  <figcaption className="absolute inset-x-0 bottom-0 rounded-b-md bg-gradient-to-t from-hero-black/95 via-hero-black/70 to-transparent px-5 pb-4 pt-12 text-sm">
                     {item.caption}
                   </figcaption>
                 </figure>

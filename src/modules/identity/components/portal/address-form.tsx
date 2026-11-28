@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react';
 import { previewSubmit } from '@/shared/lib/preview-submit';
 import { buttonClass } from '@/shared/ui/button-link';
 import { TextField } from '@/shared/ui/form-field';
+import { MobileField } from '@/shared/ui/mobile-field';
 import { Panel } from '@/shared/ui/panel';
-import { MobileField } from '../mobile-field';
 
 interface AddressFormProps {
   /** The address being edited, or null for a new one. */

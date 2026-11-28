@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
 
-interface Photo {
+export interface Photo {
   url: string;
   name: string;
 }
@@ -16,11 +16,13 @@ interface Photo {
 interface PhotoPickerProps {
   label: string;
   maxFiles: number;
+  /** Photos saved earlier, when editing. */
+  initial?: Photo[];
 }
 
 /** Chooses photos and shows them. Nothing is uploaded until the API exists. */
-export function PhotoPicker({ label, maxFiles }: PhotoPickerProps) {
-  const [photos, setPhotos] = useState<Photo[]>([]);
+export function PhotoPicker({ label, maxFiles, initial = [] }: PhotoPickerProps) {
+  const [photos, setPhotos] = useState<Photo[]>(initial);
   const [errors, setErrors] = useState<string[]>([]);
   const urls = useRef(new Set<string>());
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,7 +80,9 @@ export function PhotoPicker({ label, maxFiles }: PhotoPickerProps) {
                 alt={photo.name}
                 width={112}
                 height={112}
-                unoptimized
+                sizes="7rem"
+                // A photo that exists only in the browser cannot go through the image optimiser.
+                unoptimized={photo.url.startsWith('blob:')}
                 className="size-28 rounded-2xl border border-border object-cover"
               />
               <button

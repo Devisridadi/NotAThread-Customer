@@ -1,5 +1,6 @@
 import { routes } from '@nat/contracts/routes';
 import type { Metadata } from 'next';
+import { getCustomOrderDeliveries } from '@/modules/orders';
 import { getCustomRequests, RequestList } from '@/modules/requests';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -7,7 +8,8 @@ import { PageHeader } from '@/shared/ui/page-header';
 export const metadata: Metadata = { title: 'My custom orders' };
 
 export default async function CustomOrdersPage() {
-  const requests = await getCustomRequests();
+  const [requests, orders] = await Promise.all([getCustomRequests(), getCustomOrderDeliveries()]);
+  const deliveredRefs = orders.filter((order) => order.status === 'delivered').map((order) => order.ref);
 
   return (
     <div className="max-w-3xl">
@@ -23,7 +25,7 @@ export default async function CustomOrdersPage() {
           </div>
         }
       />
-      <RequestList requests={requests} />
+      <RequestList requests={requests} deliveredRefs={deliveredRefs} />
     </div>
   );
 }

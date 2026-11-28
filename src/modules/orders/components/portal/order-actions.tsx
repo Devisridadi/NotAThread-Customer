@@ -2,7 +2,7 @@
 
 import type { Order } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
-import { Download, Star } from 'lucide-react';
+import { Download } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { previewSubmit } from '@/shared/lib/preview-submit';
@@ -11,13 +11,7 @@ import { TextAreaField } from '@/shared/ui/form-field';
 import { Notice } from '@/shared/ui/notice';
 import { Panel } from '@/shared/ui/panel';
 
-/** The review form, opened on the order's first item. */
-function reviewHref(order: Order): string {
-  const query = new URLSearchParams({ order: order.ref, product: order.items[0]?.productId ?? '' });
-  return `${routes.account.newReview()}?${query}`;
-}
-
-/** Receipt, review, help and cancellation. The API decides what an order allows. */
+/** Receipt, help and cancellation. The API decides what an order allows. */
 export function OrderActions({ order }: { order: Order }) {
   const [cancelling, setCancelling] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -63,12 +57,6 @@ export function OrderActions({ order }: { order: Order }) {
                 <Download aria-hidden="true" className="size-4" />
                 Download receipt
               </button>
-            )}
-            {order.status === 'delivered' && (
-              <Link href={reviewHref(order)} className={buttonClass()}>
-                <Star aria-hidden="true" className="size-4" />
-                Write a review
-              </Link>
             )}
             <Link href={routes.contact()} className={buttonClass('outline')}>
               Contact us

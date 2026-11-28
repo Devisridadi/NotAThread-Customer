@@ -1,27 +1,57 @@
 import type { BulkContent, SectionHeading as Heading } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
 import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { GalaxyBackdrop } from '@/shared/ui/galaxy-backdrop';
+import { BrandStar } from '@/shared/ui/brand-star';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { BUTTON_SAND, SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
+
+/** Where each hero piece rests on the rings, in the order of the hero's orbit. */
+const SPOTS = [
+  'left-[4%] top-[13%] w-[36%]',
+  'left-[7%] bottom-[9%] w-[34%]',
+  'right-[5%] top-[7%] w-[33%]',
+  'right-[1%] bottom-[16%] w-[38%]',
+];
+
+/** Many pieces around one star: the hero's orbit, held still. It shares the hero's image files. */
+function PieceOrbit({ pieces }: { pieces: FileRef[] }) {
+  return (
+    <div aria-hidden="true" className="relative mx-auto hidden aspect-square w-full max-w-[34rem] lg:block">
+      <svg viewBox="0 0 400 400" fill="none" className="absolute inset-0 size-full overflow-visible text-hero-peach">
+        <ellipse cx="200" cy="200" rx="196" ry="132" transform="rotate(-16 200 200)" stroke="currentColor" strokeOpacity="0.45" />
+        <ellipse cx="200" cy="200" rx="150" ry="62" transform="rotate(22 200 200)" stroke="currentColor" strokeOpacity="0.3" />
+      </svg>
+      <BrandStar className="absolute left-1/2 top-1/2 h-16 w-[3.7rem] -translate-x-1/2 -translate-y-1/2 text-hero-peach" />
+      {pieces.slice(0, SPOTS.length).map((piece, index) => (
+        <Image
+          key={piece.id}
+          src={piece.url}
+          alt=""
+          width={piece.width ?? 660}
+          height={piece.height ?? 450}
+          unoptimized
+          className={`absolute h-auto ${SPOTS[index]}`}
+        />
+      ))}
+    </div>
+  );
+}
 
 interface BulkSectionProps {
   content: BulkContent;
   heading: Heading;
-  backdrop: FileRef;
+  /** Transparent cut-outs that rest on the orbit. */
+  pieces: FileRef[];
 }
 
-export function BulkSection({ content, heading, backdrop }: BulkSectionProps) {
+export function BulkSection({ content, heading, pieces }: BulkSectionProps) {
   return (
-    <section id="bulk" aria-labelledby="bulk-title" className={`relative overflow-clip border-t border-hero-peach/25 ${SECTION_SPACE}`}>
-      <div aria-hidden="true" className="absolute inset-0">
-        {/* Anchored bottom left, where the planet is. */}
-        <GalaxyBackdrop image={backdrop} className="object-left-bottom" />
-        <div className="absolute inset-0 bg-hero-black/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-hero-black/30 lg:via-hero-black/90 lg:to-hero-black/95" />
-      </div>
-      <div className={`relative flex justify-end ${SHELL}`}>
-        <div className="flex w-full max-w-xl flex-col items-start gap-6">
+    <section id="bulk" aria-labelledby="bulk-title" className={`relative overflow-clip ${SECTION_SPACE}`}>
+      <div className={`grid items-center gap-14 lg:grid-cols-2 ${SHELL}`}>
+        <PieceOrbit pieces={pieces} />
+        <div className="flex w-full max-w-xl flex-col items-start gap-6 lg:justify-self-end">
           <SectionHeading id="bulk-title" heading={heading} />
           <ul className={`${SERIF} w-full divide-y divide-hero-lavender/40 text-2xl`}>
             {content.audiences.map((audience) => (

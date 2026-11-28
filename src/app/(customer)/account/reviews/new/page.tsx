@@ -1,30 +1,43 @@
 import type { Metadata } from 'next';
-import { getOrders } from '@/modules/orders';
-import { ReviewForm, type ReviewTarget } from '@/modules/reviews';
-import { getProductImages } from '../../../_lib/cart-lines';
+import { getCustomOrderDeliveries, getOrders } from '@/modules/orders';
+import { getMyReviews, ReviewForm, type ReviewTarget } from '@/modules/reviews';
+import { firstParam, getProductImages, type SearchParams } from '../../../_lib/cart-lines';
 
 export const metadata: Metadata = { title: 'Write a review' };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? null;
-
-export default async function NewReviewPage({ searchParams }: Props) {
-  const [query, orders] = await Promise.all([searchParams, getOrders()]);
-  const delivered = orders.filter((order) => order.status === 'delivered');
+export default async function NewReviewPage({ searchParams }: { searchParams: SearchParams }) {
+  const [query, orders, customOrders, reviews] = await Promise.all([
+    searchParams,
+    getOrders(),
+    getCustomOrderDeliveries(),
+    getMyReviews(),
+  ]);
+  const delivered = [...orders, ...customOrders].filter((order) => order.status === 'delivered');
   const images = await getProductImages(delivered.flatMap((order) => order.items.map((item) => item.productId)));
 
-  // Once the API exists, GET /reviews/eligible returns this list without items already reviewed.
+  // Once the API exists, it returns this list (GET /reviews/eligible and the customer's own reviews).
   const targets: ReviewTarget[] = delivered.flatMap((order) =>
-    order.items.map((item) => ({
-      orderRef: order.ref,
-      productId: item.productId,
-      name: item.nameSnapshot,
-      image: images[item.productId] ?? null,
-      deliveredAt: order.deliveredAt,
-    })),
+    order.items.map((item) => {
+      // A custom order is reviewed as a whole, without a product.
+      const productId = order.type === 'custom' ? null : item.productId;
+      return {
+        orderRef: order.ref,
+        productId,
+        name: item.nameSnapshot,
+        image: images[item.productId] ?? null,
+        deliveredAt: order.deliveredAt,
+        review: reviews.find((r) => r.orderId === order.id && r.productId === productId) ?? null,
+      };
+    }),
   );
-  const orderRef = first(query.order);
+  const orderRef = firstParam(query.order);
+  const productId = firstParam(query.product);
 
-  return <ReviewForm targets={targets} requested={orderRef ? { orderRef, productId: first(query.product) } : null} />;
+  return (
+    <ReviewForm
+      key={`${orderRef}:${productId}`}
+      targets={targets}
+      requested={orderRef ? { orderRef, productId } : null}
+    />
+  );
 }
