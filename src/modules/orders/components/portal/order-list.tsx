@@ -12,6 +12,7 @@ import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { Media } from '@/shared/ui/media';
 import { PAYMENT_STATUS_LABELS, showsPayment } from '../order-labels';
 import { OrderStatusBadge } from './order-status-badge';
+import { OrderWall } from './wall/order-wall';
 
 const FILTERS = [
   { key: 'all', label: 'All', matches: () => true },
@@ -22,6 +23,11 @@ const FILTERS = [
 
 type Filter = (typeof FILTERS)[number]['key'];
 
+const VIEWS = [
+  { key: 'wall', label: 'Wall' },
+  { key: 'list', label: 'List' },
+] as const;
+
 interface OrderListProps {
   orders: Order[];
   /** Product pictures, by product id. */
@@ -30,12 +36,16 @@ interface OrderListProps {
 
 export function OrderList({ orders, images }: OrderListProps) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [view, setView] = useState<(typeof VIEWS)[number]['key']>('wall');
   const active = FILTERS.find((entry) => entry.key === filter) ?? FILTERS[0];
   const shown = orders.filter(active.matches);
 
   return (
     <div className="space-y-4">
-      <FilterTabs label="Show orders" options={FILTERS} value={filter} onChange={setFilter} />
+      <div className="flex flex-wrap justify-between gap-3">
+        <FilterTabs label="Show orders" options={FILTERS} value={filter} onChange={setFilter} />
+        <FilterTabs label="View orders as" options={VIEWS} value={view} onChange={setView} />
+      </div>
       <p role="status" className="sr-only">
         {shown.length === 1 ? '1 order shown' : `${shown.length} orders shown`}
       </p>
@@ -50,6 +60,9 @@ export function OrderList({ orders, images }: OrderListProps) {
             </Link>
           }
         />
+      ) : view === 'wall' ? (
+        // A new key hangs the frames again for a new set of orders.
+        <OrderWall key={filter} orders={shown} images={images} />
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
           {shown.map((order) => (
