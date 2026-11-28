@@ -70,7 +70,7 @@ export function CartView({ lines }: { lines: CartLine[] }) {
         />
       ) : (
         <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_20rem] @7xl:grid-cols-[minmax(0,1fr)_24rem]">
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,28rem),1fr))] gap-3">
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,28rem),1fr))] gap-3">
             {items.map((line, index) => (
               <li key={line.item.id} className="flex gap-4 rounded-3xl border border-border bg-surface p-4">
                 <Media

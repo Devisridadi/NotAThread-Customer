@@ -83,7 +83,7 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
       <PageHeader title={copy.title} description={copy.description} />
       <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_20rem] @7xl:grid-cols-[minmax(0,1fr)_22rem]">
         <form {...previewSubmit(() => setSent(true))} className="@container">
-          <div className="grid items-start gap-6 @4xl:grid-cols-2 @min-[88rem]:grid-cols-3">
+          <div className="grid items-start gap-6 @4xl:grid-cols-2 @4xl:grid-rows-[auto_1fr] @min-[88rem]:grid-cols-3 @min-[88rem]:grid-rows-1">
             <Panel title="What you need">
               <div className="grid gap-4 @md:grid-cols-2">
                 <SelectField label="Collection" name="collectionId" placeholder="Not sure yet" options={collections} />
@@ -111,20 +111,22 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
                 <TextField label="Needed by" name="neededByDate" type="date" min={today} />
               </div>
             </Panel>
-            <Panel title="Design details">
-              <div className="grid gap-4 @md:grid-cols-2">
-                <TextField label="Size" name="requestedSize" placeholder="For example 3 ft x 2 ft" maxLength={100} />
-                <TextField label="Preferred colours" name="preferredColours" maxLength={200} />
-                <TextField label="Names or message to include" name="namesOrMessages" maxLength={200} className="@md:col-span-2" />
-                <div className="@md:col-span-2">
-                  <TextAreaField label="Design preferences" name="designPreferences" maxLength={1000} />
+            <div className="@4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @min-[88rem]:row-span-1">
+              <Panel title="Design details">
+                <div className="grid gap-4 @md:grid-cols-2">
+                  <TextField label="Size" name="requestedSize" placeholder="For example 3 ft x 2 ft" maxLength={100} />
+                  <TextField label="Preferred colours" name="preferredColours" maxLength={200} />
+                  <TextField label="Names or message to include" name="namesOrMessages" maxLength={200} className="@md:col-span-2" />
+                  <div className="@md:col-span-2">
+                    <TextAreaField label="Design preferences" name="designPreferences" maxLength={1000} />
+                  </div>
+                  <div className="@md:col-span-2">
+                    <PhotoPicker label="Reference photos" maxFiles={MAX_PHOTOS} />
+                  </div>
                 </div>
-                <div className="@md:col-span-2">
-                  <PhotoPicker label="Reference photos" maxFiles={MAX_PHOTOS} />
-                </div>
-              </div>
-            </Panel>
-            <div className="space-y-6 @4xl:col-span-2 @min-[88rem]:col-span-1">
+              </Panel>
+            </div>
+            <div className="space-y-6 @4xl:col-start-1 @min-[88rem]:col-start-3 @min-[88rem]:row-start-1">
               <Panel title="Contact">
                 <MobileField
                   name="contactPhone"
