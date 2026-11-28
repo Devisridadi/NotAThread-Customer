@@ -4,7 +4,6 @@ import {
   BulkSection,
   ContactSection,
   CustomiseSection,
-  GallerySection,
   getLandingContent,
   getSiteSettings,
   HeroSection,
@@ -58,25 +57,21 @@ export default async function LandingPage() {
       </ThreadRun>
       <ThreadSeam from="left" />
       <ThreadRun side="right">
-        <GallerySection items={content.gallery} heading={headings.gallery} />
-      </ThreadRun>
-      <ThreadSeam from="right" />
-      <ThreadRun side="left">
         <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
       </ThreadRun>
+      <ThreadSeam from="right" />
+      <ThreadRun side="left">
+        <BulkSection content={content.bulk} heading={headings.bulk} pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)} />
+      </ThreadRun>
       <ThreadSeam from="left" />
       <ThreadRun side="right">
-        <BulkSection content={content.bulk} heading={headings.bulk} pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)} />
+        <Testimonials reviews={reviews} heading={headings.reviews} />
       </ThreadRun>
       <ThreadSeam from="right" />
       <ThreadRun side="left">
-        <Testimonials reviews={reviews} heading={headings.reviews} />
-      </ThreadRun>
-      <ThreadSeam from="left" />
-      <ThreadRun side="right">
         <ContactSection settings={settings} heading={headings.contact} />
       </ThreadRun>
-      <ThreadEnd from="right" />
+      <ThreadEnd from="left" />
     </>
   );
 }

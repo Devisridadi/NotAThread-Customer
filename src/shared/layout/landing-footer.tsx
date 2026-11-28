@@ -1,7 +1,6 @@
 import type { SiteSettings } from '@nat/contracts/content/landing';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
-import { CritterWordmark } from '@/shared/ui/critter-wordmark';
 import { SHELL } from '@/shared/ui/theme';
 import type { NavLink } from './nav-links';
 import { Wordmark } from './wordmark';
@@ -107,10 +106,6 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
             </Link>
           </p>
         </div>
-      </div>
-      {/* The sign-off: tufted yarn creatures. */}
-      <div className="relative mt-4 px-3">
-        <CritterWordmark />
       </div>
     </footer>
   );
