@@ -39,7 +39,7 @@ export default async function LandingPage() {
       <HeroSection content={hero} />
       <CollectionGrid collections={collections} heading={headings.collections} planet={planet} />
       <OrbitSeam side="left" bodies={drift(5, 2)} />
-      <FeaturedProducts products={products} collections={collections} heading={headings.featured} />
+      <FeaturedProducts products={products} collections={collections} heading={headings.featured} backdrop={hero.backdrop} />
       <OrbitSeam side="right" bodies={drift(0, 3)} />
       <CustomiseSection content={content.customise} heading={headings.customise} />
       <OrbitSeam side="left" bodies={drift(6, 4)} />

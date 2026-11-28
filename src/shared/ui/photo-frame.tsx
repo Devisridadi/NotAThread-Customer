@@ -1,5 +1,6 @@
 import type { FileRef } from '@nat/contracts/entities';
 import Image from 'next/image';
+import type { ReactNode } from 'react';
 import { isCutout } from '@/shared/lib/photos';
 import { BrandStar } from './brand-star';
 
@@ -12,6 +13,8 @@ interface PhotoFrameProps {
   imageClassName?: string;
   /** Room around a cut-out. Replace it where something overlaps the box. */
   cutoutClassName?: string;
+  /** Artwork behind a cut-out, in place of the plain plum. Photographs do not show it. */
+  backdrop?: ReactNode;
   /** Use when nearby text already names the subject. */
   decorative?: boolean;
 }
@@ -21,13 +24,14 @@ interface PhotoFrameProps {
  * pictures to the galaxy. A cut-out sits whole on plum, clear of curved edges, and ignores
  * `imageClassName`. The wash is a plain overlay: blend modes make scrolling heavy on weak graphics chips.
  */
-export function PhotoFrame({ image, sizes, className, imageClassName = '', cutoutClassName = 'p-[11%]', decorative = false }: PhotoFrameProps) {
+export function PhotoFrame({ image, sizes, className, imageClassName = '', cutoutClassName = 'p-[11%]', backdrop, decorative = false }: PhotoFrameProps) {
   const whole = image !== null && isCutout(image);
 
   return (
     <span className={`relative block overflow-hidden ${image ? 'bg-hero-plum' : 'bg-hero-black'} ${className}`}>
       {image ? (
         <>
+          {whole && backdrop}
           <Image
             src={image.url}
             alt={decorative ? '' : (image.alt ?? '')}
