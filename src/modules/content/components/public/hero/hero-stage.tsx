@@ -90,18 +90,21 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
     const measure = () => {
       const outer = section.getBoundingClientRect();
       const inner = focus.getBoundingClientRect();
-      setLayout(
-        computeLayout(
-          { width: outer.width, height: outer.height },
-          {
-            cx: inner.left - outer.left + inner.width / 2,
-            cy: inner.top - outer.top + inner.height / 2,
-            halfWidth: inner.width / 2,
-            halfHeight: inner.height / 2,
-          },
-          orbiters.length,
-        ),
-      );
+      const box = (rect: DOMRect, dx = 0, dy = 0) => ({
+        cx: rect.left + dx - outer.left + rect.width / 2,
+        cy: rect.top + dy - outer.top + rect.height / 2,
+        halfWidth: rect.width / 2,
+        halfHeight: rect.height / 2,
+      });
+      // The star, logo, tagline and button. Their wrapper lifts as the page scrolls, so each is
+      // placed by its position inside that wrapper.
+      const lifted = focus.firstElementChild;
+      const from = lifted?.getBoundingClientRect();
+      const parts =
+        lifted && from
+          ? Array.from(lifted.children, (part) => box(part.getBoundingClientRect(), inner.left - from.left, inner.top - from.top))
+          : undefined;
+      setLayout(computeLayout({ width: outer.width, height: outer.height }, box(inner), orbiters.length, parts));
     };
     const observer = new ResizeObserver(measure);
     observer.observe(section);

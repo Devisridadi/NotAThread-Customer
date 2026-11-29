@@ -182,3 +182,23 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
     cta: { label: 'Request a bulk quotation', href: routes.customOrders.newBulk() },
   },
 };
+
+/*
+ * SAMPLE DATA for the About story's photograph ribbon (story-section.tsx): 3:2 crops of the studio
+ * photographs. The first six are captioned in the grid it ends on.
+ */
+export const STORY_RIBBON = {
+  headline: ['Every thread', 'has a story'] as [string, string],
+  portrait: { src: '/images/story/portrait.webp', alt: 'Hands guiding a tufting gun through stretched cloth' },
+  pictures: [
+    { src: '/images/story/studio-craft.webp', title: 'Tufting' },
+    { src: '/images/story/detail-yarn.webp', title: 'Yarn' },
+    { src: '/images/story/detail-rug.webp', title: 'Carving' },
+    { src: '/images/story/detail-wedding.webp', title: 'Finishing' },
+    { src: '/images/story/wedding-rug.webp', title: 'Wedding keepsakes' },
+    { src: '/images/story/pet-portrait.webp', title: 'Pet portraits' },
+    { src: '/images/story/hero-rug.webp', title: 'Rugs' },
+    { src: '/images/story/custom-portrait.webp', title: 'Portraits' },
+    { src: '/images/story/detail-pet.webp', title: 'Details' },
+  ],
+};

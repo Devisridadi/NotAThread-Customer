@@ -104,7 +104,7 @@ export function StaticOrbits({ layout, orbiters, scenery }: StaticOrbitsProps) {
             width: orbit.width,
             height: orbit.height,
             opacity: cutoutOpacity(
-              clearance(point.x, point.y, orbit, focus),
+              clearance(point.x, point.y, orbit, focus, tall),
               tall,
             ),
           }}

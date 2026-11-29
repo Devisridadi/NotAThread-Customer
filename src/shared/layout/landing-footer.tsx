@@ -31,12 +31,11 @@ interface LandingFooterProps {
 }
 
 /*
- * A soft planet rising behind the footer: a wide dark disc with a rose-gold rim and a lavender
- * glow above it. Plain CSS, drawn once.
+ * A planet's horizon rising behind the footer: a rose-gold rim with a lavender glow above it. It
+ * has no fill, so the sky shows through. Plain CSS, drawn once.
  */
 const PLANET =
   'pointer-events-none absolute left-1/2 top-24 h-[60rem] w-[max(140%,64rem)] -translate-x-1/2 rounded-[50%] ' +
-  'bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--color-hero-plum)_85%,var(--color-hero-black)),var(--color-hero-black)_55%)] ' +
   'shadow-[0_-1px_0_color-mix(in_srgb,var(--thread)_55%,transparent),0_-18px_60px_-10px_color-mix(in_srgb,var(--color-hero-lavender)_35%,transparent)]';
 
 /** The landing page's footer, on the planet horizon. */
@@ -55,8 +54,6 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
   return (
     <footer className="relative overflow-clip">
       <div aria-hidden="true" className={PLANET} />
-      {/* Shades the foot of the page so the small print reads clearly over the sky. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent via-hero-black/55 to-hero-black/90" />
       <div className={`relative grid gap-10 pt-32 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.2fr] ${SHELL}`}>
         <div className="space-y-4">
           <Wordmark className="h-28" sizes="13rem" />
@@ -96,6 +93,24 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
         <div className={`flex flex-wrap items-center justify-between gap-x-6 py-4 text-sm ${SHELL}`}>
           <p className="flex min-h-11 items-center text-hero-sand/90">
             © {new Date().getFullYear()} Not a Thread. All rights reserved.
+          </p>
+          {/* The licence of the rocket model asks for this credit (public/models/cosmonaut/license.txt). */}
+          <p className="flex min-h-11 items-center text-xs text-hero-sand/70">
+            <span>
+              Rocket model:{' '}
+              <a
+                href="https://sketchfab.com/3d-models/cosmonaut-on-a-rocket-e93cbbdb9a2144fb9f63d062566f3e63"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2 hover:text-hero-peach"
+              >
+                &ldquo;Cosmonaut on a rocket&rdquo; by Yury Misiyuk
+              </a>
+              , licensed under{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-hero-peach">
+                CC BY 4.0
+              </a>
+            </span>
           </p>
           <p className="flex gap-7">
             <Link href={routes.privacy()} className={LINK}>

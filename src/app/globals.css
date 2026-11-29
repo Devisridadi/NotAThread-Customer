@@ -107,18 +107,21 @@
   }
 }
 
-/*
- * The landing page's yarn thread (shared/ui/yarn-thread.tsx). It is drawn as the page scrolls:
- * its tip follows a line 70% down the screen. Without scroll-driven animation, or with reduced
- * motion, it simply shows fully drawn.
- */
+/* Where smooth scrolling runs (shared/ui/smooth-scroll.tsx), CSS easing would fight it. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+/* The rose gold of the yarn ball, panel edges and the story's thread. */
 [data-landing] {
   --thread: color-mix(in srgb, var(--color-hero-peach) 70%, #b76e79);
 }
-[data-thread-line] {
-  background: repeating-linear-gradient(to bottom, var(--thread) 0 6px, color-mix(in srgb, var(--thread) 55%, var(--color-hero-sand)) 6px 9px);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--thread) 45%, transparent);
-  transform-origin: top;
+/* The landing page scrolls without a bar down its side. */
+html:has([data-landing]) {
+  scrollbar-width: none;
+}
+html:has([data-landing])::-webkit-scrollbar {
+  display: none;
 }
 /* The collections rail: a chrome rod with a bracket at each end. */
 [data-rail-rod] {
@@ -138,9 +141,9 @@
   animation: rail-sway var(--sway-time, 6s) ease-in-out var(--sway-delay, 0s) infinite;
 }
 /*
- * Each piece hangs side-on, facing left, in a narrow slot. Hovering or focusing it turns it to face
- * the front, widens its slot and shows its details under the rail. Touch screens
- * have no hover, so there every piece faces front with its details under it.
+ * Each piece hangs side-on, facing left, in a narrow slot. The open piece (`data-open`, set by
+ * collection-rail.tsx as the page scrolls, or on hover and focus) turns to face the front and widens
+ * its slot. Pieces already passed (`data-seen`) stay a little brighter than those still to come.
  */
 [data-rail-item] {
   width: 6.5rem;
@@ -148,127 +151,58 @@
 }
 [data-rail-piece] {
   transform: rotateY(-76deg);
-  filter: brightness(0.62) saturate(0.8);
+  filter: brightness(0.55) saturate(0.75);
   transition: transform 0.8s var(--ease-standard), filter 0.8s var(--ease-standard);
 }
-[data-rail-details] {
-  opacity: 0;
-  translate: 0 10px;
-  pointer-events: none;
-  transition: opacity 0.4s var(--ease-standard), translate 0.4s var(--ease-standard);
+[data-rail-item][data-seen] [data-rail-piece] {
+  filter: brightness(0.8) saturate(0.95);
 }
-[data-rail-hint] {
-  transition: opacity 0.3s var(--ease-standard);
-}
-[data-rail-item]:has(a:hover, a:focus-visible) {
+[data-rail-item][data-open] {
   width: var(--rail-open);
 }
-[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-piece] {
+[data-rail-item][data-open] [data-rail-piece] {
   transform: rotateY(0deg) scale(1.03);
   filter: none;
 }
-[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-details] {
-  opacity: 1;
-  translate: 0 0;
-  transition-delay: 0.15s;
-}
-[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-swing] {
+[data-rail-item][data-open] [data-rail-swing] {
   animation-play-state: paused;
-}
-[data-rail-list]:has(a:hover, a:focus-visible) [data-rail-hint] {
-  opacity: 0;
-}
-@media (hover: none) {
-  [data-rail-item] { width: var(--rail-open); }
-  [data-rail-piece] { transform: none; filter: none; }
-  [data-rail-details] { position: static; opacity: 1; translate: none; margin-top: 1rem; }
-  [data-rail-hint] { display: none; }
-  [data-rail-tag] { display: none; }
-  [data-rail-explore] { opacity: 1; translate: none; }
 }
 [data-rail-tag] {
   transition: opacity 0.3s var(--ease-standard);
+}
+[data-rail-item][data-open] [data-rail-tag] {
+  opacity: 0;
 }
 [data-rail-explore] {
   opacity: 0;
   translate: 0 8px;
   transition: opacity 0.35s var(--ease-standard), translate 0.35s var(--ease-standard);
 }
-[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-explore] {
+[data-rail-item][data-open] [data-rail-explore] {
   opacity: 1;
   translate: 0 0;
   transition-delay: 0.35s;
 }
-[data-rail-item]:has(a:hover, a:focus-visible) [data-rail-tag] {
-  opacity: 0;
-}
 /* The bulk section's orbit turns slowly; its pieces turn back to stay upright. */
 @keyframes orbit-turn { to { rotate: 360deg; } }
-@keyframes thread-grow { from { transform: scaleY(0); } }
-@keyframes thread-rocket {
-  0% { transform: translateY(-100%); opacity: 0; }
-  3%, 94% { opacity: 1; }
-  100% { transform: translateY(0); opacity: 0; }
-}
-@keyframes rocket-flame {
-  0%, 100% { transform: scaleY(0.75); opacity: 0.8; }
-  50% { transform: scaleY(1.1); opacity: 1; }
-}
-/* Hidden unless the browser can move it with the scroll (below). */
-[data-thread-rocket], [data-seam-rocket] { display: none; }
-@keyframes seam-rocket {
-  0% { offset-distance: 0%; opacity: 0; }
-  4%, 94% { opacity: 1; }
-  100% { offset-distance: 100%; opacity: 0; }
-}
-[data-rocket-flame] {
-  transform-box: fill-box;
-  transform-origin: bottom;
-  animation: rocket-flame 0.18s ease-in-out infinite;
+/* The flying rocket (shared/ui/flight-craft.tsx) is left out with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-flight-craft] { display: none; }
 }
 /*
- * Both ends are written as insets so the browser can blend between them; "none" cannot be blended,
- * and the line would appear all at once. The small negative inset leaves room for the glow.
- * Each sweep covers only the width its curve spans, so the line's tip keeps pace with the rocket.
+ * The thread joining the story's chapter stars is drawn as it scrolls into view. Without
+ * scroll-driven animation, or with reduced motion, it simply shows fully drawn. Both ends are
+ * insets so the browser can blend between them; the negative inset leaves room for the glow.
  */
 @keyframes thread-sweep { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
-@keyframes thread-sweep-back { from { clip-path: inset(-12px -12px -12px 100%); } to { clip-path: inset(-12px); } }
-@keyframes thread-sweep-centre { from { clip-path: inset(-12px -12px -12px 50%); } to { clip-path: inset(-12px); } }
-@keyframes thread-sweep-ball-left { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px 49% -12px -12px); } }
-@keyframes thread-sweep-ball-right { from { clip-path: inset(-12px -12px -12px 100%); } to { clip-path: inset(-12px -12px -12px 49%); } }
 @supports (animation-timeline: view()) {
-  [data-thread-run], [data-thread-seam], [data-seam-track] {
+  [data-thread-seam] {
     view-timeline: --thread block;
     view-timeline-inset: 0% 30%;
-  }
-  [data-thread-line], [data-thread-seam] {
-    animation: thread-grow linear both;
+    animation: thread-sweep linear both;
     animation-timeline: --thread;
     animation-range: entry-crossing 0% entry-crossing 100%;
   }
-  [data-thread-seam="on"] { animation-name: thread-sweep; }
-  /* The rocket rides the tip of a run while it draws, then fades away at the bottom. */
-  @media (prefers-reduced-motion: no-preference) {
-    [data-thread-rocket] {
-      display: block;
-      animation: thread-rocket linear both;
-      animation-timeline: --thread;
-      animation-range: entry-crossing 0% entry-crossing 100%;
-    }
-    /* Along a crossing it follows the curve, turned to face the way it travels. */
-    [data-seam-rocket] {
-      display: block;
-      offset-rotate: auto -90deg;
-      offset-anchor: 50% 22%;
-      animation: seam-rocket linear both;
-      animation-timeline: --thread;
-      animation-range: entry-crossing 0% entry-crossing 100%;
-    }
-  }
-  [data-thread-seam="back"] { animation-name: thread-sweep-back; }
-  [data-thread-seam="centre"] { animation-name: thread-sweep-centre; }
-  [data-thread-seam="ball-left"] { animation-name: thread-sweep-ball-left; }
-  [data-thread-seam="ball-right"] { animation-name: thread-sweep-ball-right; }
 }
 
 /* Scroll reveal: content is visible by default; JS only hides what is still off-screen. */

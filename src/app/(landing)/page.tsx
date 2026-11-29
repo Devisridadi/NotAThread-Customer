@@ -12,7 +12,8 @@ import {
   StorySection,
 } from '@/modules/content';
 import { getFeaturedReviews, Testimonials } from '@/modules/reviews';
-import { ThreadEnd, ThreadRun, ThreadSeam } from '@/shared/ui/yarn-thread';
+import { FlightCraft } from '@/shared/ui/flight-craft';
+import { FlightEnd, FlightStop } from '@/shared/ui/flight-path';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -34,44 +35,36 @@ export default async function LandingPage() {
   return (
     <>
       <HeroSection content={hero} />
-      {/* One thread runs from under the hero down the page, switching sides between sections. */}
-      <ThreadSeam from="centre" />
-      <ThreadRun side="left">
+      {/* A saucer flies from under the hero down the page, switching sides between sections. */}
+      <FlightCraft />
+      <FlightStop side="left">
         <CollectionGrid collections={collections} heading={headings.collections} planet={planet} />
-      </ThreadRun>
-      <ThreadSeam from="left" />
-      <ThreadRun side="right">
+      </FlightStop>
+      <FlightStop side="right">
         <FeaturedProducts products={products} collections={collections} heading={headings.featured} />
-      </ThreadRun>
-      <ThreadSeam from="right" />
-      <ThreadRun side="left">
+      </FlightStop>
+      <FlightStop side="left">
         <CustomiseSection content={content.customise} heading={headings.customise} />
-      </ThreadRun>
-      <ThreadSeam from="left" />
-      <ThreadRun side="right">
+      </FlightStop>
+      <FlightStop side="right">
         <StorySection story={content.story} />
-      </ThreadRun>
-      <ThreadSeam from="right" />
-      <ThreadRun side="left">
+      </FlightStop>
+      <FlightStop side="left">
         <ProcessSection paths={content.processPaths} heading={headings.process} />
-      </ThreadRun>
-      <ThreadSeam from="left" />
-      <ThreadRun side="right">
+      </FlightStop>
+      <FlightStop side="right">
         <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
-      </ThreadRun>
-      <ThreadSeam from="right" />
-      <ThreadRun side="left">
+      </FlightStop>
+      <FlightStop side="left">
         <BulkSection content={content.bulk} heading={headings.bulk} pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)} />
-      </ThreadRun>
-      <ThreadSeam from="left" />
-      <ThreadRun side="right">
+      </FlightStop>
+      <FlightStop side="right">
         <Testimonials reviews={reviews} heading={headings.reviews} />
-      </ThreadRun>
-      <ThreadSeam from="right" />
-      <ThreadRun side="left">
+      </FlightStop>
+      <FlightStop side="left">
         <ContactSection settings={settings} heading={headings.contact} />
-      </ThreadRun>
-      <ThreadEnd from="left" />
+      </FlightStop>
+      <FlightEnd />
     </>
   );
 }
