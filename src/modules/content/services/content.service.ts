@@ -9,9 +9,12 @@ import { localImage as image } from './local-image';
  * once the API exists. Callers already treat these as async.
  */
 
-/** A decorative body placed on the backdrop artwork (files are twice the placed size). */
+/**
+ * A decorative body placed on the backdrop artwork. The files are four times the placed size, so
+ * they stay sharp on high-density screens and when the scene drifts them closer.
+ */
 function scenery(name: string, x: number, y: number, width: number, height: number): HeroScenery {
-  return { image: image(`hero/scenery/${name}.webp`, width * 2, height * 2, ''), x, y, width, height };
+  return { image: image(`hero/scenery-hd/${name}.webp`, width * 4, height * 4, ''), x, y, width, height };
 }
 
 const LANDING: LandingContent = {
@@ -26,9 +29,10 @@ const LANDING: LandingContent = {
       // The mock-up says "Worldwide Shipping"; only local delivery is confirmed.
       { icon: 'truck', label: 'Local Delivery' },
     ],
-    // All hero artwork is cut from the approved mock-up.
-    backdrop: image('hero/galaxy-nebula.jpg', 2508, 1412, ''),
-    horizon: image('hero/scenery/horizon.webp', 1050, 466, ''),
+    // All hero artwork is cut from the approved mock-up, then enlarged and sharpened for sharp
+    // screens. The galaxy is a master at twice the artwork's size; visitors get screen-sized copies.
+    backdrop: image('hero/galaxy-nebula-hd.jpg', 3344, 1882, ''),
+    horizon: image('hero/scenery-hd/horizon.webp', 2100, 932, ''),
     orbiters: [
       image('hero/orbit/wave-rug.webp', 660, 423, ''),
       image('hero/orbit/portrait-tile.webp', 666, 573, ''),

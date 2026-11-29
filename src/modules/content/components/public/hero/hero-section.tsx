@@ -48,7 +48,7 @@ export function HeroSection({ content }: { content: LandingHeroContent }) {
                   height={content.logo.height ?? 903}
                   preload
                   fetchPriority="high"
-                  quality={65}
+                  quality={85}
                   sizes="(max-aspect-ratio: 11/10) 70vw, 22vw"
                   className="h-auto w-[calc(var(--u)*340)] max-w-none drop-shadow-[0_6px_26px_var(--color-hero-black)] [@media(max-aspect-ratio:11/10)]:w-[calc(var(--u)*390)]"
                 />

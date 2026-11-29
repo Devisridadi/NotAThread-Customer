@@ -4,7 +4,7 @@ import type { HeroScenery } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LinearFilter, Texture, type PerspectiveCamera } from 'three';
+import { LinearFilter, LinearMipmapLinearFilter, Texture, type PerspectiveCamera } from 'three';
 import { CAMERA_DISTANCE, type SceneLayout } from '../orbit-layout';
 import { pixelRatio, QUALITY, type Tier } from '../performance';
 import { BackdropPlane } from './backdrop-plane';
@@ -50,14 +50,17 @@ function useAssets(
   useEffect(() => {
     let cancelled = false;
     const loaded: Texture[] = [];
-    // Decoding before the upload keeps that work off the main thread.
-    const fetchTexture = async (url: string) => {
+    // Decoding before the upload keeps that work off the main thread. Pieces drawn smaller than
+    // their file get mipmaps and angled filtering, so they shrink cleanly instead of shimmering.
+    // The backdrop is drawn at about its own size, so it skips them and its upload stays quick.
+    const fetchTexture = async (url: string, shrinks = true) => {
       const image = new Image();
       image.src = url;
       await image.decode();
       const texture = new Texture(image);
-      texture.minFilter = LinearFilter;
-      texture.generateMipmaps = false;
+      texture.minFilter = shrinks ? LinearMipmapLinearFilter : LinearFilter;
+      texture.generateMipmaps = shrinks;
+      texture.anisotropy = shrinks ? 8 : 1;
       texture.needsUpdate = true;
       loaded.push(texture);
       return texture;
@@ -70,7 +73,7 @@ function useAssets(
       // The same address comes from the cache. A detached image reports its pixel size, whereas
       // the one on the page reports its layout size, which WebGL cannot upload correctly.
       const [backdrop, ground, pieces, bodies] = await Promise.all([
-        fetchTexture(poster.currentSrc),
+        fetchTexture(poster.currentSrc, false),
         fetchTexture(horizon.url),
         Promise.all(orbiters.map((image) => fetchTexture(image.url))),
         Promise.all(scenery.map((item) => fetchTexture(item.image.url))),

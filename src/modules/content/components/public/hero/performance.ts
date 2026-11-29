@@ -15,17 +15,22 @@ export interface Quality {
   sparse: boolean;
 }
 
+/*
+ * Pixel budgets let even a modest laptop draw a 1920x1080 hero at full sharpness: the scene is
+ * mostly one textured plane, so its cost is in pixels filled, which any graphics chip of the last
+ * decade handles at this size. Only struggling devices drop below the screen's own resolution.
+ */
 export const QUALITY: Record<Tier | 'floor', Quality> = {
-  full: { fps: 60, pixels: 2_100_000, sparse: false },
-  lite: { fps: 30, pixels: 1_000_000, sparse: true },
+  full: { fps: 60, pixels: 4_200_000, sparse: false },
+  lite: { fps: 30, pixels: 2_400_000, sparse: true },
   /** Where a struggling device ends up: the pieces still move, just less often and less sharply. */
-  floor: { fps: 20, pixels: 600_000, sparse: true },
+  floor: { fps: 20, pixels: 1_000_000, sparse: true },
 };
 
 /** Canvas pixels per CSS pixel: never more than the screen shows, nor more than the budget. */
 export function pixelRatio(quality: Quality, width: number, height: number): number {
   const budget = Math.sqrt(quality.pixels / Math.max(1, width * height));
-  return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 1.5, budget));
+  return Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, budget));
 }
 
 /**

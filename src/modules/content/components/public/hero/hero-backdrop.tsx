@@ -27,10 +27,10 @@ export function HeroBackdrop({ image, horizon }: { image: FileRef; horizon: File
         height={image.height ?? ARTWORK.height}
         // Early, but behind the logo, which is the largest paint.
         loading="eager"
-        quality={65}
-        // On upright screens the artwork is about 180vh wide. Dense screens ask for less than that,
-        // which stays sharp enough for soft artwork and keeps mobile data low.
-        sizes="(max-aspect-ratio: 11/10) and (min-resolution: 2.5dppx) 75vh, (max-aspect-ratio: 11/10) and (min-resolution: 1.5dppx) 100vh, (max-aspect-ratio: 11/10) 180vh, 106vw"
+        quality={85}
+        // On upright screens the artwork is about 180vh wide. Dense phone screens ask for a little
+        // less than their full density, which still looks sharp and keeps mobile data sensible.
+        sizes="(max-aspect-ratio: 11/10) and (min-resolution: 2.5dppx) 110vh, (max-aspect-ratio: 11/10) and (min-resolution: 1.5dppx) 130vh, (max-aspect-ratio: 11/10) 180vh, 106vw"
         className="absolute max-w-none"
         style={BOX}
       />

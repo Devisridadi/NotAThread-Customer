@@ -21,8 +21,8 @@ const NOINDEX_PATHS = process.env.ALLOW_INDEXING === 'true' ? PRIVATE_PATHS : ['
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
-  // 65 is for the large hero artwork; 75 is the default everywhere else.
-  images: { qualities: [65, 75] },
+  // 85 is for the large hero galaxy, which shows compression easily; 75 is the default elsewhere.
+  images: { qualities: [75, 85] },
   async headers() {
     return NOINDEX_PATHS.map((source) => ({
       source,
