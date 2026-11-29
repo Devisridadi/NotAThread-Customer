@@ -3,25 +3,33 @@
 import type { Product, ProductVariant } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { Brush, Heart, ShoppingBag } from 'lucide-react';
-import { useState } from 'react';
+import Link from 'next/link';
+import { useState, type ReactNode } from 'react';
 import { formatInr } from '@/shared/lib/format';
+import { addToGuestCart } from '@/shared/lib/guest-cart';
 import { previewSubmit } from '@/shared/lib/preview-submit';
 import { ButtonLink, buttonClass } from '@/shared/ui/button-link';
 import { SelectField, TextAreaField, TextField } from '@/shared/ui/form-field';
 import { Notice } from '@/shared/ui/notice';
 import { QuantityStepper } from '@/shared/ui/quantity-stepper';
+import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
 import { priceLabel } from '../public/product-card';
+import type { Audience } from '../shop-routes';
 
 const variantName = (variant: ProductVariant) =>
   [variant.size, variant.colour, variant.design].filter(Boolean).join(', ') || variant.sku;
 
-/** Price, choices and buttons of one product. Nothing is saved until the API exists. */
-export function ProductBuyBox({ product }: { product: Product }) {
+/**
+ * Price, choices and buttons of one product. A visitor can fill a cart kept in the browser; saving and
+ * quotations ask them to sign in. For signed-in customers nothing is saved until the API exists.
+ */
+export function ProductBuyBox({ product, audience = 'customer' }: { product: Product; audience?: Audience }) {
+  const guest = audience === 'guest';
   const [variantId, setVariantId] = useState(
     () => (product.variants.find((item) => item.inStock) ?? product.variants[0])?.id,
   );
   const [quantity, setQuantity] = useState(1);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<ReactNode>(null);
 
   const quoteOnly = product.fulfilmentType === 'quotation_only' || product.variants.length === 0;
   const variant = product.variants.find((item) => item.id === variantId);
@@ -36,12 +44,52 @@ export function ProductBuyBox({ product }: { product: Product }) {
         : `In stock${variant?.stockQuantity ? `: ${variant.stockQuantity} left` : ''}`;
 
   const save = () => setMessage(`Preview: “${product.name}” was not saved. The wishlist is not connected yet.`);
-  const wishlist = (
-    <button type="button" onClick={save} className={buttonClass('outline')}>
+  const heart = (
+    <>
       <Heart aria-hidden="true" className="size-4" />
       Save to wishlist
+    </>
+  );
+  const wishlist = guest ? (
+    <SignInPrompt
+      className={buttonClass('outline')}
+      title="Sign in to save pieces"
+      description="Your wishlist is kept in your account."
+      next={routes.account.wishlist()}
+    >
+      {heart}
+    </SignInPrompt>
+  ) : (
+    <button type="button" onClick={save} className={buttonClass('outline')}>
+      {heart}
     </button>
   );
+
+  const addToCart = (data: FormData) => {
+    if (!guest) {
+      setMessage(`Preview: ${quantity} × “${product.name}” was not added. The cart is not connected yet.`);
+      return;
+    }
+    if (!variant) return;
+    const answers = product.customisationFields.flatMap((field) => {
+      const value = String(data.get(field.key) ?? '').trim();
+      return value ? [[field.key, value] as const] : [];
+    });
+    addToGuestCart({
+      productId: product.id,
+      variantId: variant.id,
+      quantity,
+      customisation: answers.length > 0 ? Object.fromEntries(answers) : null,
+    });
+    setMessage(
+      <>
+        {quantity} × “{product.name}” added to your cart.{' '}
+        <Link href={routes.guestCart()} className="font-semibold text-brand underline underline-offset-4">
+          View cart
+        </Link>
+      </>,
+    );
+  };
 
   return (
     <div className="space-y-5">
@@ -62,17 +110,27 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       {quoteOnly ? (
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href={routes.customOrders.new()}>
-            <Brush aria-hidden="true" className="size-4" />
-            Request a quotation
-          </ButtonLink>
+          {guest ? (
+            <SignInPrompt
+              className={buttonClass()}
+              title="Sign in to ask for a quotation"
+              description="We send your quotation to your account, where you accept or reject it."
+              next={routes.customOrders.new()}
+            >
+              <Brush aria-hidden="true" className="size-4" />
+              Request a quotation
+            </SignInPrompt>
+          ) : (
+            <ButtonLink href={routes.customOrders.new()}>
+              <Brush aria-hidden="true" className="size-4" />
+              Request a quotation
+            </ButtonLink>
+          )}
           {wishlist}
         </div>
       ) : (
         <form
-          {...previewSubmit(() =>
-            setMessage(`Preview: ${quantity} × “${product.name}” was not added. The cart is not connected yet.`),
-          )}
+          {...previewSubmit(addToCart)}
           className="space-y-5"
         >
           {product.variants.length > 1 && (

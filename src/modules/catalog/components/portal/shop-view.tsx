@@ -3,23 +3,22 @@
 import type { Collection, Product, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
 import { Search } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { TYPE_LABELS } from '../public/product-card';
+import type { Audience } from '../shop-routes';
 import { HomeProductGrid } from './home-product-grid';
+import {
+  CONTROL,
+  Control,
+  inPriceRange,
+  PRICE_OPTIONS,
+  Select,
+  SORT_OPTIONS,
+  sortProducts,
+  type Sort,
+} from './shop-sorting';
 import { useRemembered } from './use-remembered';
-
-const CONTROL =
-  'min-h-12 w-full rounded-2xl border border-text-muted/50 bg-surface text-base text-text placeholder:text-text-muted/70';
-
-const PRICE_RANGES = [
-  { key: 'low', label: 'Under ₹5,000', min: 0, max: 499_999 },
-  { key: 'mid', label: '₹5,000 to ₹8,000', min: 500_000, max: 800_000 },
-  { key: 'high', label: 'Over ₹8,000', min: 800_001, max: Number.MAX_SAFE_INTEGER },
-] as const;
-
-type Sort = 'featured' | 'newest' | 'price-up' | 'price-down';
 
 interface Filters {
   search: string;
@@ -43,23 +42,13 @@ const NO_FILTERS: Filters = {
   sort: 'featured',
 };
 
-/** The lowest price, or null for a piece that is priced by quotation. */
-function lowestPrice(product: Product): number | null {
-  if (product.fulfilmentType === 'quotation_only' || product.variants.length === 0) return null;
-  return Math.min(...product.variants.map((variant) => variant.pricePaise));
-}
-
 function matches(product: Product, filters: Filters, collectionName: string): boolean {
   const words = filters.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const text = `${product.name} ${product.description} ${collectionName}`.toLowerCase();
   if (!words.every((word) => text.includes(word))) return false;
   if (filters.collection && product.collectionId !== filters.collection) return false;
   if (filters.type && product.fulfilmentType !== filters.type) return false;
-  if (filters.price) {
-    const range = PRICE_RANGES.find((item) => item.key === filters.price);
-    const price = lowestPrice(product);
-    if (!range || price === null || price < range.min || price > range.max) return false;
-  }
+  if (!inPriceRange(product, filters.price)) return false;
   if (filters.size && !product.variants.some((variant) => variant.size === filters.size)) return false;
   if (filters.rating && (product.ratingAverage ?? 0) < Number(filters.rating)) return false;
   if (filters.inStock && !product.variants.some((variant) => variant.inStock)) return false;
@@ -71,10 +60,11 @@ interface ShopViewProps {
   collections: Collection[];
   /** The newest pieces, newest first. They get a "New" tag and lead the "Newest" order. */
   newIds: Uuid[];
+  audience?: Audience;
 }
 
 /** The shop: search, filters, sorting and the product cards. */
-export function ShopView({ products, collections, newIds }: ShopViewProps) {
+export function ShopView({ products, collections, newIds, audience = 'customer' }: ShopViewProps) {
   const [filters, setFilters] = useRemembered<Filters>('nat-shop-filters', NO_FILTERS);
   const change = (next: Partial<Filters>) => setFilters({ ...filters, ...next });
 
@@ -86,19 +76,12 @@ export function ShopView({ products, collections, newIds }: ShopViewProps) {
   const rated = products.some((item) => item.ratingAverage !== null);
 
   const collectionName = (id: Uuid) => collections.find((item) => item.id === id)?.name ?? '';
-  const newest = (id: Uuid) => (newIds.includes(id) ? newIds.indexOf(id) : newIds.length);
 
-  const shown = products
-    .filter((product) => matches(product, filters, collectionName(product.collectionId)))
-    .sort((a, b) => {
-      if (filters.sort === 'newest') return newest(a.id) - newest(b.id);
-      if (filters.sort === 'featured') return 0;
-      const first = lowestPrice(a);
-      const second = lowestPrice(b);
-      // Pieces without a price come last in both price orders.
-      if (first === null || second === null) return Number(first === null) - Number(second === null);
-      return filters.sort === 'price-up' ? first - second : second - first;
-    });
+  const shown = sortProducts(
+    products.filter((product) => matches(product, filters, collectionName(product.collectionId))),
+    filters.sort,
+    newIds,
+  );
 
   const filtered = (Object.keys(NO_FILTERS) as (keyof Filters)[]).some(
     (key) => key !== 'sort' && filters[key] !== NO_FILTERS[key],
@@ -150,7 +133,7 @@ export function ShopView({ products, collections, newIds }: ShopViewProps) {
             label="Price"
             value={filters.price}
             onChange={(price) => change({ price })}
-            options={[{ value: '', label: 'Any' }, ...PRICE_RANGES.map((item) => ({ value: item.key, label: item.label }))]}
+            options={PRICE_OPTIONS}
           />
           {sizes.length > 0 && (
             <Select
@@ -176,12 +159,7 @@ export function ShopView({ products, collections, newIds }: ShopViewProps) {
             label="Sort by"
             value={filters.sort}
             onChange={(sort) => change({ sort: sort as Sort })}
-            options={[
-              { value: 'featured', label: 'Featured' },
-              { value: 'newest', label: 'Newest' },
-              { value: 'price-up', label: 'Price: low to high' },
-              { value: 'price-down', label: 'Price: high to low' },
-            ]}
+            options={SORT_OPTIONS}
           />
         </div>
 
@@ -219,44 +197,8 @@ export function ShopView({ products, collections, newIds }: ShopViewProps) {
           }
         />
       ) : (
-        <HomeProductGrid products={shown} collections={collections} newIds={newIds} eagerCount={4} />
+        <HomeProductGrid products={shown} collections={collections} newIds={newIds} eagerCount={4} audience={audience} />
       )}
     </div>
-  );
-}
-
-function Control({ label, hidden = false, children }: { label: string; hidden?: boolean; children: (id: string) => ReactNode }) {
-  const id = useId();
-
-  return (
-    <div>
-      <label htmlFor={id} className={hidden ? 'sr-only' : 'mb-1.5 block text-sm font-semibold'}>
-        {label}
-      </label>
-      {children(id)}
-    </div>
-  );
-}
-
-interface SelectProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: readonly { value: string; label: string }[];
-}
-
-function Select({ label, value, onChange, options }: SelectProps) {
-  return (
-    <Control label={label}>
-      {(id) => (
-        <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className={`${CONTROL} px-3 sm:px-4`}>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      )}
-    </Control>
   );
 }

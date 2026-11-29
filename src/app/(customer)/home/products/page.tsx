@@ -1,18 +1,31 @@
 import { routes } from '@nat/contracts/routes';
 import { Search } from 'lucide-react';
 import type { Metadata } from 'next';
-import { getCollections, getProducts, getSubcategories, ShopCollections } from '@/modules/catalog';
+import {
+  CollectionBrowser,
+  getCollections,
+  getNewProducts,
+  getProducts,
+  getSubcategories,
+  ShopCollections,
+} from '@/modules/catalog';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { PageHeader } from '@/shared/ui/page-header';
+import { firstParam, type SearchParams } from '../../_lib/cart-lines';
 
 export const metadata: Metadata = { title: 'Shop' };
 
-export default async function CustomerShopPage() {
-  const [collections, subcategories, products] = await Promise.all([
+/** `?collection=` opens a collection below the cards, and `&sub=` narrows it to one subcollection. */
+export default async function CustomerShopPage({ searchParams }: { searchParams: SearchParams }) {
+  const [query, collections, subcategories, products, newProducts] = await Promise.all([
+    searchParams,
     getCollections(),
     getSubcategories(),
     getProducts(),
+    getNewProducts(),
   ]);
+  const collection = collections.find((item) => item.slug === firstParam(query.collection)) ?? null;
+  const inCollection = subcategories.filter((item) => item.collectionId === collection?.id);
 
   return (
     <>
@@ -26,7 +39,20 @@ export default async function CustomerShopPage() {
           </ButtonLink>
         }
       />
-      <ShopCollections collections={collections} subcategories={subcategories} products={products} />
+      <div className="space-y-8">
+        <ShopCollections collections={collections} products={products} selectedId={collection?.id ?? null} />
+        {collection && (
+          <CollectionBrowser
+            // A fresh list for each collection.
+            key={collection.id}
+            collection={collection}
+            subcategories={inCollection}
+            selected={inCollection.find((item) => item.slug === firstParam(query.sub)) ?? null}
+            products={products.filter((item) => item.collectionId === collection.id)}
+            newIds={newProducts.map((item) => item.id)}
+          />
+        )}
+      </div>
     </>
   );
 }

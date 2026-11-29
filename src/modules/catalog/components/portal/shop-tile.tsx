@@ -14,20 +14,20 @@ interface ShopTileProps {
   image: FileRef | null;
   /** Lines under the name. */
   details: string[];
-  /** Position in the grid. The first pictures load at once. */
-  index: number;
-  /** Load the picture at once whatever its position. */
-  eager?: boolean;
   /** A word shown over the picture on hover or keyboard focus, and always on touch screens. */
-  action?: string;
+  action: string;
+  selected: boolean;
 }
 
-/** A collection or subcollection to choose: its picture and name. The whole card is the link. */
-export function ShopTile({ href, name, image, details, index, eager = false, action }: ShopTileProps) {
+/** A collection to choose: its picture and name. The whole card is the link. */
+export function ShopTile({ href, name, image, details, action, selected }: ShopTileProps) {
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition hover:border-brand focus-visible:border-brand"
+      aria-current={selected ? 'true' : undefined}
+      className={`group flex h-full flex-col overflow-hidden rounded-3xl border bg-surface transition hover:border-brand focus-visible:border-brand ${
+        selected ? 'border-brand ring-2 ring-brand' : 'border-border'
+      }`}
     >
       <span className="relative block aspect-[4/3] border-b border-border">
         {image ? (
@@ -36,26 +36,25 @@ export function ShopTile({ href, name, image, details, index, eager = false, act
               src={image.url}
               alt=""
               fill
-              sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 90vw"
-              loading={eager || index < 4 ? 'eager' : undefined}
+              sizes="(min-width: 1280px) 18vw, (min-width: 768px) 30vw, 50vw"
+              // The cards are at the top of the shop.
+              loading="eager"
               className={isCutout(image) ? 'object-contain' : 'object-cover'}
             />
           </span>
         ) : (
-          <PlaceholderArt tone={index} className="absolute inset-0" />
+          <PlaceholderArt tone={0} className="absolute inset-0" />
         )}
-        {action && (
-          // Decoration: the card's name already says where it leads.
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center bg-brand/35 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:items-end [@media(hover:none)]:justify-end [@media(hover:none)]:bg-transparent [@media(hover:none)]:p-2 [@media(hover:none)]:opacity-100"
-          >
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-lg [@media(hover:none)]:gap-1 [@media(hover:none)]:px-3 [@media(hover:none)]:py-1.5 [@media(hover:none)]:text-xs">
-              {action}
-              <ArrowRight className="size-4" />
-            </span>
+        {/* Decoration: the card's name already says where it leads. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center bg-brand/35 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:items-end [@media(hover:none)]:justify-end [@media(hover:none)]:bg-transparent [@media(hover:none)]:p-2 [@media(hover:none)]:opacity-100"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-contrast shadow-lg [@media(hover:none)]:gap-1 [@media(hover:none)]:px-3 [@media(hover:none)]:py-1.5 [@media(hover:none)]:text-xs">
+            {action}
+            <ArrowRight className="size-4" />
           </span>
-        )}
+        </span>
       </span>
       <span className="flex flex-1 flex-col gap-1 p-3 sm:p-5">
         <span className="font-display text-xl font-semibold text-brand sm:text-2xl">{name}</span>
@@ -68,5 +67,3 @@ export function ShopTile({ href, name, image, details, index, eager = false, act
     </Link>
   );
 }
-
-export const TILE_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 sm:gap-5';

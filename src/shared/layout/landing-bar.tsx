@@ -41,7 +41,7 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
         <Link href={routes.account.wishlist()} aria-label="Wishlist" className={`${ICON_LINK} max-sm:hidden`}>
           <Heart aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
-        <Link href={routes.cart()} aria-label="Cart" className={ICON_LINK}>
+        <Link href={routes.guestCart()} aria-label="Cart" className={ICON_LINK}>
           <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
         <Link

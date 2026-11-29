@@ -1,7 +1,8 @@
 import { routes } from '@nat/contracts/routes';
-import { ShoppingBag, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { Container } from '@/shared/ui/container';
+import { GuestCartLink } from './guest-cart-link';
 import { HeaderShell } from './header-shell';
 import { LandingBar } from './landing-bar';
 import { MobileNav } from './mobile-nav';
@@ -32,9 +33,7 @@ export function SiteHeader({ collectionLinks = [] }: { collectionLinks?: NavLink
         <Link href={routes.auth.login()} aria-label="Sign in" className={`${ICON_LINK} max-lg:hidden`}>
           <UserRound aria-hidden="true" className="size-5" />
         </Link>
-        <Link href={routes.cart()} aria-label="Cart" className={ICON_LINK}>
-          <ShoppingBag aria-hidden="true" className="size-5" />
-        </Link>
+        <GuestCartLink className={ICON_LINK} />
         <MobileNav links={mobileLinks} />
       </div>
     </Container>

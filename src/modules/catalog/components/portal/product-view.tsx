@@ -1,10 +1,10 @@
 import type { Collection, Product, Subcategory } from '@nat/contracts/entities';
-import { routes } from '@nat/contracts/routes';
 import Image from 'next/image';
 import { isCutout } from '@/shared/lib/photos';
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
 import { TYPE_LABELS } from '../public/product-card';
+import { shopRoutes, type Audience } from '../shop-routes';
 import { ProductBuyBox } from './product-buy-box';
 
 interface ProductViewProps {
@@ -13,18 +13,21 @@ interface ProductViewProps {
   subcategory: Subcategory | null;
   /** Where the piece can be delivered, in words. */
   serviceAreas: string[];
+  audience?: Audience;
 }
 
 /** One product: its pictures, description, price and choices. Needs a `@container` parent. */
-export function ProductView({ product, collection, subcategory, serviceAreas }: ProductViewProps) {
+export function ProductView({ product, collection, subcategory, serviceAreas, audience = 'customer' }: ProductViewProps) {
+  const links = shopRoutes(audience);
+
   return (
     <div>
       <Breadcrumbs
         items={[
-          { label: 'Shop', href: routes.customerProducts.list() },
-          ...(collection ? [{ label: collection.name, href: routes.customerCollections.detail(collection.slug) }] : []),
+          { label: 'Shop', href: links.list() },
+          ...(collection ? [{ label: collection.name, href: links.collections.detail(collection.slug) }] : []),
           ...(collection && subcategory
-            ? [{ label: subcategory.name, href: routes.customerCollections.subcategory(collection.slug, subcategory.slug) }]
+            ? [{ label: subcategory.name, href: links.collections.subcategory(collection.slug, subcategory.slug) }]
             : []),
         ]}
       />
@@ -64,7 +67,7 @@ export function ProductView({ product, collection, subcategory, serviceAreas }: 
             <p className="mt-4 max-w-[65ch] text-text-muted">{product.description}</p>
           </div>
           <div className="rounded-3xl border border-border bg-surface p-5 sm:p-7">
-            <ProductBuyBox product={product} />
+            <ProductBuyBox product={product} audience={audience} />
           </div>
           {serviceAreas.length > 0 && (
             <p className="text-sm text-text-muted">We deliver in {serviceAreas.join(' and ')}.</p>

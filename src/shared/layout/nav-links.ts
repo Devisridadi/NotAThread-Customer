@@ -8,8 +8,9 @@ export interface NavLink {
 export const PUBLIC_NAV: NavLink[] = [
   { label: 'Shop', href: routes.products.list() },
   { label: 'Collections', href: routes.landingCollections() },
-  { label: 'Custom order', href: routes.customOrders.new() },
-  { label: 'Bulk order', href: routes.customOrders.newBulk() },
+  // Requests need an account, so a visitor signs in first.
+  { label: 'Custom order', href: routes.auth.loginThen(routes.customOrders.new()) },
+  { label: 'Bulk order', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
   { label: 'Contact', href: routes.contact() },
 ];
 

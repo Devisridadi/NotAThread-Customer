@@ -11,7 +11,9 @@ import { isCutout } from '@/shared/lib/photos';
 import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { Notice } from '@/shared/ui/notice';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
+import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
 import { priceLabel, TYPE_LABELS } from '../public/product-card';
+import { shopRoutes, type Audience } from '../shop-routes';
 
 type FilterKey = 'all' | FulfilmentType;
 
@@ -26,10 +28,18 @@ interface HomeProductGridProps {
   filters?: boolean;
   /** How many pictures to load at once, for a grid that is on screen at first paint. */
   eagerCount?: number;
+  audience?: Audience;
 }
 
 /** Product cards with type filters. Saving to the wishlist is a preview until the API exists. */
-export function HomeProductGrid({ products, collections, newIds, filters = false, eagerCount = 0 }: HomeProductGridProps) {
+export function HomeProductGrid({
+  products,
+  collections,
+  newIds,
+  filters = false,
+  eagerCount = 0,
+  audience = 'customer',
+}: HomeProductGridProps) {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [message, setMessage] = useState<string | null>(null);
 
@@ -56,6 +66,7 @@ export function HomeProductGrid({ products, collections, newIds, filters = false
                 isNew={newIds.includes(product.id)}
                 tone={index}
                 eager={index < eagerCount}
+                audience={audience}
                 onSave={() => setMessage(`Preview: “${product.name}” was not saved. The wishlist is not connected yet.`)}
               />
           </li>
@@ -71,11 +82,22 @@ interface HomeProductCardProps {
   isNew: boolean;
   tone: number;
   eager: boolean;
+  audience: Audience;
   onSave: () => void;
 }
 
+const HEART = 'group absolute right-1 top-1 z-10 inline-flex size-11 items-center justify-center rounded-full sm:right-2 sm:top-2';
+
+function HeartIcon() {
+  return (
+    <span className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-brand transition group-hover:border-brand">
+      <Heart className="size-4" aria-hidden />
+    </span>
+  );
+}
+
 /** A white card with the piece shown whole on cream, without a coloured box behind it. */
-function HomeProductCard({ product, collection, isNew, tone, eager, onSave }: HomeProductCardProps) {
+function HomeProductCard({ product, collection, isNew, tone, eager, audience, onSave }: HomeProductCardProps) {
   const image = product.images[0] ?? null;
 
   return (
@@ -101,20 +123,25 @@ function HomeProductCard({ product, collection, isNew, tone, eager, onSave }: Ho
           </span>
         )}
       </div>
-      <button
-        type="button"
-        onClick={onSave}
-        aria-label={`Save ${product.name} to wishlist`}
-        className="group absolute right-1 top-1 z-10 inline-flex size-11 items-center justify-center rounded-full sm:right-2 sm:top-2"
-      >
-        <span className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-brand transition group-hover:border-brand">
-          <Heart className="size-4" aria-hidden />
-        </span>
-      </button>
+      {audience === 'guest' ? (
+        <SignInPrompt
+          className={HEART}
+          label={`Save ${product.name} to wishlist`}
+          title="Sign in to save pieces"
+          description="Your wishlist is kept in your account."
+          next={routes.account.wishlist()}
+        >
+          <HeartIcon />
+        </SignInPrompt>
+      ) : (
+        <button type="button" onClick={onSave} aria-label={`Save ${product.name} to wishlist`} className={HEART}>
+          <HeartIcon />
+        </button>
+      )}
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-5">
         <span className="text-xs text-text-muted">{collection}</span>
         <Link
-          href={routes.customerProducts.detail(product.slug)}
+          href={shopRoutes(audience).detail(product.slug)}
           className="text-sm font-semibold text-text after:absolute after:inset-0 after:content-[''] sm:text-base"
         >
           {product.name}

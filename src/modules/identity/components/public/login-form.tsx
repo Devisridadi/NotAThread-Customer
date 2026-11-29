@@ -12,12 +12,16 @@ import { GoogleButton } from './google-button';
 
 const TEXT_LINK = 'inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4';
 
-export function LoginForm() {
+/** `next` is the page that asked the visitor to sign in. */
+export function LoginForm({ next = null }: { next?: string | null }) {
   const router = useRouter();
 
   return (
     <>
-      <form {...previewSubmit(() => router.push(routes.home()))} className="space-y-4">
+      {next && (
+        <p className="mb-4 rounded-2xl bg-surface-muted px-4 py-3 text-sm font-semibold">Sign in to continue.</p>
+      )}
+      <form {...previewSubmit(() => router.push(next ?? routes.home()))} className="space-y-4">
         <MobileField />
         <div>
           <PasswordField label="Password" name="password" autoComplete="current-password" />

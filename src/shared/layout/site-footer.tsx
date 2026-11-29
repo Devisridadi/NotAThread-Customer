@@ -37,8 +37,8 @@ export function SiteFooter({ settings, collectionLinks }: { settings: SiteSettin
           title="Your account"
           links={[
             { label: 'Sign in', href: routes.auth.login() },
-            { label: 'My orders', href: routes.orders.list() },
-            { label: 'My custom orders', href: routes.customOrders.list() },
+            { label: 'Create an account', href: routes.auth.register() },
+            { label: 'Your cart', href: routes.guestCart() },
           ]}
         />
         <FooterColumn

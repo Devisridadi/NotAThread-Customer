@@ -3,9 +3,10 @@ import { routes } from '@nat/contracts/routes';
 import { Brush } from 'lucide-react';
 import Link from 'next/link';
 import { BackLink } from '@/shared/ui/back-link';
-import { ButtonLink } from '@/shared/ui/button-link';
+import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Media } from '@/shared/ui/media';
+import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
 import { priceLabel } from './product-card';
 
 interface CollectionViewProps {
@@ -21,10 +22,15 @@ interface CollectionViewProps {
 /** The inside of one collection. Columns follow the room available, so it needs a `@container` parent. */
 export function CollectionView({ collection, products, collections, hrefFor, back }: CollectionViewProps) {
   const request = (
-    <ButtonLink href={routes.customOrders.new()}>
+    <SignInPrompt
+      className={buttonClass()}
+      title="Sign in to request a piece"
+      description="We send your quotation to your account, where you accept or reject it."
+      next={routes.customOrders.new()}
+    >
       <Brush aria-hidden="true" className="size-4" />
       Request a custom piece
-    </ButtonLink>
+    </SignInPrompt>
   );
 
   return (
@@ -71,7 +77,10 @@ export function CollectionView({ collection, products, collections, hrefFor, bac
       ) : (
         <ul aria-label={`Pieces in ${collection.name}`} className="grid gap-5 @lg:grid-cols-2 @4xl:grid-cols-3">
           {products.map((product, index) => (
-            <li key={product.id} className="flex flex-col overflow-hidden rounded-3xl border border-border bg-surface">
+            <li
+              key={product.id}
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface transition hover:border-brand"
+            >
               <Media
                 image={product.images[0] ?? null}
                 tone={index}
@@ -80,7 +89,12 @@ export function CollectionView({ collection, products, collections, hrefFor, bac
                 eager={index < 3}
               />
               <div className="flex flex-1 flex-col gap-1 p-5">
-                <h2 className="text-2xl font-semibold text-brand">{product.name}</h2>
+                <h2 className="text-2xl font-semibold text-brand">
+                  {/* The link covers the whole card. */}
+                  <Link href={routes.products.detail(product.slug)} className="after:absolute after:inset-0 after:content-['']">
+                    {product.name}
+                  </Link>
+                </h2>
                 <p className="mt-auto text-sm font-semibold">{priceLabel(product)}</p>
               </div>
             </li>

@@ -20,8 +20,17 @@ const STEPS = {
   },
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ step?: string | string[] }> }) {
-  const { step } = await searchParams;
+/** Only a path on this site may be opened after signing in. */
+function safePath(value: string | string[] | undefined): string | null {
+  if (typeof value !== 'string' || !value.startsWith('/')) return null;
+  const url = new URL(value, 'http://site.invalid');
+  return url.host === 'site.invalid' ? `${url.pathname}${url.search}` : null;
+}
+
+type Props = { searchParams: Promise<{ step?: string | string[]; next?: string | string[] }> };
+
+export default async function LoginPage({ searchParams }: Props) {
+  const { step, next } = await searchParams;
 
   if (step === 'link-google' || step === 'add-mobile') {
     const { title, description, Form } = STEPS[step];
@@ -34,7 +43,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <AuthCard title="Welcome back" description="Use your mobile number and password, or Google." tab="sign-in">
-      <LoginForm />
+      <LoginForm next={safePath(next)} />
     </AuthCard>
   );
 }

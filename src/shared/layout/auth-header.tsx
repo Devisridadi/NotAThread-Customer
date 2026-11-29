@@ -25,7 +25,7 @@ export function AuthHeader() {
             <UserRound aria-hidden="true" className="size-4 shrink-0" />
             Sign in
           </Link>
-          <Link href={routes.cart()} aria-label="Cart" className={`${PILL} size-11`}>
+          <Link href={routes.guestCart()} aria-label="Cart" className={`${PILL} size-11`}>
             <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} />
           </Link>
         </div>
