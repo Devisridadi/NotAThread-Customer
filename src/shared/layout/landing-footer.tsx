@@ -27,7 +27,7 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
   return (
     <FuzzyCritterFooter
       wordmark="Not a Thread"
-      logo={{ src: '/images/brand/logo.png', alt: 'Not a Thread', width: 1600, height: 903 }}
+      logo={{ src: '/images/brand/logo-footer.webp', alt: 'Not a Thread', width: 1080, height: 609 }}
       tagline={`Handcrafted, custom made, unique creations. Delivering in ${settings.serviceAreas.join(' and ')}.`}
       columns={[
         { title: 'Collections', links: collectionLinks },
@@ -35,9 +35,10 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
           title: 'Support',
           links: [
             { label: 'Contact', href: routes.contact() },
-            { label: 'My orders', href: routes.orders.list() },
-            { label: 'Custom orders', href: routes.customOrders.new() },
-            { label: 'Bulk orders', href: routes.customOrders.newBulk() },
+            // These need an account, so a visitor signs in first.
+            { label: 'My orders', href: routes.auth.loginThen(routes.orders.list()) },
+            { label: 'Custom orders', href: routes.auth.loginThen(routes.customOrders.new()) },
+            { label: 'Bulk orders', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
             { label: 'Sign in', href: routes.auth.login() },
           ],
         },

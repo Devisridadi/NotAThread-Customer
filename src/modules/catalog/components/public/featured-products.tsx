@@ -45,7 +45,11 @@ function availability(product: Product): string {
 function Action({ product, className }: { product: Product; className: string }) {
   const quote = product.fulfilmentType === 'quotation_only';
   return (
-    <Link href={quote ? routes.customOrders.new() : routes.products.detail(product.slug)} className={className}>
+    <Link
+      // A quotation request needs an account, so a visitor signs in first.
+      href={quote ? routes.auth.loginThen(routes.customOrders.new()) : routes.products.detail(product.slug)}
+      className={className}
+    >
       {quote ? 'Request a quotation' : 'View product'}
       <span className="sr-only">: {product.name}</span>
       <ArrowRight aria-hidden="true" className="size-4" />

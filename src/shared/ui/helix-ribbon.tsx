@@ -55,7 +55,7 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const PHASE = {
   /** The ribbon rises from the moment the section shows. */
   helix: [0.04, 0.88],
-  bio: [0.27, 0.33],
+  bio: [0.34, 0.42],
   split: [0.3, 0.62],
   /** The six cards land one after another as the ribbon leaves, and stay put until the end. */
   grid: [0.64, 0.76],
@@ -104,7 +104,9 @@ const CSS = [
   '.hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.2,.75,.2,1) .32s both}',
   '.hrh-port img{width:100%;height:100%;object-fit:cover}',
   '.hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}',
-  '.hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}',
+  // The ribbon rises behind the story text, so a nearly solid shade keeps the words clear of it.
+  '.hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g);padding-top:72px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--color-hero-black) 94%,transparent) 72px)}',
+  '@media (max-width:719px){.hrh-foot{flex-direction:column;align-items:stretch;gap:16px}.hrh-hint{align-self:flex-end}}',
   '.hrh-bio{margin:0;max-width:26em;font-size:clamp(14px,1.2vw,18px);font-weight:500;line-height:1.45;color:color-mix(in srgb,var(--color-hero-sand) 90%,transparent)}',
   '.hrh-hint{font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--color-hero-peach)}',
   '.hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--color-hero-peach)}',

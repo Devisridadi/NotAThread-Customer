@@ -71,9 +71,7 @@ export function HeroSection({ content }: { content: LandingHeroContent }) {
         </div>
 
         {/* Mouse users only: on small screens it would repeat the button above and crowd the foot. */}
-        {/* `data-hero-front`: the page's rocket passes behind these (shared/ui/flight-craft.tsx). */}
         <Link
-          data-hero-front=""
           href={content.scrollCue.href}
           className={`pointer-events-auto absolute bottom-4 left-1/2 hidden min-h-11 -translate-x-1/2 flex-col items-center justify-end gap-1 whitespace-nowrap px-3 text-xs text-hero-sand hover:text-hero-peach lg:flex ${SHADOW}`}
         >
@@ -81,7 +79,7 @@ export function HeroSection({ content }: { content: LandingHeroContent }) {
           {content.scrollCue.label}
         </Link>
         {/* Three equal columns across a small screen; a row in the bottom corner on a wide one. */}
-        <ul data-hero-front="" className="absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] mx-auto grid max-w-md grid-cols-3 divide-x divide-hero-lavender/35 lg:inset-x-auto lg:bottom-4 lg:right-[3.9%] lg:flex lg:max-w-none lg:items-center">
+        <ul className="absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] mx-auto grid max-w-md grid-cols-3 divide-x divide-hero-lavender/35 lg:inset-x-auto lg:bottom-4 lg:right-[3.9%] lg:flex lg:max-w-none lg:items-center">
           {content.highlights.map((highlight) => {
             const Icon = ICONS[highlight.icon];
             return (

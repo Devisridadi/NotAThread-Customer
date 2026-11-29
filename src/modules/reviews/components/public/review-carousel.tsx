@@ -11,11 +11,12 @@ function Card({ review, front }: { review: FeaturedReview; front: boolean }) {
   const { image } = review;
   return (
     <figure
-      className={`relative flex h-full flex-col overflow-hidden ${GLASS_PANEL} transition-shadow duration-500 ${
+      className={`@container relative flex h-full flex-col overflow-hidden ${GLASS_PANEL} transition-shadow duration-500 ${
         front ? 'shadow-[0_0_60px_-12px_var(--thread)]' : ''
       }`}
     >
-      <div className="relative h-[40%] shrink-0 sm:h-[46%] overflow-hidden bg-[radial-gradient(circle_at_50%_60%,color-mix(in_srgb,var(--color-hero-lavender)_35%,transparent),transparent_70%)]">
+      {/* The picture takes the room the quote leaves, so the words are shown in full. */}
+      <div className="relative min-h-16 flex-1 overflow-hidden bg-[radial-gradient(circle_at_50%_60%,color-mix(in_srgb,var(--color-hero-lavender)_35%,transparent),transparent_70%)]">
         {image &&
           (isCutout(image) ? (
             <Image src={image.url} alt={image.alt ?? ''} fill sizes="300px" draggable={false} className="object-contain p-5 drop-shadow-[0_10px_18px_rgb(0_0_0/0.45)]" />
@@ -23,16 +24,17 @@ function Card({ review, front }: { review: FeaturedReview; front: boolean }) {
             <Image src={image.url} alt={image.alt ?? ''} fill sizes="300px" draggable={false} className="object-cover" />
           ))}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-4 sm:p-5">
+      <div className="flex shrink-0 flex-col gap-2 p-4 sm:p-5">
         <span role="img" aria-label={`${review.rating} out of 5 stars`} className="flex gap-1 text-hero-peach">
           {Array.from({ length: review.rating }, (_, i) => (
             <Star key={i} aria-hidden="true" className="size-4 fill-current" />
           ))}
         </span>
-        <blockquote className={`${SERIF} line-clamp-3 sm:line-clamp-4 text-[clamp(1rem,1.4vw,1.2rem)] italic leading-snug text-hero-sand`}>
+        {/* Only a very long review is shortened, with an ellipsis. */}
+        <blockquote className={`${SERIF} line-clamp-7 text-[clamp(0.9rem,6.4cqw,1.2rem)] italic leading-snug text-hero-sand`}>
           “{review.body}”
         </blockquote>
-        <figcaption className="mt-auto text-xs">
+        <figcaption className="text-xs">
           <strong className="block font-semibold text-hero-sand">{review.userDisplayName}</strong>
           <span className="text-hero-sand/75">{review.productName}</span>
         </figcaption>

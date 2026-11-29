@@ -9,7 +9,7 @@ import { SPACE_TOP } from './theme';
  */
 const SKY = {
   backgroundColor: '#0c0710',
-  backgroundImage: "url('/images/galaxy-below-bg.jpg')",
+  backgroundImage: "url('/images/galaxy-below-bg.webp')",
   backgroundRepeat: 'repeat-y',
   backgroundPosition: 'top center',
   // Never narrower than 900px, so small screens see the clouds at a natural size.

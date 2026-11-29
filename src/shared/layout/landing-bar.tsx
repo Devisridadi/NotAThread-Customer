@@ -10,9 +10,11 @@ const ICON_LINK = 'flex size-11 items-center justify-center rounded-full text-br
 /** The header of the landing page, as drawn in the approved mock-up. */
 export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) {
   const [home, ...rest] = LANDING_NAV;
+  // The wishlist and requests need an account, so a visitor signs in first.
+  const wishlist = routes.auth.loginThen(routes.account.wishlist());
   const custom = [
-    { label: 'Custom order', href: routes.customOrders.new() },
-    { label: 'Bulk order', href: routes.customOrders.newBulk() },
+    { label: 'Custom order', href: routes.auth.loginThen(routes.customOrders.new()) },
+    { label: 'Bulk order', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
   ];
   const mobileLinks: LandingNavLink[] = [
     home!,
@@ -20,7 +22,7 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
     ...rest,
     { label: 'Shop', href: routes.products.list() },
     ...custom,
-    { label: 'Wishlist', href: routes.account.wishlist() },
+    { label: 'Wishlist', href: wishlist },
     { label: 'Sign in', href: routes.auth.login() },
   ];
 
@@ -38,7 +40,7 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
         <Link href={routes.products.list()} aria-label="Search products" className={`${ICON_LINK} max-[22.5rem]:hidden xl:max-[90rem]:hidden`}>
           <Search aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
-        <Link href={routes.account.wishlist()} aria-label="Wishlist" className={`${ICON_LINK} max-sm:hidden`}>
+        <Link href={wishlist} aria-label="Wishlist" className={`${ICON_LINK} max-sm:hidden`}>
           <Heart aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
         <Link href={routes.guestCart()} aria-label="Cart" className={ICON_LINK}>

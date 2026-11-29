@@ -4,10 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { BrandStar } from '@/shared/ui/brand-star';
 import { SectionHeading } from '@/shared/ui/section-heading';
-import { BUTTON_SAND, GLASS_PANEL, PANEL_STAR, SECTION_SPACE, SHELL } from '@/shared/ui/theme';
-
-const FIELD =
-  'w-full rounded-md border border-hero-lavender/70 bg-hero-black px-3.5 text-hero-sand disabled:cursor-not-allowed';
+import { BUTTON_SAND, GLASS_PANEL, PANEL_STAR, SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
 
 export function ContactSection({ settings, heading }: { settings: SiteSettings; heading: Heading }) {
   const channels = [
@@ -45,33 +42,15 @@ export function ContactSection({ settings, heading }: { settings: SiteSettings; 
           </dl>
         </div>
 
-        {/* The fields stay disabled until the API can receive an enquiry, so nothing typed is lost. */}
-        <div className={`relative flex flex-col gap-6 p-6 sm:p-11 ${GLASS_PANEL}`}>
+        {/* No form here until the API can receive an enquiry: a short card leads to the contact page. */}
+        <div className={`relative flex flex-col items-start gap-5 self-center p-6 sm:p-11 ${GLASS_PANEL}`}>
           <BrandStar className={PANEL_STAR} />
-          <p id="enquiry-note" className="text-sm text-hero-sand/90">
-            The online enquiry form is not open yet.
+          <h3 className={`${SERIF} text-balance text-4xl leading-tight`}>Have something in mind?</h3>
+          <p className="max-w-md leading-relaxed text-hero-sand/90">
+            Tell us about the piece, the occasion and when you need it. Our contact page shows how to reach us.
           </p>
-          <fieldset disabled aria-describedby="enquiry-note" className="grid gap-5 opacity-70 sm:grid-cols-2">
-            <legend className="sr-only">Enquiry form</legend>
-            <label className="flex flex-col gap-2 text-sm">
-              Name
-              <input type="text" autoComplete="name" className={`${FIELD} h-12`} />
-            </label>
-            <label className="flex flex-col gap-2 text-sm">
-              Phone
-              <input type="tel" autoComplete="tel" className={`${FIELD} h-12`} />
-            </label>
-            <label className="flex flex-col gap-2 text-sm sm:col-span-2">
-              Email
-              <input type="email" autoComplete="email" className={`${FIELD} h-12`} />
-            </label>
-            <label className="flex flex-col gap-2 text-sm sm:col-span-2">
-              Your message
-              <textarea rows={5} className={`${FIELD} resize-y py-3`} />
-            </label>
-          </fieldset>
-          <Link href={routes.contact()} className={`${BUTTON_SAND} self-start`}>
-            Open contact page
+          <Link href={routes.contact()} className={BUTTON_SAND}>
+            Contact us
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </div>

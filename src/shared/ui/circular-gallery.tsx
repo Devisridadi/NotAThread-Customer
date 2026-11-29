@@ -48,7 +48,8 @@ export function CircularGallery<T>({
     if (!stage) return;
     const fit = () => {
       const W = stage.clientWidth, H = stage.clientHeight;
-      const h = Math.max(220, Math.min(400, H * 0.72, (W * 0.7 * 4) / 3));
+      // Never so small that a card's words do not fit: on short screens it takes more of the room.
+      const h = Math.max(Math.min(300, H * 0.92), Math.min(400, H * 0.72, (W * 0.7 * 4) / 3));
       const w = Math.round(h * 0.75);
       // just far enough out that neighbours do not overlap
       const r = Math.round((w / 2 / Math.tan(Math.PI / Math.max(3, n))) * 1.12);

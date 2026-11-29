@@ -66,7 +66,7 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
         examples: ['Review', 'Quotation', 'Your decision'],
       },
     ],
-    cta: { label: 'Start your custom order', href: routes.customOrders.new() },
+    cta: { label: 'Start your custom order', href: routes.auth.loginThen(routes.customOrders.new()) },
     images: [
       cutout('frame-jersey-seven', 'Example of a framed tufted jersey'),
       photo('detail-pet', 1000, 1100, 'Example of a tufted pet portrait'),
@@ -179,7 +179,7 @@ export const LANDING_SECTIONS: Omit<LandingContent, 'hero' | 'sky' | 'offers'> =
       'Gift buyers',
       'Anyone ordering several custom pieces',
     ],
-    cta: { label: 'Request a bulk quotation', href: routes.customOrders.newBulk() },
+    cta: { label: 'Request a bulk quotation', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
   },
 };
 
