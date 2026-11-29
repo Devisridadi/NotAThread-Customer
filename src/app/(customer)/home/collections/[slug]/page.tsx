@@ -1,7 +1,6 @@
-import { routes } from '@nat/contracts/routes';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CollectionView, getCollectionBySlug, getCollections } from '@/modules/catalog';
+import { CollectionShelf, getCollectionBySlug, getSubcategories } from '@/modules/catalog';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -12,16 +11,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CustomerCollectionPage({ params }: Props) {
   const { slug } = await params;
-  const [found, collections] = await Promise.all([getCollectionBySlug(slug), getCollections()]);
+  const [found, subcategories] = await Promise.all([getCollectionBySlug(slug), getSubcategories()]);
   if (!found) notFound();
 
   return (
-    <CollectionView
+    <CollectionShelf
       {...found}
-      collections={collections}
-      hrefFor={routes.customerCollections.detail}
-      productHref={routes.customerProducts.detail}
-      back={{ href: routes.home(), label: 'My home' }}
+      subcategories={subcategories.filter((item) => item.collectionId === found.collection.id)}
     />
   );
 }

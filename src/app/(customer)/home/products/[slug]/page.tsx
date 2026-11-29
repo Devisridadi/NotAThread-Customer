@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCollections, getProductBySlug, HomeProducts, ProductView } from '@/modules/catalog';
+import { getCollections, getProductBySlug, getSubcategories, HomeProducts, ProductView } from '@/modules/catalog';
 import { getSiteSettings } from '@/modules/content';
 import { getProductReviews, ProductReviews } from '@/modules/reviews';
 
@@ -15,8 +15,9 @@ export default async function CustomerProductPage({ params }: Props) {
   const { slug } = await params;
   const found = await getProductBySlug(slug);
   if (!found) notFound();
-  const [collections, settings, reviews] = await Promise.all([
+  const [collections, subcategories, settings, reviews] = await Promise.all([
     getCollections(),
+    getSubcategories(),
     getSiteSettings(),
     getProductReviews(found.product.id),
   ]);
@@ -24,7 +25,12 @@ export default async function CustomerProductPage({ params }: Props) {
   return (
     // The key gives each product its own choices and messages when moving between related pieces.
     <div key={found.product.id} className="space-y-10">
-      <ProductView product={found.product} collection={found.collection} serviceAreas={settings.serviceAreas} />
+      <ProductView
+        product={found.product}
+        collection={found.collection}
+        subcategory={subcategories.find((item) => item.id === found.product.subcategoryId) ?? null}
+        serviceAreas={settings.serviceAreas}
+      />
       <ProductReviews reviews={reviews} />
       <HomeProducts id="product-related" title="More from this collection" products={found.related} collections={collections} />
     </div>

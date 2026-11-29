@@ -1,9 +1,8 @@
-import type { Collection, Product } from '@nat/contracts/entities';
+import type { Collection, Product, Subcategory } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import Image from 'next/image';
-import Link from 'next/link';
 import { isCutout } from '@/shared/lib/photos';
-import { BackLink } from '@/shared/ui/back-link';
+import { Breadcrumbs } from '@/shared/ui/breadcrumbs';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
 import { TYPE_LABELS } from '../public/product-card';
 import { ProductBuyBox } from './product-buy-box';
@@ -11,15 +10,24 @@ import { ProductBuyBox } from './product-buy-box';
 interface ProductViewProps {
   product: Product;
   collection: Collection | null;
+  subcategory: Subcategory | null;
   /** Where the piece can be delivered, in words. */
   serviceAreas: string[];
 }
 
 /** One product: its pictures, description, price and choices. Needs a `@container` parent. */
-export function ProductView({ product, collection, serviceAreas }: ProductViewProps) {
+export function ProductView({ product, collection, subcategory, serviceAreas }: ProductViewProps) {
   return (
     <div>
-      <BackLink href={routes.customerProducts.list()} label="Shop" />
+      <Breadcrumbs
+        items={[
+          { label: 'Shop', href: routes.customerProducts.list() },
+          ...(collection ? [{ label: collection.name, href: routes.customerCollections.detail(collection.slug) }] : []),
+          ...(collection && subcategory
+            ? [{ label: subcategory.name, href: routes.customerCollections.subcategory(collection.slug, subcategory.slug) }]
+            : []),
+        ]}
+      />
       <div className="grid items-start gap-6 @3xl:grid-cols-2 @5xl:gap-10">
         <ul aria-label="Pictures" className="grid gap-3 @3xl:sticky @3xl:top-24">
           {(product.images.length > 0 ? product.images : [null]).map((image, index) => (
@@ -47,14 +55,6 @@ export function ProductView({ product, collection, serviceAreas }: ProductViewPr
 
         <div className="space-y-5">
           <div>
-            {collection && (
-              <Link
-                href={routes.customerCollections.detail(collection.slug)}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
-              >
-                {collection.name}
-              </Link>
-            )}
             <h1 className="text-4xl font-semibold text-brand @5xl:text-5xl">{product.name}</h1>
             <p className="mt-3">
               <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-text-muted">

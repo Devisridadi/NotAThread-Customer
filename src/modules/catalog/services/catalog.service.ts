@@ -1,4 +1,4 @@
-import type { Collection, FileRef, Product, Uuid } from '@nat/contracts/entities';
+import type { Collection, FileRef, Product, Subcategory, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
 import { cutout, photo } from '@/shared/lib/photos';
 
@@ -22,6 +22,22 @@ const COLLECTIONS: Collection[] = [
     cutout('mini-panda-holder', 'Tufted panda face holder with a pair of spectacles resting on it')),
   collection(5, 'custom-rugs', 'Custom Rugs', 'Sculpted rugs in the shapes and characters you love.',
     cutout('rug-web-hero', 'Round tufted rug showing a red masked hero in front of a web')),
+];
+
+function subcategory(collectionSlug: string, sortOrder: number, slug: string, name: string): Subcategory {
+  return { id: `sub-${slug}`, collectionId: `col-${collectionSlug}`, slug, name, sortOrder, isVisible: true };
+}
+
+/* SAMPLE: the shop names its own subcollections in the admin. */
+const SUBCATEGORIES: Subcategory[] = [
+  subcategory('wedding', 1, 'couple-monograms', 'Couple Monograms'),
+  subcategory('custom-frames', 1, 'jersey-frames', 'Jersey Frames'),
+  subcategory('custom-frames', 2, 'mirror-frames', 'Mirror Frames'),
+  subcategory('pet-portraits', 1, 'dog-portraits', 'Dog Portraits'),
+  subcategory('mini-crafts', 1, 'desk-holders', 'Desk Holders'),
+  subcategory('mini-crafts', 2, 'mats', 'Mats'),
+  subcategory('custom-rugs', 1, 'food-shapes', 'Food Shapes'),
+  subcategory('custom-rugs', 2, 'character-rugs', 'Character Rugs'),
 ];
 
 function product(
@@ -72,6 +88,18 @@ function piece(slug: string, name: string, collectionSlug: string, image: FileRe
   return product(slug, name, collectionSlug, 'quotation_only', null, image, false);
 }
 
+/** Which subcollection each sample piece sits in. */
+const PRODUCT_SUBCATEGORY: Record<string, string> = {
+  'biscuit-rug': 'food-shapes',
+  'couple-monogram-wedding-piece': 'couple-monograms',
+  'golden-soul-pet-portrait': 'dog-portraits',
+  'panda-spectacle-holder': 'desk-holders',
+  'framed-jersey-tribute': 'jersey-frames',
+  'bow-mirror-frame': 'mirror-frames',
+  'game-controller-mats': 'mats',
+  'web-hero-round-rug': 'character-rugs',
+};
+
 const PRODUCTS: Product[] = [
   // Featured on the landing and home pages, in this order. Their prices are samples.
   product('biscuit-rug', 'Biscuit Rug', 'custom-rugs', 'made_to_order', 8999,
@@ -90,7 +118,7 @@ const PRODUCTS: Product[] = [
     cutout('mini-game-pads', 'Game Controller Mats')),
   piece('web-hero-round-rug', 'Web Hero Round Rug', 'custom-rugs',
     cutout('rug-web-hero', 'Web Hero Round Rug')),
-];
+].map((item) => ({ ...item, subcategoryId: `sub-${PRODUCT_SUBCATEGORY[item.slug]}` }));
 
 export async function getCollections(): Promise<Collection[]> {
   return COLLECTIONS.filter((item) => item.isVisible).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -98,6 +126,11 @@ export async function getCollections(): Promise<Collection[]> {
 
 export async function getFeaturedProducts(): Promise<Product[]> {
   return PRODUCTS.filter((item) => item.isFeatured && item.status === 'published');
+}
+
+/** The visible subcollections, in the order of the admin. */
+export async function getSubcategories(): Promise<Subcategory[]> {
+  return SUBCATEGORIES.filter((item) => item.isVisible).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
 /** Every published product, featured pieces first. */

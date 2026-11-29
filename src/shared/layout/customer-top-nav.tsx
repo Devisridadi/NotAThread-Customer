@@ -1,5 +1,6 @@
 'use client';
 
+import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CUSTOMER_SHOP_NAV } from './nav-links';
@@ -12,7 +13,11 @@ export function CustomerTopNav() {
     <nav aria-label="Main" className="hidden lg:block">
       <ul className="flex items-center gap-8 text-sm font-medium">
         {CUSTOMER_SHOP_NAV.map((link) => {
-          const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
+          // The collections are part of the shop.
+          const current =
+            pathname === link.href ||
+            pathname.startsWith(`${link.href}/`) ||
+            (link.href === routes.customerProducts.list() && pathname.startsWith(routes.customerCollections.detail('')));
           return (
             <li key={link.href}>
               <Link
