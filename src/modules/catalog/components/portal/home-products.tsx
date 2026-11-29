@@ -1,18 +1,36 @@
-import type { Product } from '@nat/contracts/entities';
+import type { Collection, Product, Uuid } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
-import { ProductCard } from '../public/product-card';
+import { HomeProductGrid } from './home-product-grid';
 
-/** Selected products for the customer home page. */
-export function HomeProducts({ products }: { products: Product[] }) {
+interface HomeProductsProps {
+  /** Makes the heading id unique when the page has more than one of these sections. */
+  id: string;
+  title: string;
+  /** A short line under the title, for example that the data is a sample. */
+  note?: string;
+  products: Product[];
+  collections: Collection[];
+  /** Products that get a "New" tag. */
+  newIds?: Uuid[];
+  /** Show the product type filters. */
+  filters?: boolean;
+}
+
+/** A titled set of product cards for the customer home page. */
+export function HomeProducts({ id, title, note, products, collections, newIds = [], filters = false }: HomeProductsProps) {
   if (products.length === 0) return null;
+  const titleId = `${id}-title`;
 
   return (
-    <section aria-labelledby="home-products-title">
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 id="home-products-title" className="text-3xl font-semibold text-brand">
-          Picked for you
-        </h2>
+    <section aria-labelledby={titleId} className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div>
+          <h2 id={titleId} className="text-3xl font-semibold text-brand sm:text-4xl">
+            {title}
+          </h2>
+          {note && <p className="mt-1 text-sm text-text-muted">{note}</p>}
+        </div>
         <Link
           href={routes.products.list()}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
@@ -20,13 +38,7 @@ export function HomeProducts({ products }: { products: Product[] }) {
           View all<span className="sr-only"> products</span>
         </Link>
       </div>
-      <ul className="grid gap-5 @lg:grid-cols-2 @5xl:grid-cols-4">
-        {products.map((product, index) => (
-          <li key={product.id}>
-            <ProductCard product={product} tone={index} />
-          </li>
-        ))}
-      </ul>
+      <HomeProductGrid products={products} collections={collections} newIds={newIds} filters={filters} />
     </section>
   );
 }

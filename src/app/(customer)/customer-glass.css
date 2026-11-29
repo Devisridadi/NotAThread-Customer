@@ -1,0 +1,91 @@
+/*
+ * Glass look for the customer pages. Loaded by app/(customer)/layout.tsx and scoped to `.nat-glass-scope`,
+ * so the landing and public pages keep their colours.
+ *
+ * No backdrop-filter: it re-blurs on every scroll frame and stutters on weak graphics chips. The glass is
+ * made from see-through white panels with a bright top edge and a soft shadow, over a softly coloured
+ * background that is painted once and never moves.
+ */
+
+.nat-glass-scope {
+  /* Panels let the coloured background through. */
+  --color-surface: color-mix(in srgb, white 62%, transparent);
+  --color-surface-muted: color-mix(in srgb, var(--color-sand) 42%, transparent);
+  --color-border: color-mix(in srgb, var(--color-brand) 11%, transparent);
+  /* Apple-like easing: quick start, long soft settle. */
+  --ease-glass: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Pop-ups stay solid, so the page behind never shows through the text. */
+.nat-glass-scope dialog {
+  --color-surface: var(--color-brand-contrast);
+  --color-surface-muted: var(--color-sand);
+}
+
+/* The coloured background: one fixed layer of soft light, drawn once. */
+.nat-glass-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 48vmax at 8% -4%, color-mix(in srgb, var(--color-hero-lavender) 44%, transparent), transparent 70%),
+    radial-gradient(52vmax 44vmax at 100% 12%, color-mix(in srgb, var(--color-hero-peach) 50%, transparent), transparent 70%),
+    radial-gradient(70vmax 52vmax at 55% 108%, color-mix(in srgb, var(--color-hero-sand) 85%, transparent), transparent 70%),
+    var(--color-bg);
+  /* Its own layer, so scrolling only moves the content above it. */
+  transform: translateZ(0);
+}
+
+@layer components {
+  /* Every panel and card: a bright top edge, a faint inner rim and a soft shadow. */
+  .nat-glass-scope .bg-surface {
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in srgb, white 90%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, white 30%, transparent),
+      0 1px 2px color-mix(in srgb, var(--color-hero-plum) 4%, transparent),
+      0 14px 34px -18px color-mix(in srgb, var(--color-hero-plum) 22%, transparent);
+  }
+
+  /* Large glass panels get a soft sheen from the top. */
+  .nat-glass {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, white 55%, transparent),
+      color-mix(in srgb, white 0%, transparent) 45%
+    );
+  }
+
+  /* The sticky header: nearly solid, because nothing blurs what scrolls under it. */
+  .nat-glass-bar {
+    background-color: color-mix(in srgb, var(--color-bg) 97%, transparent);
+    box-shadow:
+      inset 0 -1px 0 0 color-mix(in srgb, white 60%, transparent),
+      0 8px 24px -20px color-mix(in srgb, var(--color-hero-plum) 30%, transparent);
+  }
+
+  /* A gentle press on buttons and pill links. */
+  .nat-glass-scope :is(button, a.rounded-full, a.rounded-2xl, a.rounded-3xl) {
+    -webkit-tap-highlight-color: transparent;
+    transition-property: transform, color, background-color, border-color, box-shadow;
+    transition-duration: 0.2s;
+    transition-timing-function: var(--ease-glass);
+  }
+
+  .nat-glass-scope :is(button, a.rounded-full):not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nat-glass-scope :is(button, a.rounded-full):active {
+    transform: none;
+  }
+}
+
+/* Windows high contrast: plain borders instead of glass. */
+@media (forced-colors: active) {
+  .nat-glass-backdrop {
+    display: none;
+  }
+}

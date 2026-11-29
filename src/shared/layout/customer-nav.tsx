@@ -54,7 +54,7 @@ export function CustomerNav() {
                 className={`${ITEM} ${
                   active
                     ? 'bg-brand text-brand-contrast'
-                    : 'border border-border bg-surface hover:border-brand lg:border-transparent lg:bg-transparent'
+                    : 'border border-border bg-surface hover:border-brand lg:border-transparent lg:bg-transparent lg:shadow-none lg:hover:bg-surface'
                 }`}
               >
                 {Icon && <Icon aria-hidden="true" className="size-4" />}

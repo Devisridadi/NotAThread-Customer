@@ -3,16 +3,16 @@
 import type { FileRef, Order, Uuid } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { ChevronRight, Package } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatDate, formatInr } from '@/shared/lib/format';
+import { isCutout } from '@/shared/lib/photos';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { FilterTabs } from '@/shared/ui/filter-tabs';
-import { Media } from '@/shared/ui/media';
 import { PAYMENT_STATUS_LABELS, showsPayment } from '../order-labels';
 import { OrderStatusBadge } from './order-status-badge';
-import { OrderWall } from './wall/order-wall';
 
 const FILTERS = [
   { key: 'all', label: 'All', matches: () => true },
@@ -23,29 +23,21 @@ const FILTERS = [
 
 type Filter = (typeof FILTERS)[number]['key'];
 
-const VIEWS = [
-  { key: 'wall', label: 'Gallery' },
-  { key: 'list', label: 'List' },
-] as const;
-
 interface OrderListProps {
   orders: Order[];
   /** Product pictures, by product id. */
   images: Record<Uuid, FileRef>;
 }
 
+/** The customer's orders as simple cards, with filters. */
 export function OrderList({ orders, images }: OrderListProps) {
   const [filter, setFilter] = useState<Filter>('all');
-  const [view, setView] = useState<(typeof VIEWS)[number]['key']>('wall');
   const active = FILTERS.find((entry) => entry.key === filter) ?? FILTERS[0];
   const shown = orders.filter(active.matches);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap justify-between gap-3">
-        <FilterTabs label="Show orders" options={FILTERS} value={filter} onChange={setFilter} />
-        <FilterTabs label="View orders as" options={VIEWS} value={view} onChange={setView} />
-      </div>
+      <FilterTabs label="Show orders" options={FILTERS} value={filter} onChange={setFilter} />
       <p role="status" className="sr-only">
         {shown.length === 1 ? '1 order shown' : `${shown.length} orders shown`}
       </p>
@@ -60,44 +52,61 @@ export function OrderList({ orders, images }: OrderListProps) {
             </Link>
           }
         />
-      ) : view === 'wall' ? (
-        // A new key hangs the frames again for a new set of orders.
-        <OrderWall key={filter} orders={shown} images={images} />
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3">
-          {shown.map((order) => (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4">
+          {shown.map((order, index) => (
             <li key={order.id} className="grid">
-              <Link
-                href={routes.orders.detail(order.ref)}
-                className="flex items-center gap-4 rounded-3xl border border-border bg-surface p-4 transition hover:border-brand hover:shadow-lg sm:p-5"
-              >
-                <Media
-                  image={images[order.items[0]?.productId ?? ''] ?? null}
-                  sizes="6rem"
-                  className="size-16 shrink-0 self-start rounded-2xl sm:size-24 sm:self-center"
-                  decorative
-                />
-                <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                  <OrderStatusBadge status={order.status} />
-                  <span className="font-semibold">{order.ref}</span>
-                  <span className="text-sm text-text-muted">
-                    {order.items.map((item) => `${item.nameSnapshot} × ${item.quantity}`).join(', ')}
-                  </span>
-                  <span className="text-sm">
-                    <span className="font-semibold">{formatInr(order.pricing.totalPaise)}</span>
-                    <span className="text-text-muted">
-                      {' '}
-                      · {formatDate(order.placedAt)}
-                      {showsPayment(order) && ` · ${PAYMENT_STATUS_LABELS[order.paymentStatus]}`}
-                    </span>
-                  </span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-text-muted" />
-              </Link>
+              <OrderCard order={order} image={images[order.items[0]?.productId ?? ''] ?? null} eager={index < 3} />
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function OrderCard({ order, image, eager }: { order: Order; image: FileRef | null; eager: boolean }) {
+  const [first, ...rest] = order.items;
+
+  return (
+    <Link
+      href={routes.orders.detail(order.ref)}
+      className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition hover:border-brand"
+    >
+      <span className="relative block aspect-[4/3] border-b border-border">
+        {image ? (
+          <span className={`absolute ${isCutout(image) ? 'inset-[10%]' : 'inset-3 overflow-hidden rounded-2xl'}`}>
+            <Image
+              src={image.url}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw"
+              loading={eager ? 'eager' : undefined}
+              className={isCutout(image) ? 'object-contain' : 'object-cover'}
+            />
+          </span>
+        ) : (
+          <span className="absolute inset-0 flex items-center justify-center text-text-muted">
+            <Package aria-hidden="true" className="size-10" />
+          </span>
+        )}
+      </span>
+      <span className="flex flex-1 flex-col items-start gap-1.5 p-5">
+        <OrderStatusBadge status={order.status} />
+        <span className="font-semibold">{order.ref}</span>
+        <span className="text-sm text-text-muted">
+          {first && `${first.nameSnapshot} × ${first.quantity}`}
+          {rest.length > 0 && ` and ${rest.length} more`}
+        </span>
+        <span className="text-lg font-semibold">{formatInr(order.pricing.totalPaise)}</span>
+        <span className="text-sm text-text-muted">
+          {formatDate(order.placedAt)}
+          {showsPayment(order) && ` · ${PAYMENT_STATUS_LABELS[order.paymentStatus]}`}
+        </span>
+        <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-brand">
+          View order <ChevronRight aria-hidden="true" className="size-4" />
+        </span>
+      </span>
+    </Link>
   );
 }

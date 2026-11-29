@@ -18,7 +18,7 @@ export function CustomerHeader({ cartCount, unreadCount }: CustomerHeaderProps) 
   const shopLinks = PUBLIC_NAV.filter((link) => link.href !== routes.landingCollections());
 
   return (
-    <header className="sticky inset-x-0 top-0 z-40 border-b border-border bg-bg/95 backdrop-blur">
+    <header className="nat-glass-bar sticky inset-x-0 top-0 z-40 border-b border-border">
       <div className="flex h-16 items-center justify-between gap-2 px-4 sm:px-6 2xl:px-12">
         <Wordmark className="h-12" eager />
         <nav aria-label="Main" className="hidden lg:block">

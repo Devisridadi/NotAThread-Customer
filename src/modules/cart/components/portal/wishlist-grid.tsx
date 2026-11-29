@@ -4,13 +4,12 @@ import type { FileRef, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
 import { routes } from '@nat/contracts/routes';
 import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { isCutout } from '@/shared/lib/photos';
 import { buttonClass } from '@/shared/ui/button-link';
-import { CoverFlowCarousel } from '@/shared/ui/coverflow-carousel';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { Notice } from '@/shared/ui/notice';
 
 export interface WishlistEntry {
@@ -23,20 +22,12 @@ export interface WishlistEntry {
   price: string;
   /** The product's own page. */
   href: string;
-  /** The product card, drawn by the page from the catalogue module. */
-  card: ReactNode;
 }
 
-const VIEWS = [
-  { key: 'carousel', label: 'Carousel' },
-  { key: 'grid', label: 'Grid' },
-] as const;
-
-/** Saved products. Changes stay on screen only until the API exists. */
+/** Saved products as simple cards. Changes stay on screen only until the API exists. */
 export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
   const [items, setItems] = useState(entries);
   const [message, setMessage] = useState<string | null>(null);
-  const [view, setView] = useState<(typeof VIEWS)[number]['key']>('carousel');
 
   const add = (item: WishlistEntry) => setMessage(`Preview: “${item.name}” was not added. The cart is not connected yet.`);
   const remove = (item: WishlistEntry) => {
@@ -59,69 +50,45 @@ export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
           }
         />
       ) : (
-        <>
-          <div className="flex justify-end">
-            <FilterTabs label="View wishlist as" options={VIEWS} value={view} onChange={setView} />
-          </div>
-          {view === 'carousel' ? (
-            <CoverFlowCarousel
-              label="Your saved pieces"
-              linkLabel="View product"
-              autoplay
-              items={items.map((item) => ({
-                id: item.productId,
-                title: item.name,
-                tag: item.typeLabel,
-                detail: item.price,
-                src: item.image?.url,
-                contain: item.image ? isCutout(item.image) : false,
-                alt: item.image?.alt ?? item.name,
-                href: item.href,
-              }))}
-              actions={(front) => {
-                const item = items.find((entry) => entry.productId === front.id);
-                if (!item) return null;
-                return (
-                  <>
-                    {item.fulfilmentType === 'quotation_only' ? (
-                      <Link href={routes.customOrders.new()} className={buttonClass('gold')}>
-                        Request a quotation
-                      </Link>
-                    ) : (
-                      <button type="button" onClick={() => add(item)} className={buttonClass('gold')}>
-                        <ShoppingBag aria-hidden="true" className="size-4" />
-                        Add to cart
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item.name} from wishlist`}
-                      onClick={() => remove(item)}
-                      className={buttonClass('outline-light')}
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4">
+          {items.map((item, index) => (
+            <li key={item.productId} className="grid">
+              <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface">
+                <Link href={item.href} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] border-b border-border">
+                  {item.image ? (
+                    <span
+                      className={`absolute ${isCutout(item.image) ? 'inset-[10%]' : 'inset-3 overflow-hidden rounded-2xl'}`}
                     >
-                      <Trash2 aria-hidden="true" className="size-4" />
-                      Remove
-                    </button>
-                  </>
-                );
-              }}
-            />
-          ) : (
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
-              {items.map((item) => (
-                <li key={item.productId} className="flex flex-col gap-3">
-                  <div className="flex-1">{item.card}</div>
-                  <div className="flex gap-2">
+                      <Image
+                        src={item.image.url}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw"
+                        loading={index < 3 ? 'eager' : undefined}
+                        className={isCutout(item.image) ? 'object-contain' : 'object-cover'}
+                      />
+                    </span>
+                  ) : (
+                    <span className="absolute inset-0 flex items-center justify-center text-text-muted">
+                      <Heart className="size-10" />
+                    </span>
+                  )}
+                </Link>
+                <div className="flex flex-1 flex-col items-start gap-1.5 p-5">
+                  <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-text-muted">
+                    {item.typeLabel}
+                  </span>
+                  <Link href={item.href} className="inline-flex min-h-11 items-center font-semibold hover:text-brand hover:underline">
+                    {item.name}
+                  </Link>
+                  <span className="text-lg font-semibold text-brand">{item.price}</span>
+                  <div className="mt-auto flex w-full gap-2 pt-3">
                     {item.fulfilmentType === 'quotation_only' ? (
                       <Link href={routes.customOrders.new()} className={`${buttonClass()} flex-1`}>
                         Request a quotation
                       </Link>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => add(item)}
-                        className={`${buttonClass()} flex-1`}
-                      >
+                      <button type="button" onClick={() => add(item)} className={`${buttonClass()} flex-1`}>
                         <ShoppingBag aria-hidden="true" className="size-4" />
                         Add to cart
                       </button>
@@ -135,11 +102,11 @@ export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
                       <Trash2 aria-hidden="true" className="size-4" />
                     </button>
                   </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

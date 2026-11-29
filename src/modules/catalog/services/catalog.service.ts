@@ -100,6 +100,19 @@ export async function getFeaturedProducts(): Promise<Product[]> {
   return PRODUCTS.filter((item) => item.isFeatured && item.status === 'published');
 }
 
+/*
+ * SAMPLE: products have no "added on" date yet, so the newest pieces are picked by hand. Replace with
+ * the API's newest published products (with pictures) once it exists.
+ */
+const NEW_SLUGS = ['bow-mirror-frame', 'game-controller-mats', 'biscuit-rug', 'panda-spectacle-holder'];
+
+/** The newest published pieces that have a picture, newest first. */
+export async function getNewProducts(): Promise<Product[]> {
+  return NEW_SLUGS.flatMap((slug) =>
+    PRODUCTS.filter((item) => item.slug === slug && item.status === 'published' && item.images.length > 0),
+  );
+}
+
 /** A visible collection with its published pieces that have a picture. */
 export async function getCollectionBySlug(slug: string): Promise<{ collection: Collection; products: Product[] } | null> {
   const found = COLLECTIONS.find((item) => item.slug === slug && item.isVisible);
