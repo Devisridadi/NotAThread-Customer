@@ -4,6 +4,7 @@ export { PasswordForm } from './components/portal/password-form';
 export { ProfileForm } from './components/portal/profile-form';
 export { AddMobileForm } from './components/public/add-mobile-form';
 export { AuthCard } from './components/public/auth-card';
+export { AuthShowcase } from './components/public/auth-showcase';
 export { ForgotPasswordForm } from './components/public/forgot-password-form';
 export { LinkGoogleForm } from './components/public/link-google-form';
 export { LoginForm } from './components/public/login-form';

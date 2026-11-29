@@ -61,3 +61,8 @@ const MINE: Review[] = [
 export async function getMyReviews(): Promise<Review[]> {
   return MINE;
 }
+
+/** Approved reviews of one product. SAMPLE: only the sample reviews above exist. */
+export async function getProductReviews(productId: string): Promise<Review[]> {
+  return MINE.filter((review) => review.productId === productId && review.status === 'approved');
+}

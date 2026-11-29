@@ -24,10 +24,12 @@ interface HomeProductGridProps {
   newIds: Uuid[];
   /** Show the product type filters. */
   filters?: boolean;
+  /** How many pictures to load at once, for a grid that is on screen at first paint. */
+  eagerCount?: number;
 }
 
 /** Product cards with type filters. Saving to the wishlist is a preview until the API exists. */
-export function HomeProductGrid({ products, collections, newIds, filters = false }: HomeProductGridProps) {
+export function HomeProductGrid({ products, collections, newIds, filters = false, eagerCount = 0 }: HomeProductGridProps) {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [message, setMessage] = useState<string | null>(null);
 
@@ -48,15 +50,14 @@ export function HomeProductGrid({ products, collections, newIds, filters = false
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 @3xl:grid-cols-3 @5xl:grid-cols-4">
         {shown.map((product, index) => (
           <li key={product.id}>
-
               <HomeProductCard
                 product={product}
                 collection={collections.find((item) => item.id === product.collectionId)?.name ?? ''}
                 isNew={newIds.includes(product.id)}
                 tone={index}
+                eager={index < eagerCount}
                 onSave={() => setMessage(`Preview: “${product.name}” was not saved. The wishlist is not connected yet.`)}
               />
-
           </li>
         ))}
       </ul>
@@ -69,11 +70,12 @@ interface HomeProductCardProps {
   collection: string;
   isNew: boolean;
   tone: number;
+  eager: boolean;
   onSave: () => void;
 }
 
 /** A white card with the piece shown whole on cream, without a coloured box behind it. */
-function HomeProductCard({ product, collection, isNew, tone, onSave }: HomeProductCardProps) {
+function HomeProductCard({ product, collection, isNew, tone, eager, onSave }: HomeProductCardProps) {
   const image = product.images[0] ?? null;
 
   return (
@@ -85,6 +87,7 @@ function HomeProductCard({ product, collection, isNew, tone, onSave }: HomeProdu
               src={image.url}
               alt=""
               fill
+              loading={eager ? 'eager' : undefined}
               sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw"
               className={isCutout(image) ? 'object-contain' : 'object-cover'}
             />
@@ -111,7 +114,7 @@ function HomeProductCard({ product, collection, isNew, tone, onSave }: HomeProdu
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-5">
         <span className="text-xs text-text-muted">{collection}</span>
         <Link
-          href={routes.products.detail(product.slug)}
+          href={routes.customerProducts.detail(product.slug)}
           className="text-sm font-semibold text-text after:absolute after:inset-0 after:content-[''] sm:text-base"
         >
           {product.name}

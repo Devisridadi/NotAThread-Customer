@@ -11,8 +11,8 @@ import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Media } from '@/shared/ui/media';
 import { Notice } from '@/shared/ui/notice';
+import { QuantityStepper } from '@/shared/ui/quantity-stepper';
 import { SummaryList } from '@/shared/ui/summary-list';
-import { QuantityStepper } from './quantity-stepper';
 
 export interface CartLine {
   item: OrderItem;
@@ -63,7 +63,7 @@ export function CartView({ lines }: { lines: CartLine[] }) {
           title="Your cart is empty"
           description="Add a piece you like and it will wait for you here."
           action={
-            <Link href={routes.products.list()} className={buttonClass()}>
+            <Link href={routes.customerProducts.list()} className={buttonClass()}>
               Browse products
             </Link>
           }
@@ -82,7 +82,7 @@ export function CartView({ lines }: { lines: CartLine[] }) {
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <h2 className="text-xl font-semibold text-brand">
-                    <Link href={routes.products.detail(line.slug)} className="inline-flex min-h-11 items-center hover:underline">
+                    <Link href={routes.customerProducts.detail(line.slug)} className="inline-flex min-h-11 items-center hover:underline">
                       {line.item.nameSnapshot}
                     </Link>
                   </h2>
@@ -142,7 +142,7 @@ export function CartView({ lines }: { lines: CartLine[] }) {
                 Go to checkout
               </Link>
             )}
-            <Link href={routes.products.list()} className={`${buttonClass('outline')} mt-3 w-full`}>
+            <Link href={routes.customerProducts.list()} className={`${buttonClass('outline')} mt-3 w-full`}>
               Continue shopping
             </Link>
           </section>

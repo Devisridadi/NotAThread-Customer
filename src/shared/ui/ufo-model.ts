@@ -41,13 +41,13 @@ export async function createUfo(canvas: HTMLCanvasElement): Promise<UfoView> {
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.3;
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   const room = new RoomEnvironment();
   scene.environment = pmrem.fromScene(room, 0.04).texture;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 1.15;
   room.dispose();
   pmrem.dispose();
   // the page's colours: peach from above, lavender rim behind, plum below

@@ -22,7 +22,7 @@ export function RequestActions({ reference, canWithdraw }: RequestActionsProps) 
     <Panel title="Need something?">
       <div className="space-y-3">
         <Notice tone="success">{message}</Notice>
-        <Link href={routes.contact()} className={`${buttonClass('outline')} w-full`}>
+        <Link href={routes.customerContact()} className={`${buttonClass('outline')} w-full`}>
           Contact us
         </Link>
         {canWithdraw &&

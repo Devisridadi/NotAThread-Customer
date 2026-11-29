@@ -20,6 +20,7 @@ export default async function CustomerCollectionPage({ params }: Props) {
       {...found}
       collections={collections}
       hrefFor={routes.customerCollections.detail}
+      productHref={routes.customerProducts.detail}
       back={{ href: routes.home(), label: 'My home' }}
     />
   );

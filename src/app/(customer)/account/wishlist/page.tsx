@@ -15,7 +15,7 @@ export default async function WishlistPage() {
     image: product.images[0] ?? null,
     typeLabel: TYPE_LABELS[product.fulfilmentType],
     price: priceLabel(product),
-    href: routes.products.detail(product.slug),
+    href: routes.customerProducts.detail(product.slug),
   }));
 
   return (

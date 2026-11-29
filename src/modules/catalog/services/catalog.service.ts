@@ -100,6 +100,24 @@ export async function getFeaturedProducts(): Promise<Product[]> {
   return PRODUCTS.filter((item) => item.isFeatured && item.status === 'published');
 }
 
+/** Every published product, featured pieces first. */
+export async function getProducts(): Promise<Product[]> {
+  return PRODUCTS.filter((item) => item.status === 'published');
+}
+
+/** A published product, its collection and the other published pieces in that collection. */
+export async function getProductBySlug(
+  slug: string,
+): Promise<{ product: Product; collection: Collection | null; related: Product[] } | null> {
+  const found = PRODUCTS.find((item) => item.slug === slug && item.status === 'published');
+  if (!found) return null;
+  const collection = COLLECTIONS.find((item) => item.id === found.collectionId && item.isVisible) ?? null;
+  const related = PRODUCTS.filter(
+    (item) => item.collectionId === found.collectionId && item.id !== found.id && item.status === 'published',
+  );
+  return { product: found, collection, related };
+}
+
 /*
  * SAMPLE: products have no "added on" date yet, so the newest pieces are picked by hand. Replace with
  * the API's newest published products (with pictures) once it exists.

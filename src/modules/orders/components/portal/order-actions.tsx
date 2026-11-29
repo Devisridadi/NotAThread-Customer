@@ -58,7 +58,7 @@ export function OrderActions({ order }: { order: Order }) {
                 Download receipt
               </button>
             )}
-            <Link href={routes.contact()} className={buttonClass('outline')}>
+            <Link href={routes.customerContact()} className={buttonClass('outline')}>
               Contact us
             </Link>
             {order.canCustomerCancel && (

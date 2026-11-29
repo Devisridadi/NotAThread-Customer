@@ -1,5 +1,4 @@
 import type { Address, FileRef, User } from '@nat/contracts/entities';
-import { cutout } from '@/shared/lib/photos';
 
 /*
  * SAMPLE DATA (not a real person or address). Replace the bodies with calls to
@@ -43,14 +42,25 @@ const ADDRESSES: Address[] = [
 export interface AuthPanelContent {
   title: string;
   points: string[];
-  image: FileRef;
+  /** Decorative cut-outs shown around the logo. */
+  pieces: FileRef[];
 }
 
-/** The picture and text beside the sign-in forms. */
+/** One of the tufted pieces that orbit the landing hero. Files live in public/images/hero/orbit. */
+function orbitPiece(name: string, width: number, height: number): FileRef {
+  return { id: `orbit-${name}`, url: `/images/hero/orbit/${name}.webp`, mimeType: 'image/webp', width, height, alt: '' };
+}
+
+/** The pictures and text beside the sign-in forms. */
 const AUTH_PANEL: AuthPanelContent = {
-  title: 'Handmade pieces, made for you',
+  title: 'Not Just a Thread, It’s Your Story.',
   points: ['Follow your orders and custom requests', 'Save the pieces you love', 'Keep your delivery addresses ready'],
-  image: cutout('rug-web-hero', 'Round tufted character rug'),
+  pieces: [
+    orbitPiece('violet-bloom', 591, 474),
+    orbitPiece('ruby-bloom', 684, 450),
+    orbitPiece('portrait-tile', 666, 573),
+    orbitPiece('wave-rug', 660, 423),
+  ],
 };
 
 export async function getCurrentUser(): Promise<User> {

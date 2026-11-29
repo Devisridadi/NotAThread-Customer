@@ -53,3 +53,11 @@ export const CUSTOMER_NAV: NavLink[] = [
   { label: 'Addresses', href: routes.account.addresses() },
   { label: 'Profile', href: routes.account.profile() },
 ];
+
+/** The header of the signed-in pages. Every link stays inside them. */
+export const CUSTOMER_SHOP_NAV: NavLink[] = [
+  { label: 'Shop', href: routes.customerProducts.list() },
+  { label: 'Custom order', href: routes.customOrders.new() },
+  { label: 'Bulk order', href: routes.customOrders.newBulk() },
+  { label: 'Contact', href: routes.customerContact() },
+];

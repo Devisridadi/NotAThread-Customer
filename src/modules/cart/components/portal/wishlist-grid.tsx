@@ -44,7 +44,7 @@ export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
           title="Your wishlist is empty"
           description="Save pieces you like and find them here."
           action={
-            <Link href={routes.products.list()} className={buttonClass()}>
+            <Link href={routes.customerProducts.list()} className={buttonClass()}>
               Browse products
             </Link>
           }

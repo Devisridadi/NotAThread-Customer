@@ -1,6 +1,7 @@
 export { ContactSection } from './components/public/contact-section';
 export { HeroSection } from './components/public/hero/hero-section';
 export { HomeHero } from './components/portal/hero/home-hero';
+export { ContactView } from './components/portal/contact-view';
 export { HomeOffers } from './components/portal/home-offers';
 export { HomePromo } from './components/portal/home-promo';
 export { HomeShortcuts } from './components/portal/home-shortcuts';

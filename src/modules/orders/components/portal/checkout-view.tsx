@@ -60,7 +60,7 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
         <Link href={routes.orders.list()} className={buttonClass()}>
           View my orders
         </Link>
-        <Link href={routes.products.list()} className={buttonClass('outline')}>
+        <Link href={routes.customerProducts.list()} className={buttonClass('outline')}>
           Continue shopping
         </Link>
       </Confirmation>

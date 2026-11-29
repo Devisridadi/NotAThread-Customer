@@ -47,7 +47,7 @@ export function OrderList({ orders, images }: OrderListProps) {
           title={filter === 'all' ? 'No orders yet' : `No ${active.label.toLowerCase()} orders`}
           description="Orders you place appear here."
           action={
-            <Link href={routes.products.list()} className={buttonClass()}>
+            <Link href={routes.customerProducts.list()} className={buttonClass()}>
               Browse products
             </Link>
           }

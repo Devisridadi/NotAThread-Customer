@@ -1,5 +1,5 @@
 import { routes } from '@nat/contracts/routes';
-import { ArrowRight, Heart, Search, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { LandingMenu, LandingMobileMenu } from './landing-menu';
 import { LANDING_NAV, type LandingNavLink, type NavLink } from './nav-links';
@@ -34,7 +34,8 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
       <LandingMenu home={home!} links={rest} menuLinks={[...collectionLinks, ...custom]} />
 
       <div className="flex items-center gap-0.5 justify-self-end xl:gap-1">
-        <Link href={routes.products.list()} aria-label="Search products" className={ICON_LINK}>
+        {/* Search and Shop Now open the same page, so mid-size laptops show one of them to make room. */}
+        <Link href={routes.products.list()} aria-label="Search products" className={`${ICON_LINK} max-[22.5rem]:hidden xl:max-[90rem]:hidden`}>
           <Search aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
         <Link href={routes.account.wishlist()} aria-label="Wishlist" className={`${ICON_LINK} max-sm:hidden`}>
@@ -44,8 +45,15 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
           <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
         <Link
+          href={routes.auth.login()}
+          className="ml-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-text/50 px-3.5 text-sm font-medium text-text transition-colors hover:border-hero-peach hover:text-hero-peach xl:ml-2 xl:min-h-10 xl:px-4"
+        >
+          <UserRound aria-hidden="true" className="size-4 shrink-0 max-[90rem]:hidden" strokeWidth={1.6} />
+          Sign in
+        </Link>
+        <Link
           href={routes.products.list()}
-          className="ml-2 hidden min-h-10 items-center gap-2 whitespace-nowrap rounded-full bg-text px-4 text-sm font-medium text-bg hover:opacity-90 lg:inline-flex xl:ml-3"
+          className="ml-1 hidden min-h-10 items-center gap-2 whitespace-nowrap rounded-full bg-text px-4 text-sm font-medium text-bg hover:opacity-90 xl:inline-flex xl:ml-2"
         >
           Shop Now
           <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.6} />

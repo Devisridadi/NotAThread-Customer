@@ -15,10 +15,12 @@ interface HomeProductsProps {
   newIds?: Uuid[];
   /** Show the product type filters. */
   filters?: boolean;
+  /** How many pictures to load at once, for a section near the top of the page. */
+  eagerCount?: number;
 }
 
 /** A titled set of product cards for the customer home page. */
-export function HomeProducts({ id, title, note, products, collections, newIds = [], filters = false }: HomeProductsProps) {
+export function HomeProducts({ id, title, note, products, collections, newIds = [], filters = false, eagerCount }: HomeProductsProps) {
   if (products.length === 0) return null;
   const titleId = `${id}-title`;
 
@@ -32,13 +34,13 @@ export function HomeProducts({ id, title, note, products, collections, newIds = 
           {note && <p className="mt-1 text-sm text-text-muted">{note}</p>}
         </div>
         <Link
-          href={routes.products.list()}
+          href={routes.customerProducts.list()}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4"
         >
           View all<span className="sr-only"> products</span>
         </Link>
       </div>
-      <HomeProductGrid products={products} collections={collections} newIds={newIds} filters={filters} />
+      <HomeProductGrid products={products} collections={collections} newIds={newIds} filters={filters} eagerCount={eagerCount} />
     </section>
   );
 }

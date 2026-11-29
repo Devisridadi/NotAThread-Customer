@@ -20,7 +20,7 @@ function scenery(name: string, x: number, y: number, width: number, height: numb
 const LANDING: LandingContent = {
   hero: {
     logo: image('brand/logo.png', 1600, 903, 'Not a Thread'),
-    tagline: 'Tufted with Love, Crafted for You',
+    tagline: 'Not Just a Thread, It’s Your Story.',
     cta: { label: 'Explore Collections', href: routes.landingCollections() },
     scrollCue: { label: 'Scroll to explore', href: routes.landingCollections() },
     highlights: [
@@ -84,7 +84,7 @@ const HOME_HERO: HeroContent = {
   eyebrow: 'Welcome back',
   title: 'Pick up where you left off',
   subtitle: 'Browse handmade pieces, follow your requests and manage your account.',
-  primaryCta: { label: 'Continue shopping', href: routes.products.list() },
+  primaryCta: { label: 'Continue shopping', href: routes.customerProducts.list() },
   secondaryCta: { label: 'My orders', href: routes.orders.list() },
   image: cutout('wedding-monogram', 'Tufted couple monogram with a floral border'),
 };

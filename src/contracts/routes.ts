@@ -13,7 +13,13 @@ export const routes = {
     list: () => '/products',
     detail: (slug: string) => `/products/${seg(slug)}`,
   },
+  /** The shop and product pages, inside the signed-in customer pages. */
+  customerProducts: {
+    list: () => '/home/products',
+    detail: (slug: string) => `/home/products/${seg(slug)}`,
+  },
   contact: () => '/contact',
+  customerContact: () => '/home/contact',
   privacy: () => '/privacy',
   terms: () => '/terms',
   auth: {

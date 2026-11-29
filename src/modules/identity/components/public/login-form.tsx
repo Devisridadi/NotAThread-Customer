@@ -32,12 +32,6 @@ export function LoginForm() {
         </button>
       </form>
       <GoogleButton />
-      <p className="mt-4 text-center text-sm">
-        New here?{' '}
-        <Link href={routes.auth.register()} className={TEXT_LINK}>
-          Create an account
-        </Link>
-      </p>
       <div className="mt-3">
         <Notice>Preview: accounts are not connected yet. Signing in opens the customer home and sends nothing.</Notice>
       </div>

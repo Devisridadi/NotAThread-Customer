@@ -1,0 +1,111 @@
+/*
+ * Galaxy look for the sign-in pages. Loaded by app/(auth)/layout.tsx and scoped to `.nat-auth-scope`,
+ * so the customer pages, which share the form fields, keep their own colours.
+ *
+ * Hero palette only: black, plum, lavender, sand and peach. Errors and confirmations are peach too.
+ * No backdrop-filter, which stutters on weak graphics chips.
+ */
+
+html:has(.nat-auth-scope) {
+  color-scheme: dark;
+}
+
+/* The body, the skip link and the focus ring. */
+body:has(.nat-auth-scope) {
+  --color-bg: var(--color-hero-black);
+  --color-text: var(--color-hero-sand);
+  --color-brand: var(--color-hero-sand);
+  --color-brand-contrast: var(--color-hero-black);
+  --color-focus-ring: var(--color-hero-peach);
+}
+
+.nat-auth-scope {
+  --thread: color-mix(in srgb, var(--color-hero-peach) 70%, #b76e79);
+  --color-bg: var(--color-hero-black);
+  --color-text: var(--color-hero-sand);
+  --color-text-muted: color-mix(in srgb, var(--color-hero-sand) 55%, var(--color-hero-lavender));
+  --color-brand: var(--color-hero-sand);
+  --color-brand-hover: var(--color-hero-peach);
+  --color-brand-contrast: var(--color-hero-black);
+  --color-surface: color-mix(in srgb, var(--color-hero-black) 70%, transparent);
+  --color-surface-muted: color-mix(in srgb, var(--color-hero-plum) 85%, transparent);
+  --color-border: color-mix(in srgb, var(--color-hero-lavender) 32%, transparent);
+  --color-danger: var(--color-hero-peach);
+  --color-success: var(--color-hero-peach);
+  --color-info: var(--color-hero-peach);
+  --color-focus-ring: var(--color-hero-peach);
+}
+
+/* The glass panel that holds a form. */
+.nat-auth-panel {
+  border: 1px solid color-mix(in srgb, var(--thread) 65%, transparent);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--color-hero-sand) 7%, transparent), transparent 45%),
+    linear-gradient(color-mix(in srgb, var(--color-hero-plum) 80%, transparent), color-mix(in srgb, var(--color-hero-black) 88%, transparent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-hero-sand) 14%, transparent),
+    0 20px 60px -26px var(--thread);
+}
+
+.nat-auth-scope .nat-auth-panel {
+  /* The "+91" box needs an edge to show on the glass. */
+  label + div > span[aria-hidden='true'] {
+    border: 1px solid var(--color-border);
+  }
+  button.px-6 {
+    min-height: 3rem;
+  }
+  /* The Google button is the second choice: a softer edge than Sign in. */
+  button.border-brand {
+    border-color: color-mix(in srgb, var(--color-hero-sand) 50%, transparent);
+  }
+  button.border-brand:hover {
+    border-color: var(--color-hero-peach);
+  }
+  a.underline {
+    color: var(--color-hero-peach);
+    text-decoration-color: color-mix(in srgb, var(--color-hero-peach) 45%, transparent);
+  }
+  a.underline:hover {
+    text-decoration-color: var(--color-hero-peach);
+  }
+  /* A field that failed a check keeps a clear edge. */
+  input[aria-invalid='true'] {
+    border-width: 2px;
+  }
+  /* Filled in by the browser: dark like the other fields, not white or yellow. */
+  input:autofill {
+    -webkit-text-fill-color: var(--color-hero-sand);
+    caret-color: var(--color-hero-sand);
+    box-shadow: 0 0 0 3rem color-mix(in srgb, var(--color-hero-plum) 55%, var(--color-hero-black)) inset;
+  }
+}
+
+/* Movement: the panel rises in once, the pieces float and a few stars twinkle. */
+@keyframes nat-auth-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes nat-auth-float {
+  from { translate: 0 -7px; }
+  to { translate: 0 7px; }
+}
+@keyframes nat-auth-twinkle {
+  from { opacity: 0.2; }
+  to { opacity: 0.9; }
+}
+.nat-auth-panel {
+  animation: nat-auth-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.nat-auth-float {
+  animation: nat-auth-float 6s ease-in-out infinite alternate;
+}
+.nat-auth-twinkle {
+  animation: nat-auth-twinkle 3s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nat-auth-panel,
+  .nat-auth-float,
+  .nat-auth-twinkle {
+    animation: none;
+  }
+}

@@ -16,10 +16,12 @@ interface CollectionViewProps {
   /** Collection addresses differ between the public site and the customer pages. */
   hrefFor: (slug: string) => string;
   back: { href: string; label: string };
+  /** Where a piece opens. Without it the pieces are shown but are not links. */
+  productHref?: (slug: string) => string;
 }
 
 /** The inside of one collection. Columns follow the room available, so it needs a `@container` parent. */
-export function CollectionView({ collection, products, collections, hrefFor, back }: CollectionViewProps) {
+export function CollectionView({ collection, products, collections, hrefFor, back, productHref }: CollectionViewProps) {
   const request = (
     <ButtonLink href={routes.customOrders.new()}>
       <Brush aria-hidden="true" className="size-4" />
@@ -71,7 +73,12 @@ export function CollectionView({ collection, products, collections, hrefFor, bac
       ) : (
         <ul aria-label={`Pieces in ${collection.name}`} className="grid gap-5 @lg:grid-cols-2 @4xl:grid-cols-3">
           {products.map((product, index) => (
-            <li key={product.id} className="flex flex-col overflow-hidden rounded-3xl border border-border bg-surface">
+            <li
+              key={product.id}
+              className={`relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface ${
+                productHref ? 'hover:border-brand' : ''
+              }`}
+            >
               <Media
                 image={product.images[0] ?? null}
                 tone={index}
@@ -80,7 +87,16 @@ export function CollectionView({ collection, products, collections, hrefFor, bac
                 eager={index < 3}
               />
               <div className="flex flex-1 flex-col gap-1 p-5">
-                <h2 className="text-2xl font-semibold text-brand">{product.name}</h2>
+                <h2 className="text-2xl font-semibold text-brand">
+                  {productHref ? (
+                    // The link covers the whole card.
+                    <Link href={productHref(product.slug)} className="after:absolute after:inset-0">
+                      {product.name}
+                    </Link>
+                  ) : (
+                    product.name
+                  )}
+                </h2>
                 <p className="mt-auto text-sm font-semibold">{priceLabel(product)}</p>
               </div>
             </li>

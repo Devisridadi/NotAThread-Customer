@@ -32,9 +32,13 @@ export function CustomerNav() {
     list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
   }, [pathname]);
 
-  // The profile path is the start of every account path, so it must match exactly.
-  const isActive = (href: string) =>
-    pathname === href || (href !== routes.account.profile() && pathname.startsWith(`${href}/`));
+  // The profile and home paths start other paths, so they match exactly. Collections count as home;
+  // the shop and contact pages are marked in the header instead.
+  const isActive = (href: string) => {
+    if (pathname === href) return true;
+    if (href === routes.home()) return pathname.startsWith(routes.customerCollections.detail(''));
+    return href !== routes.account.profile() && pathname.startsWith(`${href}/`);
+  };
 
   return (
     // On large screens the column runs the whole height, and the menu in it stays in view while scrolling.

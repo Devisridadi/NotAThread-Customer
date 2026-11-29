@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
-import { AuthCard, getAuthPanel, RegisterForm } from '@/modules/identity';
+import { AuthCard, RegisterForm } from '@/modules/identity';
 
 export const metadata: Metadata = { title: 'Create account' };
 
-export default async function RegisterPage() {
-  const panel = await getAuthPanel();
-
+export default function RegisterPage() {
   return (
-    <AuthCard title="Create account" description="Order, save pieces and follow your requests." panel={panel}>
+    <AuthCard title="Create account" description="Order, save pieces and follow your requests." tab="register" wide>
       <RegisterForm />
     </AuthCard>
   );

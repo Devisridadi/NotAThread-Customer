@@ -44,6 +44,7 @@ export default async function CustomerHomePage() {
         note="Sample pieces, picked by hand until products have dates."
         products={newProducts}
         collections={collections}
+        eagerCount={4}
       />
       <HomeProducts
         id="home-products"

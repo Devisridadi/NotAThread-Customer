@@ -26,7 +26,7 @@ export function RegisterForm() {
           setError(matches ? null : PASSWORD_MISMATCH);
           if (matches) router.push(routes.home());
         })}
-        className="space-y-4"
+        className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 @md:grid-cols-2"
       >
         <TextField label="Full name" name="name" autoComplete="name" required />
         <TextField
@@ -34,31 +34,25 @@ export function RegisterForm() {
           name="email"
           type="email"
           autoComplete="email"
-          hint="Used for password reset and order updates."
+          hint="For password reset and order updates."
           required
         />
-        <MobileField />
+        <MobileField className="@md:col-span-2" />
         <NewPasswordFields label="Password" error={error} />
-        <button type="submit" className={`${buttonClass()} w-full`}>
+        <button type="submit" className={`${buttonClass()} w-full @md:col-span-2`}>
           Create account
         </button>
-        <p className="flex flex-wrap items-center justify-center gap-x-4 text-sm">
-          <Link href={routes.terms()} className={TEXT_LINK}>
-            Terms
-          </Link>
-          <Link href={routes.privacy()} className={TEXT_LINK}>
-            Privacy policy
-          </Link>
-        </p>
       </form>
       <GoogleButton />
-      <p className="mt-4 text-center text-sm">
-        Already have an account?{' '}
-        <Link href={routes.auth.login()} className={TEXT_LINK}>
-          Sign in
+      <p className="mt-1 flex flex-wrap items-center justify-center gap-x-4 text-sm">
+        <Link href={routes.terms()} className={TEXT_LINK}>
+          Terms
+        </Link>
+        <Link href={routes.privacy()} className={TEXT_LINK}>
+          Privacy policy
         </Link>
       </p>
-      <div className="mt-3">
+      <div className="mt-1">
         <Notice>Preview: no account is created. Submitting opens the customer home and sends nothing.</Notice>
       </div>
     </>
