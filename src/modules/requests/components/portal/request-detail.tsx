@@ -70,6 +70,7 @@ export function RequestDetail({ detail, collectionName, progress }: RequestDetai
                       width={112}
                       height={112}
                       sizes="7rem"
+                      loading="eager"
                       className={`size-28 rounded-2xl border border-border ${isCutout(file) ? 'bg-hero-plum object-contain p-1' : 'object-cover'}`}
                     />
                   </li>

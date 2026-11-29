@@ -54,6 +54,8 @@ export function RequestList({ requests, deliveredRefs, pictures }: RequestListPr
   const shown = requests
     .filter((request) => active.matches(request, deliveredRefs))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // A picture used by one of the first cards loads at once wherever it is used.
+  const early = new Set(shown.slice(0, 3).map((request) => pictures[request.id]?.image.url));
 
   return (
     <div className="space-y-4">
@@ -74,13 +76,13 @@ export function RequestList({ requests, deliveredRefs, pictures }: RequestListPr
         />
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4">
-          {shown.map((request, index) => (
+          {shown.map((request) => (
             <li key={request.id} className="grid">
               <RequestCard
                 request={request}
                 delivered={deliveredRefs.includes(request.ref)}
                 picture={pictures[request.id] ?? null}
-                eager={index < 3}
+                eager={early.has(pictures[request.id]?.image.url ?? '')}
               />
             </li>
           ))}

@@ -81,6 +81,7 @@ export function PhotoPicker({ label, maxFiles, initial = [] }: PhotoPickerProps)
                 width={112}
                 height={112}
                 sizes="7rem"
+                loading="eager"
                 // A photo that exists only in the browser cannot go through the image optimiser.
                 unoptimized={photo.url.startsWith('blob:')}
                 className="size-28 rounded-2xl border border-border object-cover"

@@ -3,11 +3,12 @@
 import type { Collection, Product, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
 import { Search } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { TYPE_LABELS } from '../public/product-card';
 import { HomeProductGrid } from './home-product-grid';
+import { useRemembered } from './use-remembered';
 
 const CONTROL =
   'min-h-12 w-full rounded-2xl border border-text-muted/50 bg-surface text-base text-text placeholder:text-text-muted/70';
@@ -74,8 +75,8 @@ interface ShopViewProps {
 
 /** The shop: search, filters, sorting and the product cards. */
 export function ShopView({ products, collections, newIds }: ShopViewProps) {
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const change = (next: Partial<Filters>) => setFilters((current) => ({ ...current, ...next }));
+  const [filters, setFilters] = useRemembered<Filters>('nat-shop-filters', NO_FILTERS);
+  const change = (next: Partial<Filters>) => setFilters({ ...filters, ...next });
 
   // A filter is offered only when some product can match it.
   const types = (Object.keys(TYPE_LABELS) as FulfilmentType[]).filter((type) =>
@@ -102,7 +103,7 @@ export function ShopView({ products, collections, newIds }: ShopViewProps) {
   const filtered = (Object.keys(NO_FILTERS) as (keyof Filters)[]).some(
     (key) => key !== 'sort' && filters[key] !== NO_FILTERS[key],
   );
-  const clear = () => setFilters((current) => ({ ...NO_FILTERS, sort: current.sort }));
+  const clear = () => setFilters({ ...NO_FILTERS, sort: filters.sort });
 
   return (
     <div className="space-y-5">

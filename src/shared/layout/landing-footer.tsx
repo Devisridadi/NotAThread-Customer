@@ -48,31 +48,6 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
         { label: 'Terms and conditions', href: routes.terms() },
       ]}
       copyright={`© ${new Date().getFullYear()} Not a Thread. All rights reserved.`}
-      credit={
-        // The licence of the rocket model asks for this credit (public/models/cosmonaut/license.txt).
-        <>
-          Rocket model:{' '}
-          <a
-            href="https://sketchfab.com/3d-models/cosmonaut-on-a-rocket-e93cbbdb9a2144fb9f63d062566f3e63"
-            target="_blank"
-            rel="noreferrer"
-          >
-            &ldquo;Cosmonaut on a rocket&rdquo; by Yury Misiyuk
-          </a>
-          , licensed under{' '}
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
-            CC BY 4.0
-          </a>
-          . UFO model:{' '}
-          <a
-            href="https://sketchfab.com/3d-models/ufo-flying-saucer-spaceship-ovni-094ce2baf6ee40aa8f083b7d0fcf0a9f"
-            target="_blank"
-            rel="noreferrer"
-          >
-            &ldquo;UFO Flying Saucer Spaceship OVNI&rdquo; by BlackHawk0512
-          </a>
-        </>
-      }
     />
   );
 }
