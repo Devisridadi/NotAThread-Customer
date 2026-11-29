@@ -18,7 +18,7 @@ export default async function CustomerShopPage() {
     <>
       <PageHeader
         title="Shop"
-        description="Choose a collection. Sample pieces and prices are placeholders."
+        description="Explore a collection. Sample pieces and prices are placeholders."
         action={
           <ButtonLink href={routes.customerProducts.all()} variant="outline">
             <Search aria-hidden="true" className="size-4" />
