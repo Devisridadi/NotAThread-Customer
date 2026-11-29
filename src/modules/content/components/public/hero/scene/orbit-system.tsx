@@ -240,7 +240,7 @@ function OrbitPiece({ index, texture, layout, palette, motion, ring, plane }: Pi
     const tilt = orbitTilt(orbit, time);
     const angle = orbit.phase + time * orbit.speed;
     const point = orbitPoint(live, centre, angle, tilt);
-    const visible = clearance(point.x, point.y, orbit, focus);
+    const visible = clearance(point.x, point.y, orbit, focus, tall);
     const fade = 1 - Math.min(1, scroll * 1.2);
     const opacity = cutoutOpacity(visible, tall) * fade;
 

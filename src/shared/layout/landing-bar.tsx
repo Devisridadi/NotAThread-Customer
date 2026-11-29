@@ -25,26 +25,27 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
   ];
 
   return (
-    <div className="flex h-16 items-center justify-between gap-3 px-4 lg:grid lg:h-24 lg:grid-cols-[1fr_auto_1fr] lg:px-[3.9vw]">
-      <div className="justify-self-start">
-        <Wordmark className="h-12 xl:h-[4.5rem]" sizes="8rem" eager />
+    <div className="flex h-16 items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[3.9vw]">
+      {/* Fades in after the hero's logo has gone (header-shell.tsx). Keyboard focus shows it. */}
+      <div className="justify-self-start transition-[opacity,translate] duration-500 ease-standard in-data-brand-hidden:pointer-events-none in-data-brand-hidden:-translate-y-1 in-data-brand-hidden:opacity-0 focus-within:translate-y-0 focus-within:opacity-100">
+        <Wordmark className="h-11" sizes="5.5rem" eager />
       </div>
 
       <LandingMenu home={home!} links={rest} menuLinks={[...collectionLinks, ...custom]} />
 
-      <div className="flex items-center gap-0.5 justify-self-end xl:gap-2">
+      <div className="flex items-center gap-0.5 justify-self-end xl:gap-1">
         <Link href={routes.products.list()} aria-label="Search products" className={ICON_LINK}>
-          <Search aria-hidden="true" className="size-5 xl:size-6" strokeWidth={1.4} />
+          <Search aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
         <Link href={routes.account.wishlist()} aria-label="Wishlist" className={`${ICON_LINK} max-sm:hidden`}>
-          <Heart aria-hidden="true" className="size-5 xl:size-6" strokeWidth={1.4} />
+          <Heart aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
         <Link href={routes.cart()} aria-label="Cart" className={ICON_LINK}>
-          <ShoppingBag aria-hidden="true" className="size-5 xl:size-6" strokeWidth={1.4} />
+          <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
         <Link
           href={routes.products.list()}
-          className="ml-2 hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-text px-5 text-sm font-medium text-bg hover:opacity-90 lg:inline-flex xl:ml-4"
+          className="ml-2 hidden min-h-10 items-center gap-2 whitespace-nowrap rounded-full bg-text px-4 text-sm font-medium text-bg hover:opacity-90 lg:inline-flex xl:ml-3"
         >
           Shop Now
           <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.6} />

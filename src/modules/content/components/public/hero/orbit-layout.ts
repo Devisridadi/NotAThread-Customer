@@ -98,7 +98,26 @@ const BOXES: [number, number][] = [
   [228, 150],
 ];
 
+/*
+ * Room kept free on landscape screens so no piece ever covers text or a control: the fixed header
+ * (`h-16`) above, and the scroll cue below. Mirrors hero-section.tsx.
+ */
+const HEADER = 64;
+const FOOT = 76;
+/** Pieces shrink in these steps until they fit; below the last they would be too small to read. */
+const FITS = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5];
+/** At each size, how much of the artwork's tilt to try: flatter paths pass the text more easily. */
+const LEANS = [1, 0.6, 0.3];
+/** How far past their size in the artwork the paths may stretch to get around the text. */
+const STRETCH = 1.15;
+/** The share of a cut-out's box its picture fills; the corners are transparent. */
+const SOLID = 0.86;
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/** How much larger than at its starting point a piece looks at `angle`. Nearer is larger. */
+const perspective = (orbit: Orbit, angle: number) =>
+  (CAMERA_DISTANCE - Math.sin(orbit.phase) * orbit.depth) / (CAMERA_DISTANCE - Math.sin(angle) * orbit.depth);
 
 /** Must agree with the `max-aspect-ratio: 11/10` rules in the hero's CSS. */
 export const isTall = (size: Size) => size.width / size.height <= 1.1;
@@ -117,14 +136,18 @@ export function artworkRect(size: Size) {
   };
 }
 
-export function computeLayout(size: Size, focus: FocusBox, count: number): SceneLayout {
+/**
+ * The paths for one screen. On landscape screens `fit` shrinks the pieces, `lean` flattens the
+ * paths, and they are as tall as the room between the header and the scroll cue allows.
+ */
+function buildOrbits(size: Size, focus: FocusBox, count: number, fit: number, lean: number): Orbit[] {
   const tall = isTall(size);
   const art = artworkRect(size);
 
-  // Upright screens: the band between the header and the scroll cue and highlights.
+  // Upright screens: the band between the header and the highlights.
   const longest = clamp(size.width * 0.28, 84, 220);
-  const top = 64 + longest * 0.42;
-  const bottom = size.height - 150 - longest * 0.2;
+  const top = HEADER + longest * 0.45;
+  const bottom = size.height - 104 - longest * 0.4;
   const reachX = size.width / 2 - longest * 0.52;
   const reachY = Math.max(90, (bottom - top) / 2);
 
@@ -137,11 +160,9 @@ export function computeLayout(size: Size, focus: FocusBox, count: number): Scene
     const ring = index % RINGS.length;
     const spec = RINGS[ring]!;
     const box = BOXES[index % BOXES.length]!;
-    const scale = tall ? longest / 225 : art.scale;
+    const scale = tall ? longest / 225 : art.scale * fit;
     return {
-      centre: tall
-        ? { x: size.width / 2, y: (top + bottom) / 2 }
-        : { x: art.left + 818 * art.scale, y: art.top + 402 * art.scale },
+      centre: { x: tall ? size.width / 2 : art.left + 818 * art.scale, y: (top + bottom) / 2 },
       rx: tall ? reachX * spec.tall.sx : spec.wide.rx * art.scale * squeeze,
       ry: tall ? reachY * spec.tall.sy : spec.wide.ry * art.scale,
       tilt: tall ? spec.tall.tilt : spec.wide.tilt,
@@ -158,6 +179,73 @@ export function computeLayout(size: Size, focus: FocusBox, count: number): Scene
       drawsPath: index < RINGS.length,
     };
   });
+  if (tall) return orbits;
+
+  // How far the pieces reach above the top of their path and below its bottom.
+  const reach = (angle: number) =>
+    Math.max(0, ...orbits.map((orbit) => (orbit.height * SOLID * perspective(orbit, angle)) / 2));
+  const above = reach(-Math.PI / 2);
+  const below = reach(Math.PI / 2);
+  const ceiling = HEADER + above;
+  const floor = size.height - FOOT - below;
+  // Half the height the larger path may take, and the same figure for each path in the artwork.
+  const room = Math.max(0, (floor - ceiling) / 2);
+  const drawn = RINGS.map(({ wide }) => Math.hypot(wide.rx * Math.sin(wide.tilt), wide.ry * Math.cos(wide.tilt)));
+  const largest = Math.max(...drawn);
+  const half = Math.min(room, largest * art.scale * STRETCH);
+  // Centred on the brand block, as far as the header and the foot allow.
+  const middle = clamp(focus.cy + (above - below) / 2, ceiling + half, Math.max(ceiling + half, floor - half));
+
+  return orbits.map((orbit) => {
+    // This path's share of the height, including the rise its tilt adds. Flat screens tilt less.
+    const extent = (half * drawn[orbit.ring]!) / largest;
+    const limit = Math.asin(Math.min(1, (extent * 0.6) / orbit.rx));
+    const tilt = Math.sign(orbit.tilt) * Math.min(Math.abs(orbit.tilt) * lean, limit);
+    const slope = Math.abs(tilt) + orbit.sway;
+    const ry = Math.sqrt(Math.max((extent * 0.5) ** 2, extent ** 2 - (orbit.rx * Math.sin(slope)) ** 2)) / Math.cos(slope);
+    return { ...orbit, centre: { x: orbit.centre.x, y: middle }, tilt, ry };
+  });
+}
+
+/** True when no piece, anywhere on its path, covers the header or any part of the brand block. */
+function isClear(orbits: Orbit[], size: Size, keepOut: FocusBox[]): boolean {
+  const header = HEADER;
+  return orbits.every((orbit) =>
+    [-orbit.sway, orbit.sway].every((sway) =>
+      Array.from({ length: 120 }, (_, i) => (i / 120) * TAU).every((angle) => {
+        const point = orbitPoint(orbit, orbit.centre, angle, orbit.tilt + sway);
+        const near = (SOLID * perspective(orbit, angle)) / 2;
+        const halfWidth = orbit.width * near;
+        const halfHeight = orbit.height * near;
+        const onHeader = point.y - halfHeight < header - 1;
+        const onBrand = keepOut.some(
+          (box) =>
+            Math.abs(point.x - box.cx) < box.halfWidth + halfWidth &&
+            Math.abs(point.y - box.cy) < box.halfHeight + halfHeight,
+        );
+        return !onHeader && !onBrand;
+      }),
+    ),
+  );
+}
+
+/** The largest, most tilted paths that keep clear. The last ones tried if none does. */
+function clearOrbits(size: Size, focus: FocusBox, count: number, keepOut: FocusBox[]): Orbit[] {
+  let orbits: Orbit[] = [];
+  for (const fit of FITS) {
+    for (const lean of LEANS) {
+      orbits = buildOrbits(size, focus, count, fit, lean);
+      if (isClear(orbits, size, keepOut)) return orbits;
+    }
+  }
+  return orbits;
+}
+
+/** `keepOut` holds the star, logo, tagline and button one by one, so pieces may pass between them. */
+export function computeLayout(size: Size, focus: FocusBox, count: number, keepOut: FocusBox[] = [focus]): SceneLayout {
+  const tall = isTall(size);
+  // Upright screens are narrower than the brand block, so there pieces pass behind it, faded.
+  const orbits = tall ? buildOrbits(size, focus, count, 1, 1) : clearOrbits(size, focus, count, keepOut);
 
   return { size, focus, tall, orbits };
 }
@@ -179,16 +267,18 @@ export function orbitPoint(orbit: Orbit, centre: { x: number; y: number }, angle
   };
 }
 
-/** Opacity of a cut-out. Phones have less room beside the text, so pieces fade less there. */
+/** Opacity of a cut-out. On phones pieces cross behind the logo, so they nearly vanish there. */
 export function cutoutOpacity(visible: number, tall: boolean): number {
-  const floor = tall ? 0.3 : 0.14;
+  const floor = tall ? 0.1 : 0.14;
   return floor + (1 - floor) * visible;
 }
 
 /** 0 when a cut-out is behind the heading and button, 1 when it is clear of them. */
-export function clearance(x: number, y: number, orbit: Orbit, focus: FocusBox): number {
-  const dx = Math.abs(x - focus.cx) / (focus.halfWidth + orbit.width * 0.3);
-  const dy = Math.abs(y - focus.cy) / (focus.halfHeight + orbit.height * 0.3);
+export function clearance(x: number, y: number, orbit: Orbit, focus: FocusBox, tall: boolean): number {
+  // Upright screens start fading a piece a little earlier, as pieces cross the brand block there.
+  const reach = tall ? 0.38 : 0.3;
+  const dx = Math.abs(x - focus.cx) / (focus.halfWidth + orbit.width * reach);
+  const dy = Math.abs(y - focus.cy) / (focus.halfHeight + orbit.height * reach);
   const distance = (dx ** 4 + dy ** 4) ** 0.25;
   const t = clamp((distance - 0.84) / 0.2, 0, 1);
   return t * t * (3 - 2 * t);

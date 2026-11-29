@@ -16,7 +16,7 @@ interface NavDropdownProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function NavDropdown({ label, links, className = 'hover:text-brand-hover', current = false, onOpenChange }: NavDropdownProps) {
+export function NavDropdown({ label, links, className = 'min-h-11 hover:text-brand-hover', current = false, onOpenChange }: NavDropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -52,7 +52,7 @@ export function NavDropdown({ label, links, className = 'hover:text-brand-hover'
         aria-controls="nav-dropdown"
         aria-current={current ? 'location' : undefined}
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex min-h-11 items-center gap-1.5 ${className}`}
+        className={`inline-flex items-center gap-1.5 ${className}`}
       >
         {label}
         <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -60,7 +60,7 @@ export function NavDropdown({ label, links, className = 'hover:text-brand-hover'
       <ul
         id="nav-dropdown"
         hidden={!open}
-        className="absolute left-1/2 top-full mt-1 w-56 -translate-x-1/2 rounded-2xl border border-border bg-bg py-2 shadow-xl"
+        className="absolute left-1/2 top-full mt-2 w-56 -translate-x-1/2 rounded-2xl border border-border bg-bg py-2 text-text shadow-xl"
       >
         {links.map((link) => (
           <li key={link.href}>

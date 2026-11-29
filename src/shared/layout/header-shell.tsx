@@ -27,6 +27,24 @@ export function HeaderShell({ landing, page }: HeaderShellProps) {
   const onLanding = usePathname() === routes.landing();
   const [scrolled, setScrolled] = useState<Tone>('top');
   const topRef = useRef<HTMLDivElement>(null);
+  const [heroBrandShown, setHeroBrandShown] = useState(true);
+
+  // While the landing hero shows its large logo, the header leaves its own out.
+  useEffect(() => {
+    if (!onLanding) return;
+    const brand = document.querySelector('[data-hero-brand]');
+    if (!brand) {
+      setHeroBrandShown(false);
+      return;
+    }
+    // The hand-over happens once most of the large logo has passed under the header.
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroBrandShown((entry?.intersectionRatio ?? 0) >= 0.4),
+      { rootMargin: '-64px 0px 0px 0px', threshold: 0.4 },
+    );
+    observer.observe(brand);
+    return () => observer.disconnect();
+  }, [onLanding]);
 
   // A marker at the very top of the page. Watching it costs nothing while scrolling, unlike a
   // scroll listener that reads the position.
@@ -44,6 +62,7 @@ export function HeaderShell({ landing, page }: HeaderShellProps) {
     <>
       {onLanding && <div ref={topRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-2 w-px" />}
       <header
+        data-brand-hidden={onLanding && heroBrandShown ? '' : undefined}
         className={`inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${onLanding ? 'fixed' : 'sticky'} ${TONES[tone]}`}
       >
         {onLanding ? landing : page}
