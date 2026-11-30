@@ -57,7 +57,7 @@ export function HomeProductGrid({
     <div className="space-y-4">
       {filters && options.length > 2 && <FilterTabs label="Show products" options={options} value={filter} onChange={setFilter} />}
       <Notice tone="success">{message}</Notice>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-5 @3xl:grid-cols-3 @5xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-5 @3xl:grid-cols-3 @4xl:grid-cols-4">
         {shown.map((product, index) => (
           <li key={product.id}>
               <HomeProductCard

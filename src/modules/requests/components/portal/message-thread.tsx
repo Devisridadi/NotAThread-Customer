@@ -36,7 +36,7 @@ export function MessageThread({ messages, canReply }: { messages: RequestMessage
                             height={96}
                             sizes="6rem"
                             loading="eager"
-                            className={`size-24 rounded-xl border border-border ${isCutout(file) ? 'bg-hero-plum object-contain p-1' : 'object-cover'}`}
+                            className={`size-24 rounded-xl border border-border ${isCutout(file) ? 'bg-surface object-contain p-1' : 'object-cover'}`}
                           />
                         </li>
                       ))}

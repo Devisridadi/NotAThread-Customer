@@ -12,7 +12,7 @@ function FooterColumn({ title, links }: { title: string; links: NavLink[] }) {
       <ul className="mt-3">
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-text-inverse/80 hover:text-gold">
+            <Link href={link.href} className="inline-flex min-h-11 min-w-11 items-center text-sm text-text-inverse/80 hover:text-gold">
               {link.label}
             </Link>
           </li>

@@ -19,13 +19,13 @@ interface MediaProps {
   eager?: boolean;
 }
 
-/** An image filling its box: photographs are cropped, cut-outs are shown whole on plum. */
+/** An image filling its box: photographs are cropped, cut-outs are shown whole with no box behind them. */
 export function Media({ image, sizes, className, tone = 0, decorative = false, preload = false, eager = false }: MediaProps) {
   if (!image) return <PlaceholderArt tone={tone} className={className} />;
   const whole = isCutout(image);
 
   return (
-    <span className={`relative block overflow-hidden ${whole ? 'bg-hero-plum' : ''} ${className}`}>
+    <span className={`relative block overflow-hidden ${className}`}>
       <Image
         src={image.url}
         alt={decorative ? '' : (image.alt ?? '')}
