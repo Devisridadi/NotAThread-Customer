@@ -5,8 +5,7 @@ import type { Pose, RocketView } from './rocket-model';
 
 /*
  * The cosmonaut's rocket that flies down the landing page. It sets off from the heart of the
- * hero's galaxy with the first scroll, small and facing the viewer, grows as it flies out, and
- * stays in view over the page until it comes to rest above the ball of yarn.
+ * hero's galaxy, from behind the logo, small and facing the viewer, and grows as it flies out.
  * After that, scrolling sets where it is heading and it gets there smoothly, never faster than its
  * top speed, nosing up or down, turning to face the way it goes and banking through the turns.
  * Its flames stretch and its rider livens up while it moves. The 3D model loads after the page.
@@ -25,8 +24,6 @@ const CRUISE = 0.56;
  * the screen. That gives each crossing more scrolling, so it travels across at an unhurried pace.
  */
 const SWOOP = 0.3;
-/** The fixed header's height, which it stays below. */
-const HEADER = 64;
 /** The distance between points sampled along the path, in pixels. */
 const SAMPLE = 6;
 /** Its size as it leaves the galaxy's heart, as a share of its full size. */
@@ -75,6 +72,11 @@ interface Route {
   /** Where it sets off, and the foot of the hero where it is fully grown. */
   launch: number;
   heroBottom: number;
+  /**
+   * The hero's text, which it passes behind. The logo, tagline and button (`fades`) disappear as the
+   * page scrolls, and then no longer hide it.
+   */
+  cover: { box: Box; fades: boolean }[];
 }
 
 /** The value in `to` matching `value` in the rising list `from`, blended between neighbours. */
@@ -113,10 +115,10 @@ function planRoute(frame: HTMLElement): Route | null {
   );
   const margin = content ? content.getBoundingClientRect().left - outer.left + parseFloat(getComputedStyle(content).paddingLeft) : 0;
   const roomy = margin >= 56;
-  // Smaller where there is no side margin, so it covers less of the page there.
-  const size = roomy ? clamp(margin * 1.1, 80, 120) : width < 640 ? 56 : 68;
-  // Always fully on screen: in the margin where there is one, otherwise at the very edge.
-  const beside = Math.max(size * 0.5, margin - size * 0.5);
+  const size = roomy ? clamp(margin * 1.1, 80, 120) : 76;
+  // Fully on screen, its inner end at most a little way into the text, which is drawn over it.
+  // Small screens have no margin, so there it waits off the edge and is seen as it crosses.
+  const beside = roomy ? Math.max(size * 0.48, margin - size * 0.5) : -size * 0.7;
   const across = (stop: HTMLElement) => (stop.dataset.flight === 'right' ? width - beside : beside);
 
   const tops = stops.map((stop) => stop.getBoundingClientRect().top - outer.top);
@@ -129,6 +131,9 @@ function planRoute(frame: HTMLElement): Route | null {
   const heroBottom = hero ? local(hero.getBoundingClientRect()).bottom : tops[0]!;
   const coreMark = frame.querySelector<HTMLElement>('[data-galaxy-core]');
   const core = coreMark ? local(coreMark.getBoundingClientRect()) : null;
+  const cover = Array.from(frame.querySelectorAll<HTMLElement>('[data-hero-focus], [data-hero-front]'))
+    .filter((part) => part.getClientRects().length > 0)
+    .map((part) => ({ box: local(part.getBoundingClientRect()), fades: part.hasAttribute('data-hero-focus') }));
   const upright = width / screen <= 1.1;
 
   const launch = core ? clamp(core.top, 0, heroBottom - 1) : tops[0]! + size;
@@ -190,7 +195,7 @@ function planRoute(frame: HTMLElement): Route | null {
     marks[i]![0] = Math.min(marks[i]![0], i === marks.length - 1 ? furthest : marks[i + 1]![0] - 1);
   }
 
-  return { size, ys, xs, lengths, marks, launch, heroBottom };
+  return { size, ys, xs, lengths, marks, launch, heroBottom, cover };
 }
 
 /** True when this device should draw the rocket at all. */
@@ -239,7 +244,7 @@ export function FlightCraft() {
     const draw = (now: number) => {
       request = 0;
       if (!route || !view) return;
-      const { size, ys, xs, lengths, marks, launch, heroBottom } = route;
+      const { size, ys, xs, lengths, marks, launch, heroBottom, cover } = route;
       const step = clamp((now - last) / 1000, 0.001, 0.05);
       last = now;
       clock += step;
@@ -258,15 +263,13 @@ export function FlightCraft() {
       rate = (rate - pull * drive) * decay;
       at = at - gap + (gap + drive) * decay;
 
-      // It never leaves the screen: when scrolling outruns it, it rides along just inside the edge.
-      // Below the end of its path it stays above the ball of yarn.
+      // Left far behind, as after a long jump, it rejoins from just beyond the screen's edge.
       let y = lookUp(lengths, ys, at);
-      const highest = scroll + HEADER + size * 0.6;
-      const lowest = scroll + screen - size * 0.6;
-      const held = clamp(y, highest, Math.max(highest, lowest));
-      if (y > launch && held !== y) {
-        at = lookUp(ys, lengths, held);
+      if (y > heroBottom && (y < scroll - screen * 0.3 || y > scroll + screen * 1.3)) {
+        at = lookUp(ys, lengths, y < scroll ? scroll - screen * 0.15 : scroll + screen * 1.15);
+        rate = 0;
         y = lookUp(lengths, ys, at);
+        shown = null;
       }
       const x = lookUp(lengths, xs, at);
 
@@ -297,8 +300,14 @@ export function FlightCraft() {
       const effort = clamp(speed / 700, 0, 1);
       pose.thrust = 1 + effort * 0.7 + Math.sin(clock * 23) * 0.04;
 
-      // Unseen only at the very top, where the hero is on its own; the first scroll brings it out.
-      const visible = smooth(0, 60, scroll);
+      // Behind the hero's text: hidden while over it, seen again as it comes out from behind.
+      let visible = smooth(0, 0.05, out);
+      const half = (size * scale) / 2;
+      const logo = clamp(1 - (scroll / heroBottom) * 1.15, 0, 1);
+      for (const { box, fades } of cover) {
+        const outside = Math.max(box.left - (x + half), x - half - box.right, box.top - (y + half * 0.7), y - half * 0.7 - box.bottom);
+        visible *= 1 - (1 - smooth(-half * 0.35, half * 0.15, outside)) * (fades ? logo : 1);
+      }
 
       const box = size * FRAME;
       root.style.transform = `translate3d(${(x - box / 2).toFixed(2)}px, ${(y - box / 2).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
@@ -374,9 +383,9 @@ export function FlightCraft() {
   }, []);
 
   return (
-    // Over the page and under the header, so nothing hides it on its way down. It takes no clicks
-    // or taps. Hidden until the model has loaded.
-    <div ref={rootRef} aria-hidden="true" data-flight-craft="" className="pointer-events-none absolute left-0 top-0 z-30 opacity-0 will-change-transform">
+    // Over the hero, which it flies out of, and under every section after it, so it never covers
+    // their text. Hidden until the model has loaded.
+    <div ref={rootRef} aria-hidden="true" data-flight-craft="" className="pointer-events-none absolute left-0 top-0 opacity-0 will-change-transform">
       {/* A soft shadow below, ringed by the flames' glow so it reads on a dark sky. */}
       <span
         ref={shadowRef}

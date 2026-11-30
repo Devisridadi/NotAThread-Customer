@@ -17,16 +17,14 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /*
  * The cosmonaut on a rocket that flies down the landing page, drawn into one small canvas.
  * Model: "Cosmonaut on a rocket" by Yury Misiyuk, CC BY 4.0 (public/models/cosmonaut/license.txt).
- * Compressed with meshopt by _tools/slim-landing-assets.mjs. Loaded only when needed
- * (flight-craft.tsx imports this file on demand).
+ * Loaded only when needed (flight-craft.tsx imports this file on demand).
  */
 
-const MODEL = '/models/cosmonaut/rocket.glb';
+const MODEL = '/models/cosmonaut/scene.gltf';
 
 /** How much room the canvas leaves around the rocket, as a share of the rocket's length. */
 export const FRAME = 1.45;
@@ -56,7 +54,7 @@ export interface RocketView {
 }
 
 export async function createRocket(canvas: HTMLCanvasElement): Promise<RocketView> {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODEL);
+  const gltf = await new GLTFLoader().loadAsync(MODEL);
 
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
