@@ -11,7 +11,15 @@ export function confirmMatches(data: FormData, form: HTMLFormElement): boolean {
   return matches;
 }
 
-export function NewPasswordFields({ label = 'New password', error }: { label?: string; error: string | null }) {
+interface NewPasswordFieldsProps {
+  label?: string;
+  /** Under the second box: the two do not match. */
+  error: string | null;
+  /** Under the first box: the password itself is not accepted. */
+  passwordError?: string;
+}
+
+export function NewPasswordFields({ label = 'New password', error, passwordError }: NewPasswordFieldsProps) {
   return (
     <>
       <PasswordField
@@ -20,6 +28,7 @@ export function NewPasswordFields({ label = 'New password', error }: { label?: s
         autoComplete="new-password"
         minLength={PASSWORD_MIN_LENGTH}
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+        error={passwordError}
       />
       <PasswordField
         label={`Confirm ${label.toLowerCase()}`}

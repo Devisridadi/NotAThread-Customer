@@ -11,7 +11,8 @@
     "start": "next start -p 3000",
     "typecheck": "next typegen && tsc -p tsconfig.json",
     "lint:boundaries": "depcruise src --config dependency-cruiser.cjs",
-    "sync": "node scripts/sync-shared.mjs"
+    "sync": "node scripts/sync-shared.mjs",
+    "test": "node scripts/test.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
@@ -20,7 +21,8 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
@@ -30,6 +32,7 @@
     "@types/three": "0.187.0",
     "dependency-cruiser": "18.9.0",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { getCartEntries } from '@/modules/cart';
+import { getCurrentUser } from '@/modules/identity';
 import { getNotifications } from '@/modules/notifications';
 import { CustomerHeader } from '@/shared/layout/customer-header';
 import { CustomerNav } from '@/shared/layout/customer-nav';
@@ -8,8 +9,12 @@ import './customer-glass.css';
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-// TODO (API phase): redirect signed-out visitors for UX. Real authorization is enforced by the API.
+/*
+ * These pages need a signed-in customer. The proxy checks every request; this layout checks again when
+ * it renders, and the API checks every call for itself.
+ */
 export default async function CustomerLayout({ children }: { children: ReactNode }) {
+  await getCurrentUser();
   const [cart, notifications] = await Promise.all([getCartEntries(), getNotifications()]);
 
   return (

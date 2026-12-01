@@ -2,23 +2,32 @@
 
 import type { Address } from '@nat/contracts/entities';
 import { MapPin, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
+import { ApiError, UNREACHABLE } from '@/shared/lib/api-client';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Notice } from '@/shared/ui/notice';
 import { PageHeader } from '@/shared/ui/page-header';
+import { changeAddress, removeAddress } from '../../services/account.service';
 import { AddressForm } from './address-form';
 
-const ACTION = 'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold hover:bg-surface-muted';
+const ACTION =
+  'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold hover:bg-surface-muted disabled:opacity-50';
 
 interface AddressBookProps {
   addresses: Address[];
   deliveryNote: string;
 }
 
-/** Saved addresses. Changes stay on screen only until the API exists. */
-export function AddressBook({ addresses, deliveryNote }: AddressBookProps) {
-  const [items, setItems] = useState(addresses);
+/** Saved addresses. After a change the page asks the server for the list again. */
+export function AddressBook({ addresses: items, deliveryNote }: AddressBookProps) {
+  const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  /** True while a change is on its way to the server. */
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const busy = sending || refreshing;
   /** `new`, the id of the address being edited, or null when the form is closed. */
   const [editing, setEditing] = useState<string | null>(null);
   /** The address waiting for a "remove" confirmation. */
@@ -27,20 +36,34 @@ export function AddressBook({ addresses, deliveryNote }: AddressBookProps) {
 
   const open = (id: string) => {
     setMessage(null);
+    setProblem(null);
     setRemoving(null);
     setEditing(id);
   };
 
-  const makeDefault = (id: string) => {
-    setItems((list) => list.map((item) => ({ ...item, isDefault: item.id === id })));
-    setMessage('Default address changed. (Preview: it returns when you reload.)');
+  const reload = () => startRefresh(() => router.refresh());
+
+  /** Sends one change, then shows the server's list. */
+  const change = async (send: () => Promise<unknown>, done: string) => {
+    setMessage(null);
+    setProblem(null);
+    setSending(true);
+    try {
+      await send();
+      setMessage(done);
+    } catch (error) {
+      setProblem(error instanceof ApiError ? error.message : UNREACHABLE);
+    } finally {
+      setRemoving(null);
+      setSending(false);
+      reload();
+    }
   };
 
-  const remove = (id: string) => {
-    setItems((list) => list.filter((item) => item.id !== id));
-    setRemoving(null);
-    setMessage('Address removed. (Preview: it returns when you reload.)');
-  };
+  const makeDefault = (id: string) =>
+    change(() => changeAddress(id, { isDefault: true }), 'Default address changed.');
+
+  const remove = (id: string) => change(() => removeAddress(id), 'Address removed.');
 
   const addButton = (
     <button type="button" onClick={() => open('new')} className={buttonClass()}>
@@ -54,14 +77,16 @@ export function AddressBook({ addresses, deliveryNote }: AddressBookProps) {
       <PageHeader title="Addresses" description={deliveryNote} action={editing === null && items.length > 0 && addButton} />
       <div className="space-y-4">
         <Notice tone="success">{message}</Notice>
+        <Notice tone="warning">{problem}</Notice>
         {editing !== null ? (
           <div className="max-w-6xl">
             <AddressForm
               key={editing}
               address={items.find((item) => item.id === editing) ?? null}
-              onSave={() => {
+              onSaved={() => {
                 setEditing(null);
-                setMessage('Preview: the address is not saved yet.');
+                setMessage('Address saved.');
+                reload();
               }}
               onCancel={() => setEditing(null)}
             />
@@ -96,7 +121,7 @@ export function AddressBook({ addresses, deliveryNote }: AddressBookProps) {
                   {removing === item.id ? (
                     <>
                       <span className="px-3 text-sm">Remove this address?</span>
-                      <button type="button" onClick={() => remove(item.id)} className={`${ACTION} text-danger`}>
+                      <button type="button" disabled={busy} onClick={() => remove(item.id)} className={`${ACTION} text-danger`}>
                         Yes, remove
                       </button>
                       <button type="button" autoFocus onClick={() => setRemoving(null)} className={ACTION}>
@@ -112,7 +137,7 @@ export function AddressBook({ addresses, deliveryNote }: AddressBookProps) {
                         Remove<span className="sr-only"> {item.label}</span>
                       </button>
                       {!item.isDefault && (
-                        <button type="button" onClick={() => makeDefault(item.id)} className={`${ACTION} text-brand`}>
+                        <button type="button" disabled={busy} onClick={() => makeDefault(item.id)} className={`${ACTION} text-brand`}>
                           Set as default<span className="sr-only"> for {item.label}</span>
                         </button>
                       )}

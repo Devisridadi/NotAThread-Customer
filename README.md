@@ -7,8 +7,24 @@ npm install
 npm run dev
 npm run typecheck
 npm run lint:boundaries
+npm test
+npm run build
 npm run sync            # copy shared types and ARCHITECTURE.md from ../backend
 ```
+
+Signing in, accounts and addresses need the API and worker from `../backend` (see its README). Public
+pages work without them.
+
+## Sign-in and private pages
+
+- `/home` and everything under it, `/cart`, `/checkout`, `/account`, `/custom-orders` and `/bulk-orders`
+  need a signed-in customer. `src/proxy.ts` asks the API on each request, the customer layout checks
+  again, and the API checks every call. Everything else, including `/your-cart`, is open.
+- After signing in, the visitor returns to the page they asked for. Only addresses on this site are
+  accepted.
+- **While building:** `CUSTOMER_SKIP_LOGIN=true` in `.env.local` opens the private pages without signing
+  in. It is off by default and works only with `npm run dev`; a built or deployed site ignores it. A
+  signed-out visitor then sees sample account details.
 
 ## Structure
 
@@ -36,7 +52,8 @@ Keep any extra hero parts in the same `hero` folder.
 ## Deploy to Vercel
 
 1. In Vercel, add a new project and import this repository. Keep the detected Next.js settings.
-2. Deploy. No environment variable is required for a preview of the site.
+2. Deploy. No environment variable is required for a preview of the public pages. Signing in, and so every
+   customer page, needs the backend and `API_INTERNAL_URL`.
 
 | Variable | When to set it |
 |---|---|
@@ -48,4 +65,6 @@ Redeploy after changing any variable. Node version (22.x) and region (Mumbai, `b
 
 ## Current limits
 
-Sample data only (names, prices, offers and reviews), no sign-in or route protection, no automated tests or ESLint.
+Accounts, profile and addresses are real. Products, cart, orders, requests, reviews, notifications and
+offers are still sample data. Tests cover sign-in protection and the API client; screens are checked in a
+browser. No ESLint yet.

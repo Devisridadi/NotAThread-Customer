@@ -1,8 +1,11 @@
+import { apiPaths } from '@nat/contracts/auth';
 import type { Address, FileRef, User } from '@nat/contracts/entities';
+import { readAsCustomer, requireUser } from '@/shared/lib/current-customer';
 
 /*
- * SAMPLE DATA (not a real person or address). Replace the bodies with calls to
- * GET /me and GET /me/addresses once the API exists.
+ * The signed-in customer, from the API. Server components only.
+ * The SAMPLE person and addresses below (not real) are shown only when the local skip-sign-in switch
+ * is on and nobody is signed in.
  */
 
 const USER: User = {
@@ -63,12 +66,13 @@ const AUTH_PANEL: AuthPanelContent = {
   ],
 };
 
+/** The signed-in customer. A signed-out visitor is sent to the sign-in page. */
 export async function getCurrentUser(): Promise<User> {
-  return USER;
+  return requireUser(USER);
 }
 
 export async function getAddresses(): Promise<Address[]> {
-  return ADDRESSES;
+  return readAsCustomer(apiPaths.me.addresses, ADDRESSES);
 }
 
 export async function getAuthPanel(): Promise<AuthPanelContent> {

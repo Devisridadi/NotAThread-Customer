@@ -1,11 +1,12 @@
 'use client';
 
 import { routes } from '@nat/contracts/routes';
-import { Bell, Brush, Heart, House, LogOut, MapPin, Package, UserRound, type LucideIcon } from 'lucide-react';
+import { Bell, Brush, Heart, House, MapPin, Package, UserRound, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { CUSTOMER_NAV } from './nav-links';
+import { SignOutButton } from './sign-out-button';
 
 const ICONS: Record<string, LucideIcon> = {
   [routes.home()]: House,
@@ -66,10 +67,7 @@ export function CustomerNav() {
           );
         })}
         <li className="shrink-0 lg:mt-auto lg:border-t lg:border-border lg:pt-3">
-          <Link href={routes.auth.login()} className={`${ITEM} text-text-muted hover:text-brand`}>
-            <LogOut aria-hidden="true" className="size-4" />
-            Sign out
-          </Link>
+          <SignOutButton className={`${ITEM} w-full text-text-muted hover:text-brand disabled:opacity-60`} />
         </li>
       </ul>
     </nav>

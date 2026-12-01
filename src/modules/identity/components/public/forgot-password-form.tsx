@@ -1,34 +1,36 @@
 'use client';
 
-import { routes } from '@nat/contracts/routes';
-import Link from 'next/link';
+import { forgotPasswordSchema } from '@nat/contracts/identity/schemas';
 import { useState } from 'react';
-import { previewSubmit } from '@/shared/lib/preview-submit';
+import { text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { TextField } from '@/shared/ui/form-field';
 import { Notice } from '@/shared/ui/notice';
+import { forgotPassword } from '../../services/account.service';
 import { BackToSignIn } from './back-to-sign-in';
 
 export function ForgotPasswordForm() {
-  const [sent, setSent] = useState(false);
+  const form = useApiForm();
+  const [sent, setSent] = useState<string | null>(null);
 
   return (
     <>
-      <form {...previewSubmit(() => setSent(true))} className="space-y-4">
-        <TextField label="Email" name="email" type="email" autoComplete="email" required />
-        <button type="submit" className={`${buttonClass()} w-full`}>
-          Send reset link
+      <form
+        {...form.props(async (data) => {
+          setSent(null);
+          const body = { email: text(data, 'email') };
+          form.check(forgotPasswordSchema, body);
+          setSent((await forgotPassword(body)).message);
+        })}
+        onChange={() => setSent(null)}
+        className="space-y-4"
+      >
+        <TextField label="Email" name="email" type="email" autoComplete="email" error={form.errors.email} required />
+        <button type="submit" disabled={form.pending} className={`${buttonClass()} w-full disabled:opacity-60`}>
+          {form.pending ? 'Sending…' : 'Send reset link'}
         </button>
-        <Notice tone="success">
-          {sent && (
-            <>
-              If an account uses that email, a reset link will be sent to it. (Preview: no email is sent.){' '}
-              <Link href={routes.auth.resetPassword()} className="font-semibold underline underline-offset-4">
-                See the reset screen
-              </Link>
-            </>
-          )}
-        </Notice>
+        <Notice tone="warning">{form.message}</Notice>
+        <Notice tone="success">{sent && `${sent} It works once, for 30 minutes.`}</Notice>
       </form>
       <BackToSignIn />
     </>

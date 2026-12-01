@@ -36,7 +36,9 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
   const [placed, setPlaced] = useState(false);
   const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const preferred = addresses.find((address) => address.isDefault) ?? addresses[0];
-  const [addressId, setAddressId] = useState(preferred?.id ?? '');
+  const [chosenId, setAddressId] = useState('');
+  // The list can change while the page is open, when an address is added.
+  const addressId = addresses.some((address) => address.id === chosenId) ? chosenId : (preferred?.id ?? '');
   /** True once the server has answered that a price changed. */
   const [repriced, setRepriced] = useState(false);
 

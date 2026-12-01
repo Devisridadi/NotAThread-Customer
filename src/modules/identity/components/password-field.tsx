@@ -1,10 +1,11 @@
 'use client';
 
+import { PASSWORD_MIN_LENGTH } from '@nat/contracts/identity/schemas';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState, type ComponentProps } from 'react';
 import { TextField } from '@/shared/ui/form-field';
 
-export const PASSWORD_MIN_LENGTH = 8;
+export { PASSWORD_MIN_LENGTH };
 
 type PasswordFieldProps = Omit<ComponentProps<typeof TextField>, 'type' | 'trailing'>;
 
