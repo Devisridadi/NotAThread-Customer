@@ -7,7 +7,9 @@ import { Heart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ApiError, UNREACHABLE } from '@/shared/lib/api-client';
 import { isCutout } from '@/shared/lib/photos';
+import { saveToWishlist } from '@/shared/lib/shop-api';
 import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { Notice } from '@/shared/ui/notice';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
@@ -31,7 +33,7 @@ interface HomeProductGridProps {
   audience?: Audience;
 }
 
-/** Product cards with type filters. Saving to the wishlist is a preview until the API exists. */
+/** Product cards with type filters, and a heart that saves a piece to the wishlist. */
 export function HomeProductGrid({
   products,
   collections,
@@ -42,6 +44,18 @@ export function HomeProductGrid({
 }: HomeProductGridProps) {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [message, setMessage] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const save = async (product: Product) => {
+    setMessage(null);
+    setProblem(null);
+    try {
+      await saveToWishlist(product.id);
+      setMessage(`“${product.name}” saved to your wishlist.`);
+    } catch (error) {
+      setProblem(error instanceof ApiError ? error.message : UNREACHABLE);
+    }
+  };
 
   // Only the types that some product has.
   const options = [
@@ -57,6 +71,7 @@ export function HomeProductGrid({
     <div className="space-y-4">
       {filters && options.length > 2 && <FilterTabs label="Show products" options={options} value={filter} onChange={setFilter} />}
       <Notice tone="success">{message}</Notice>
+      <Notice tone="warning">{problem}</Notice>
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 @3xl:grid-cols-3 @4xl:grid-cols-4">
         {shown.map((product, index) => (
           <li key={product.id}>
@@ -67,7 +82,7 @@ export function HomeProductGrid({
                 tone={index}
                 eager={index < eagerCount}
                 audience={audience}
-                onSave={() => setMessage(`Preview: “${product.name}” was not saved. The wishlist is not connected yet.`)}
+                onSave={() => void save(product)}
               />
           </li>
         ))}

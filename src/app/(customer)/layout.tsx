@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { getCart, GuestCartMerger } from '@/modules/cart';
 import { getCurrentUser } from '@/modules/identity';
-import { getNotifications } from '@/modules/notifications';
+import { getUnreadCount, NotificationPoller } from '@/modules/notifications';
 import { CustomerHeader } from '@/shared/layout/customer-header';
 import { CustomerNav } from '@/shared/layout/customer-nav';
 import './customer-glass.css';
@@ -15,16 +15,17 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  */
 export default async function CustomerLayout({ children }: { children: ReactNode }) {
   await getCurrentUser();
-  const [cart, notifications] = await Promise.all([getCart(), getNotifications()]);
+  const [cart, unread] = await Promise.all([getCart(), getUnreadCount()]);
 
   return (
     <div className="nat-glass-scope flex min-h-dvh flex-col">
       {/* Soft coloured light behind the glass panels. Drawn once; it never moves. */}
       <div aria-hidden="true" className="nat-glass-backdrop" />
       <GuestCartMerger />
+      <NotificationPoller unread={unread} />
       <CustomerHeader
         cartCount={cart.itemCount}
-        unreadCount={notifications.filter((item) => item.readAt === null).length}
+        unreadCount={unread}
       />
       {/* Fills the screen: the account menu is a column at the left edge on large screens. */}
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-1">

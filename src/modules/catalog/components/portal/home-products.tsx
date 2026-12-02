@@ -7,7 +7,7 @@ interface HomeProductsProps {
   /** Makes the heading id unique when the page has more than one of these sections. */
   id: string;
   title: string;
-  /** A short line under the title, for example that the data is a sample. */
+  /** A short line under the title. */
   note?: string;
   products: Product[];
   collections: Collection[];

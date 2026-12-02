@@ -1,9 +1,8 @@
 import type { LinkContent } from '@nat/contracts/content/landing';
 import { routes } from '@nat/contracts/routes';
+import { getHomeSaved } from './content.service';
 
-/*
- * Content of the signed-in home page. The admin will manage it once the API exists.
- */
+/* Content of the signed-in home page. The admin's banner replaces the standing invitation when switched on. */
 
 export interface HomeShortcut extends LinkContent {
   icon: 'orders' | 'custom' | 'wishlist' | 'cart' | 'profile';
@@ -14,7 +13,7 @@ export interface HomePromo {
   title: string;
   body: string;
   cta: LinkContent;
-  secondaryCta: LinkContent;
+  secondaryCta: LinkContent | null;
 }
 
 const SHORTCUTS: HomeShortcut[] = [
@@ -37,5 +36,12 @@ export async function getHomeShortcuts(): Promise<HomeShortcut[]> {
 }
 
 export async function getHomePromo(): Promise<HomePromo> {
-  return PROMO;
+  const { homePromo } = await getHomeSaved();
+  if (!homePromo.isActive) return PROMO;
+  return {
+    title: homePromo.title,
+    body: homePromo.body,
+    cta: { label: homePromo.linkLabel || 'Take a look', href: homePromo.linkHref || routes.customerProducts.list() },
+    secondaryCta: null,
+  };
 }

@@ -2,11 +2,11 @@ import Image from 'next/image';
 import { isCutout } from '@/shared/lib/photos';
 import { formatDate } from '@/shared/lib/format';
 import { Panel } from '@/shared/ui/panel';
-import type { RequestMessage } from '../../services/requests.service';
+import type { RequestMessage } from '@nat/contracts/requests';
 import { MessageComposer } from './message-composer';
 
 /** Messages between the customer and the business about one request. */
-export function MessageThread({ messages, canReply }: { messages: RequestMessage[]; canReply: boolean }) {
+export function MessageThread({ messages, canReply, reference }: { messages: RequestMessage[]; canReply: boolean; reference: string }) {
   return (
     <Panel title="Messages">
       <div className="space-y-5">
@@ -24,7 +24,7 @@ export function MessageThread({ messages, canReply }: { messages: RequestMessage
                   }`}
                 >
                   <p className="font-semibold">{own ? 'You' : 'Not a Thread'}</p>
-                  <p className="mt-0.5 break-words">{message.body}</p>
+                  <p className="mt-0.5 whitespace-pre-line break-words">{message.body}</p>
                   {message.attachments.length > 0 && (
                     <ul aria-label="Attached photos" className="mt-2 flex flex-wrap gap-2">
                       {message.attachments.map((file) => (
@@ -36,6 +36,8 @@ export function MessageThread({ messages, canReply }: { messages: RequestMessage
                             height={96}
                             sizes="6rem"
                             loading="eager"
+                            // A private picture has a short-lived address of its own.
+                            unoptimized
                             className={`size-24 rounded-xl border border-border ${isCutout(file) ? 'bg-surface object-contain p-1' : 'object-cover'}`}
                           />
                         </li>
@@ -50,7 +52,7 @@ export function MessageThread({ messages, canReply }: { messages: RequestMessage
             })}
           </ol>
         )}
-        {canReply && <MessageComposer />}
+        {canReply && <MessageComposer reference={reference} />}
       </div>
     </Panel>
   );

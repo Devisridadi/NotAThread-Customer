@@ -2,8 +2,8 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 /*
  * The cart of someone who has not signed in (ARCHITECTURE.md D16): product choices and quantities
- * only, kept in this browser. Prices are always looked up again. Once the API exists, signing in
- * merges it into the account's cart.
+ * only, kept in this browser. Prices are always looked up again. Signing in merges it into the
+ * account's cart.
  */
 
 export interface GuestCartEntry {

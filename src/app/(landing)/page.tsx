@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { CollectionGrid, FeaturedProducts, getCollections, getFeaturedProducts } from '@/modules/catalog';
+import { CollectionGrid, FeaturedProducts, getCollections, getFeaturedProducts, getProductsByIds } from '@/modules/catalog';
 import {
   BulkSection,
   ContactSection,
   CustomiseSection,
   getLandingContent,
+  getLandingSaved,
   getSiteSettings,
   HeroSection,
   OffersSection,
@@ -21,13 +22,19 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 export const viewport: Viewport = { themeColor: '#18171c' };
 
 export default async function LandingPage() {
-  const [content, settings, collections, products, reviews] = await Promise.all([
+  const [content, picks, settings, allCollections, featured, reviews] = await Promise.all([
     getLandingContent(),
+    getLandingSaved(),
     getSiteSettings(),
     getCollections(),
     getFeaturedProducts(),
     getFeaturedReviews(),
   ]);
+  // What the admin picked, in the admin's order; without picks, every collection and the featured pieces.
+  const chosen = picks.landingCollectionIds.flatMap((id) => allCollections.find((item) => item.id === id) ?? []);
+  const collections = chosen.length > 0 ? chosen : allCollections;
+  const picked = await getProductsByIds(picks.landingProductIds);
+  const products = picked.length > 0 ? picked : featured;
   const { headings, hero } = content;
   // The planet comes first in the hero scenery.
   const planet = hero.scenery[0]?.image ?? hero.horizon;

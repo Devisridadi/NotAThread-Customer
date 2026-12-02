@@ -10,9 +10,11 @@ export function HomePromo({ content }: { content: HomePromoContent }) {
       <p className="mt-2 max-w-xl text-text-muted">{content.body}</p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <ButtonLink href={content.cta.href}>{content.cta.label}</ButtonLink>
-        <ButtonLink href={content.secondaryCta.href} variant="outline">
-          {content.secondaryCta.label}
-        </ButtonLink>
+        {content.secondaryCta && (
+          <ButtonLink href={content.secondaryCta.href} variant="outline">
+            {content.secondaryCta.label}
+          </ButtonLink>
+        )}
       </div>
     </section>
   );

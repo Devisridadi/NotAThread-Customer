@@ -1,7 +1,6 @@
 import type { StoryContent } from '@nat/contracts/content/landing';
 import { Anton } from 'next/font/google';
 import { HelixRibbon } from '@/shared/ui/helix-ribbon';
-import { STORY_RIBBON } from '../../services/landing-sections';
 
 /** The story's tall headline face, loaded only by this section. */
 const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton', display: 'swap' });
@@ -16,9 +15,9 @@ export function StorySection({ story }: { story: StoryContent }) {
       <HelixRibbon
         id="story"
         titleId="story-title"
-        headline={STORY_RIBBON.headline}
-        portrait={STORY_RIBBON.portrait}
-        pictures={STORY_RIBBON.pictures}
+        headline={story.headline}
+        portrait={story.portrait}
+        pictures={story.pictures}
         label={`( ${story.eyebrow} )`}
         bio={story.paragraphs.join(' ')}
         scrollHint="Scroll to unravel"

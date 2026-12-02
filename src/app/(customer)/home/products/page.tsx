@@ -31,7 +31,7 @@ export default async function CustomerShopPage({ searchParams }: { searchParams:
     <>
       <PageHeader
         title="Shop"
-        description="Explore a collection. Sample pieces and prices are placeholders."
+        description="Explore a collection."
         action={
           <ButtonLink href={routes.customerProducts.all()} variant="outline">
             <Search aria-hidden="true" className="size-4" />

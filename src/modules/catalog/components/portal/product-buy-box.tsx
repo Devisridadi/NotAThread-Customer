@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { formatInr } from '@/shared/lib/format';
 import { addToGuestCart } from '@/shared/lib/guest-cart';
-import { previewSubmit } from '@/shared/lib/preview-submit';
+import { pageForm } from '@/shared/lib/page-form';
 import { ApiError } from '@/shared/lib/api-client';
 import { addToCart as saveToCart, removeFromWishlist, saveToWishlist } from '@/shared/lib/shop-api';
 import { ButtonLink, buttonClass } from '@/shared/ui/button-link';
@@ -23,7 +23,7 @@ const variantName = (variant: ProductVariant) =>
 
 /**
  * Price, choices and buttons of one product. A visitor can fill a cart kept in the browser; saving and
- * quotations ask them to sign in. For signed-in customers nothing is saved until the API exists.
+ * quotations ask them to sign in.
  */
 export function ProductBuyBox({ product, audience = 'customer', saved = false }: { product: Product; audience?: Audience; saved?: boolean }) {
   const guest = audience === 'guest';
@@ -163,7 +163,7 @@ export function ProductBuyBox({ product, audience = 'customer', saved = false }:
         </div>
       ) : (
         <form
-          {...previewSubmit(addToCart)}
+          {...pageForm(addToCart)}
           className="space-y-5"
         >
           {product.variants.length > 1 && (

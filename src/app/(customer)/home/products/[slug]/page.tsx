@@ -20,7 +20,7 @@ export default async function CustomerProductPage({ params }: Props) {
     getCollections(),
     getSubcategories(),
     getSiteSettings(),
-    getProductReviews(found.product.id),
+    getProductReviews(found.product.slug),
     getWishlist(),
   ]);
 
@@ -34,7 +34,7 @@ export default async function CustomerProductPage({ params }: Props) {
         serviceAreas={settings.serviceAreas}
         saved={wishlist.productIds.includes(found.product.id)}
       />
-      <ProductReviews reviews={reviews} />
+      <ProductReviews list={reviews} />
       <HomeProducts id="product-related" title="More from this collection" products={found.related} collections={collections} />
     </div>
   );

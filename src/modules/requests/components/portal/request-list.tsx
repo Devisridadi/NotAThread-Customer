@@ -124,6 +124,8 @@ function RequestCard({ request, delivered, picture, eager }: RequestCardProps) {
               fill
               sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw"
               loading={eager ? 'eager' : undefined}
+              // The customer's own photo is private and has a short-lived address of its own.
+              unoptimized={picture?.note === null}
               className={isCutout(image) ? 'object-contain' : 'object-cover'}
             />
           </span>

@@ -1,12 +1,14 @@
 'use client';
 
-import type { FileRef, IsoDateTime, Review, Uuid } from '@nat/contracts/entities';
+import { createReviewSchema, updateReviewSchema, type ReviewTarget } from '@nat/contracts/reviews';
 import { routes } from '@nat/contracts/routes';
 import { Star } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
 import { formatDate } from '@/shared/lib/format';
-import { previewSubmit } from '@/shared/lib/preview-submit';
+import { createUploader } from '@/shared/lib/upload';
+import { text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { Confirmation } from '@/shared/ui/confirmation';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -15,22 +17,12 @@ import { Media } from '@/shared/ui/media';
 import { Notice } from '@/shared/ui/notice';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
-import { PhotoPicker } from '@/shared/ui/photo-picker';
+import { PhotoPicker, type Photo } from '@/shared/ui/photo-picker';
+import { createReview, updateReview } from '../../services/reviews.client';
 import { RatingInput } from './rating-input';
 
 /** Photos allowed on one review (ARCHITECTURE.md D9). */
 const MAX_PHOTOS = 3;
-
-/** A delivered item, with the customer's review of it if there is one. */
-export interface ReviewTarget {
-  orderRef: string;
-  /** Null for a custom order. */
-  productId: Uuid | null;
-  name: string;
-  image: FileRef | null;
-  deliveredAt: IsoDateTime | null;
-  review: Review | null;
-}
 
 const keyOf = (target: ReviewTarget) => `${target.orderRef}:${target.productId ?? 'custom'}`;
 
@@ -55,18 +47,22 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
     const first = match ?? open.find((target) => !target.review) ?? open[0];
     return first ? keyOf(first) : '';
   });
-  const [sent, setSent] = useState(false);
-  const review = open.find((target) => keyOf(target) === selected)?.review ?? null;
+  /** Set once the review is saved: whether it was a change. */
+  const [sent, setSent] = useState<'new' | 'changed' | null>(null);
+  const router = useRouter();
+  const form = useApiForm({ photoFileIds: 'photos' });
+  const [uploader] = useState(() => createUploader('review'));
+  /** The photos chosen for the item shown; null until the picker is touched. */
+  const photos = useRef<{ item: string; list: Photo[] } | null>(null);
+  const chosen = open.find((target) => keyOf(target) === selected) ?? null;
+  const review = chosen?.review ?? null;
+  const saved: Photo[] = review?.images.map((file) => ({ id: file.id, url: file.url, name: file.alt ?? 'Review photo' })) ?? [];
 
   if (sent) {
     return (
       <Confirmation
         title="Thank you"
-        message={
-          review
-            ? 'Preview: your changes were not saved.'
-            : 'Preview: your review was not sent. Once this is connected, it appears after we approve it.'
-        }
+        message={sent === 'changed' ? 'Your changes are saved.' : 'Your review was sent. It appears on the site after we approve it.'}
       >
         <Link href={routes.orders.list()} className={buttonClass()}>
           Back to my orders
@@ -102,7 +98,22 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
           />
         ) : (
           <form
-            {...previewSubmit(() => setSent(true))}
+            {...form.props(async (data) => {
+              if (!chosen) return;
+              const list = photos.current?.item === selected ? photos.current.list : saved;
+              const words = { rating: Number(text(data, 'rating') || 0), body: text(data, 'body') };
+              form.check(updateReviewSchema, words);
+              const sentIds = await uploader(list.flatMap((photo) => (photo.file ? [photo.file] : [])));
+              const body = { ...words, photoFileIds: [...list.flatMap((photo) => (photo.id ? [photo.id] : [])), ...sentIds] };
+              if (review) await updateReview(review.id, body);
+              else {
+                const made = { orderRef: chosen.orderRef, productId: chosen.productId, ...body };
+                form.check(createReviewSchema, made);
+                await createReview(made);
+              }
+              setSent(review ? 'changed' : 'new');
+              router.refresh();
+            })}
             className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] @7xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)]"
           >
             <Panel title="Your item">
@@ -143,14 +154,15 @@ export function ReviewForm({ targets, requested }: ReviewFormProps) {
                   <PhotoPicker
                     label="Photos of your piece"
                     maxFiles={MAX_PHOTOS}
-                    initial={review?.images.map((file) => ({ url: file.url, name: file.alt ?? 'Review photo' }))}
+                    initial={saved}
+                    onChange={(list) => (photos.current = { item: selected, list })}
                   />
                 </div>
               </Panel>
-              <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
-                {review ? 'Save changes' : 'Send review'}
+              <button type="submit" disabled={form.pending} className={`${buttonClass()} w-full sm:w-auto`}>
+                {form.pending ? 'Sending…' : review ? 'Save changes' : 'Send review'}
               </button>
-              <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
+              <Notice tone="warning">{form.message && [form.message, ...Object.values(form.errors)].join(' ')}</Notice>
             </div>
           </form>
         )}

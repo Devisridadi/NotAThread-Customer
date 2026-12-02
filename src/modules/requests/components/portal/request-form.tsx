@@ -1,10 +1,12 @@
 'use client';
 
 import type { CustomOrder } from '@nat/contracts/entities';
+import { submitRequestSchema } from '@nat/contracts/requests';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { previewSubmit } from '@/shared/lib/preview-submit';
+import { useEffect, useRef, useState } from 'react';
+import { createAttemptKey, createUploader } from '@/shared/lib/upload';
+import { text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { Confirmation } from '@/shared/ui/confirmation';
 import { SelectField, TextAreaField, TextField } from '@/shared/ui/form-field';
@@ -12,7 +14,8 @@ import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
-import { PhotoPicker } from '@/shared/ui/photo-picker';
+import { PhotoPicker, type Photo } from '@/shared/ui/photo-picker';
+import { submitRequest } from '../../services/requests.client';
 
 /** Photos allowed on one request (ARCHITECTURE.md D9). */
 const MAX_PHOTOS = 5;
@@ -54,8 +57,14 @@ interface RequestFormProps {
 
 export function RequestForm({ kind, collections, products, defaultPhone, steps, deliveryNote }: RequestFormProps) {
   const copy = COPY[kind];
-  const [sent, setSent] = useState(false);
+  /** The reference of the request that was just sent. */
+  const [sent, setSent] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   const [today, setToday] = useState<string>();
+  const photos = useRef<Photo[]>([]);
+  const [uploader] = useState(() => createUploader('request'));
+  const [keyFor] = useState(createAttemptKey);
+  const form = useApiForm({ attachmentFileIds: 'photos' });
 
   // Set in the browser, so a page built earlier does not carry an old date.
   useEffect(() => {
@@ -65,13 +74,22 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
   if (sent) {
     return (
       <Confirmation
-        title="Request preview"
-        message="Preview: your request was not sent. Once this is connected, you get a reference number and can follow the request in your account."
+        title="Request sent"
+        message={`Your reference number is ${sent}. We will review it and send you a quotation.`}
       >
-        <Link href={routes.customOrders.list()} className={buttonClass()}>
-          View my requests
+        <Link href={routes.customOrders.detail(sent)} className={buttonClass()}>
+          View my request
         </Link>
-        <button type="button" onClick={() => setSent(false)} className={buttonClass('outline')}>
+        <button
+          type="button"
+          onClick={() => {
+            photos.current = [];
+            form.clear();
+            setRound((value) => value + 1);
+            setSent(null);
+          }}
+          className={buttonClass('outline')}
+        >
           Start another
         </button>
       </Confirmation>
@@ -82,7 +100,30 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
     <>
       <PageHeader title={copy.title} description={copy.description} />
       <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_20rem] @7xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <form {...previewSubmit(() => setSent(true))} className="@container">
+        <form
+          key={round}
+          {...form.props(async (data) => {
+            const body = {
+              kind,
+              collectionId: text(data, 'collectionId'),
+              productId: text(data, 'productId'),
+              description: text(data, 'description'),
+              quantity: Number(text(data, 'quantity')),
+              requestedSize: text(data, 'requestedSize'),
+              preferredColours: text(data, 'preferredColours'),
+              designPreferences: text(data, 'designPreferences'),
+              namesOrMessages: text(data, 'namesOrMessages'),
+              neededByDate: text(data, 'neededByDate'),
+              contactPhone: text(data, 'contactPhone'),
+            };
+            form.check(submitRequestSchema, body);
+            const attachmentFileIds = await uploader(photos.current.flatMap((photo) => (photo.file ? [photo.file] : [])));
+            const request = { ...body, attachmentFileIds };
+            const made = await submitRequest(request, keyFor(request));
+            setSent(made.request.ref);
+          })}
+          className="@container"
+        >
           <div className="grid items-start gap-6 @4xl:grid-cols-2 @4xl:grid-rows-[auto_1fr] @min-[88rem]:grid-cols-3 @min-[88rem]:grid-rows-1">
             <Panel title="What you need">
               <div className="grid gap-4 @md:grid-cols-2">
@@ -121,7 +162,7 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
                     <TextAreaField label="Design preferences" name="designPreferences" maxLength={1000} />
                   </div>
                   <div className="@md:col-span-2">
-                    <PhotoPicker label="Reference photos" maxFiles={MAX_PHOTOS} />
+                    <PhotoPicker label="Reference photos" maxFiles={MAX_PHOTOS} onChange={(list) => (photos.current = list)} />
                   </div>
                 </div>
               </Panel>
@@ -132,13 +173,14 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
                   name="contactPhone"
                   hint="We use it only to talk about this request."
                   defaultValue={defaultPhone}
+                  error={form.errors.contactPhone}
                   className="sm:max-w-sm"
                 />
               </Panel>
-              <button type="submit" className={`${buttonClass()} w-full sm:w-auto`}>
-                Send request
+              <button type="submit" disabled={form.pending} className={`${buttonClass()} w-full sm:w-auto`}>
+                {form.pending ? 'Sending…' : 'Send request'}
               </button>
-              <Notice>Preview: nothing is sent and photos are not uploaded.</Notice>
+              <Notice tone="warning">{form.message && [form.message, ...Object.values(form.errors)].join(' ')}</Notice>
           </div>
           </div>
         </form>

@@ -1,4 +1,4 @@
-import type { QuotationVersion } from '@nat/contracts/entities';
+import type { Address, QuotationVersion } from '@nat/contracts/entities';
 import { formatDate, formatInr } from '@/shared/lib/format';
 import { Panel } from '@/shared/ui/panel';
 import { SummaryList } from '@/shared/ui/summary-list';
@@ -18,10 +18,12 @@ interface QuotationPanelProps {
   quotations: QuotationVersion[];
   /** True while the newest version is waiting for the customer. */
   awaitingReply: boolean;
+  reference: string;
+  addresses: Address[];
 }
 
 /** The newest quotation, with earlier versions folded away. */
-export function QuotationPanel({ quotations, awaitingReply }: QuotationPanelProps) {
+export function QuotationPanel({ quotations, awaitingReply, reference, addresses }: QuotationPanelProps) {
   const [latest, ...earlier] = quotations;
 
   if (!latest) {
@@ -46,7 +48,7 @@ export function QuotationPanel({ quotations, awaitingReply }: QuotationPanelProp
               ` · ${latest.status === 'expired' ? 'Expired' : 'Valid until'} ${formatDate(latest.validUntil)}`}
         </p>
         {awaitingReply && latest.status === 'sent' && (
-          <QuotationActions version={latest.version} total={formatInr(quotationTotal(latest))} />
+          <QuotationActions reference={reference} version={latest.version} total={formatInr(quotationTotal(latest))} addresses={addresses} />
         )}
         {earlier.length > 0 && (
           <details className="border-t border-border pt-2">

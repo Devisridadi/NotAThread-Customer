@@ -1,7 +1,6 @@
 import { routes } from '@nat/contracts/routes';
 import type { Metadata } from 'next';
 import { getCollections } from '@/modules/catalog';
-import { getCustomOrderDeliveries } from '@/modules/orders';
 import { getCustomRequests, RequestList, type RequestPicture } from '@/modules/requests';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -9,12 +8,8 @@ import { PageHeader } from '@/shared/ui/page-header';
 export const metadata: Metadata = { title: 'My custom orders' };
 
 export default async function CustomOrdersPage() {
-  const [requests, orders, collections] = await Promise.all([
-    getCustomRequests(),
-    getCustomOrderDeliveries(),
-    getCollections(),
-  ]);
-  const deliveredRefs = orders.filter((order) => order.status === 'delivered').map((order) => order.ref);
+  const [requests, collections] = await Promise.all([getCustomRequests(), getCollections()]);
+  const deliveredRefs = requests.filter((request) => request.orderStatus === 'delivered').map((request) => request.ref);
   // The customer's first reference photo, or else the picture of the collection, marked as such.
   const pictures = Object.fromEntries(
     requests.flatMap((request): [string, RequestPicture][] => {

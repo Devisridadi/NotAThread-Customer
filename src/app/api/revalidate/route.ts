@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
-const TAGS = new Set(['catalog', 'offers', 'content']);
+const TAGS = new Set(['catalog', 'offers', 'content', 'reviews']);
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 

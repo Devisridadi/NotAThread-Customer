@@ -147,7 +147,7 @@ export function GuestCartView({ catalogue }: { catalogue: GuestCatalogueItem[] }
           </section>
         </div>
       )}
-      <Notice>Preview: sample prices. Your cart is saved in this browser only; moving it into an account comes with real sign-in.</Notice>
+      <Notice>Your cart is saved in this browser. It joins your account when you sign in.</Notice>
     </div>
   );
 }

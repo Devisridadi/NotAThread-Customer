@@ -1,15 +1,14 @@
+/** Server components: page content and business details. What the admin has not changed keeps the website's own. */
+import { DEFAULT_HOME, DEFAULT_LANDING, DEFAULT_SITE } from '@nat/contracts/content/defaults';
 import type { HeroContent, HeroScenery, LandingContent, Offer, SiteSettings } from '@nat/contracts/content/landing';
+import type { HomeSaved, LandingSaved, PublishedHome, PublishedLanding } from '@nat/contracts/content/site';
 import { shopPaths } from '@nat/contracts/paths';
 import { routes } from '@nat/contracts/routes';
 import { cutout } from '@/shared/lib/photos';
 import { publicGet } from '@/shared/lib/public-api';
-import { LANDING_SECTIONS } from './landing-sections';
+import { LANDING_FIXED } from './landing-sections';
 import { localImage as image } from './local-image';
-
-/*
- * SAMPLE DATA. Replace the bodies with calls to GET /content/landing and GET /site-settings
- * once the API exists. Callers already treat these as async.
- */
+import { pictureSrc, toFile } from './saved-picture';
 
 /**
  * A decorative body placed on the backdrop artwork. The files are four times the placed size, so
@@ -19,8 +18,7 @@ function scenery(name: string, x: number, y: number, width: number, height: numb
   return { image: image(`hero/scenery-hd/${name}.webp`, width * 4, height * 4, ''), x, y, width, height };
 }
 
-const LANDING: LandingContent = {
-  hero: {
+const HERO_ART: LandingContent['hero'] = {
     logo: image('brand/logo.png', 1600, 903, 'Not a Thread'),
     tagline: 'Not Just a Thread, It’s Your Story.',
     cta: { label: 'Explore Collections', href: routes.landingCollections() },
@@ -52,58 +50,70 @@ const LANDING: LandingContent = {
       scenery('rock-7', 1388, 786, 37, 38),
       scenery('rock-8', 1002, 917, 63, 48),
     ],
-  },
-  // Baked from the hero backdrop: no planet, and softer highlights.
-  sky: image('hero/galaxy-sky-v2.jpg', 1672, 941, ''),
-  offers: [
-    {
-      id: 'sample-offer-1',
-      title: 'First order offer',
-      description: 'Placeholder for a first-order discount set by the admin.',
-      code: 'SAMPLE10',
-      endsAt: null,
-    },
-    {
-      id: 'sample-offer-2',
-      title: 'Free delivery offer',
-      description: 'Placeholder for a free-delivery promotion set by the admin.',
-      code: null,
-      endsAt: null,
-    },
-  ],
-  ...LANDING_SECTIONS,
-};
+  };
 
-const SETTINGS: SiteSettings = {
-  whatsappE164: null,
-  phoneE164: null,
-  email: null,
-  instagramUrl: null,
-  serviceAreas: ['Visakhapatnam', 'Anakapalli'],
-};
+/** The galaxy behind the sections below the hero: baked from the hero backdrop, without the planet. */
+const SKY = image('hero/galaxy-sky-v2.jpg', 1672, 941, '');
 
-const HOME_HERO: HeroContent = {
-  eyebrow: 'Welcome back',
-  title: 'Pick up where you left off',
-  subtitle: 'Browse handmade pieces, follow your requests and manage your account.',
-  primaryCta: { label: 'Continue shopping', href: routes.customerProducts.list() },
-  secondaryCta: { label: 'My orders', href: routes.orders.list() },
-  image: cutout('wedding-monogram', 'Tufted couple monogram with a floral border'),
-};
-
-export async function getHomeHero(): Promise<HeroContent> {
-  return HOME_HERO;
+export async function getLandingSaved(): Promise<LandingSaved> {
+  return (await publicGet<PublishedLanding>(shopPaths.content.landing, ['content']))?.data.saved ?? DEFAULT_LANDING;
 }
 
-/** Offers the admin chose to show on the landing page or the customer home page (none when there is no backend). */
-export async function getOffers(placement: 'landing' | 'home'): Promise<Offer[]> {
-  return (await publicGet<Offer[]>(`${shopPaths.offers}?placement=${placement}`, ['offers']))?.data ?? [];
+export async function getHomeSaved(): Promise<HomeSaved> {
+  return (await publicGet<PublishedHome>(shopPaths.content.home, ['content']))?.data.saved ?? DEFAULT_HOME;
+}
+
+/** Offers the page content picked, or else those the admin marked for the page (none when there is no backend). */
+export async function getOffers(placement: 'landing' | 'home', ids: string[] = []): Promise<Offer[]> {
+  const picked = ids.length > 0 ? `&ids=${ids.join(',')}` : '';
+  return (await publicGet<Offer[]>(`${shopPaths.offers}?placement=${placement}${picked}`, ['offers']))?.data ?? [];
 }
 
 export async function getLandingContent(): Promise<LandingContent> {
-  return { ...LANDING, offers: await getOffers('landing') };
+  const saved = await getLandingSaved();
+  const { hero, customise, story } = saved;
+  const highlight = (index: number) => ({ ...HERO_ART.highlights[index]!, label: hero.highlights[index]! });
+  return {
+    hero: { ...HERO_ART, tagline: hero.tagline, cta: { ...HERO_ART.cta, label: hero.ctaLabel }, highlights: [highlight(0), highlight(1), highlight(2)] },
+    sky: SKY,
+    headings: saved.headings,
+    customise: {
+      steps: customise.steps.map((step) => ({ ...step, examples: step.examples.split(',').map((item) => item.trim()).filter(Boolean) })),
+      cta: { label: customise.ctaLabel, href: routes.auth.loginThen(routes.customOrders.new()) },
+      images: [toFile(customise.pictures.tall), toFile(customise.pictures.round)],
+      accent: toFile(customise.pictures.floating, ''),
+    },
+    story: {
+      eyebrow: story.label,
+      title: story.headline.join(' '),
+      headline: story.headline,
+      paragraphs: story.text.split(/\n\s*\n/).filter(Boolean),
+      pullQuote: LANDING_FIXED.pullQuote,
+      frames: LANDING_FIXED.storyFrames,
+      portrait: { src: pictureSrc(story.portrait), alt: story.portrait.alt },
+      pictures: story.pictures.map((item) => ({ src: pictureSrc(item.picture), title: item.title })),
+    },
+    processPaths: LANDING_FIXED.processPaths,
+    gallery: LANDING_FIXED.gallery,
+    offers: await getOffers('landing', saved.landingOfferIds),
+    offerAccent: LANDING_FIXED.offerAccent,
+    bulk: LANDING_FIXED.bulk,
+  };
 }
 
+/** Empty details show as "to be added": none are ever made up. */
 export async function getSiteSettings(): Promise<SiteSettings> {
-  return SETTINGS;
+  return (await publicGet<SiteSettings>(shopPaths.siteSettings, ['content']))?.data ?? DEFAULT_SITE;
+}
+
+export async function getHomeHero(): Promise<HeroContent> {
+  const { home } = await getHomeSaved();
+  return {
+    eyebrow: home.eyebrow,
+    title: home.title,
+    subtitle: home.subtitle,
+    primaryCta: { label: home.primaryCtaLabel, href: routes.customerProducts.list() },
+    secondaryCta: home.secondaryCtaLabel ? { label: home.secondaryCtaLabel, href: routes.orders.list() } : null,
+    image: cutout('wedding-monogram', 'Tufted couple monogram with a floral border'),
+  };
 }

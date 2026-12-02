@@ -34,8 +34,3 @@ export const KIND_LABELS: Record<CustomOrder['kind'], string> = { custom: 'Custo
 export function quotationTotal(quotation: QuotationVersion): number {
   return quotation.amountPaise - quotation.discountPaise;
 }
-
-/** Customers may withdraw before accepting (D15). The API checks this again. */
-export function canWithdraw(status: CustomOrderStatus): boolean {
-  return status === 'submitted' || status === 'under_review' || status === 'quoted';
-}

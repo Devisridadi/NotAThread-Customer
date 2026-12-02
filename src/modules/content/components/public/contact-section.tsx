@@ -42,7 +42,7 @@ export function ContactSection({ settings, heading }: { settings: SiteSettings; 
           </dl>
         </div>
 
-        {/* No form here until the API can receive an enquiry: a short card leads to the contact page. */}
+        {/* A short card leads to the contact page, which has the form. */}
         <div className={`relative flex flex-col items-start gap-5 self-center p-6 sm:p-11 ${GLASS_PANEL}`}>
           <BrandStar className={PANEL_STAR} />
           <h3 className={`${SERIF} text-balance text-4xl leading-tight`}>Have something in mind?</h3>

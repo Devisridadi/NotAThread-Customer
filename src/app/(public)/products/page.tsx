@@ -39,7 +39,7 @@ export default async function ShopPage({ searchParams }: Props) {
     <Container className="@container py-8 sm:py-12">
       <PageHeader
         title="Shop"
-        description="Explore a collection. Sample pieces and prices are placeholders."
+        description="Explore a collection."
         action={
           <ButtonLink href={routes.products.all()} variant="outline">
             <Search aria-hidden="true" className="size-4" />

@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { formatDate } from '@/shared/lib/format';
 
-export function NotificationItem({ item, unread }: { item: Notification; unread: boolean }) {
+export function NotificationItem({ item, unread, onOpen }: { item: Notification; unread: boolean; onOpen?: () => void }) {
   const content = (
     <>
       <span
@@ -24,9 +24,13 @@ export function NotificationItem({ item, unread }: { item: Notification; unread:
   const box = `flex items-start gap-3 rounded-2xl border border-border p-4 ${unread ? 'bg-surface' : 'bg-surface/50'}`;
 
   return item.linkPath ? (
-    <Link href={item.linkPath} className={`${box} hover:border-brand`}>
+    <Link href={item.linkPath} onClick={onOpen} className={`${box} hover:border-brand`}>
       {content}
     </Link>
+  ) : onOpen && unread ? (
+    <button type="button" onClick={onOpen} className={`${box} w-full text-left hover:border-brand`}>
+      {content}
+    </button>
   ) : (
     <div className={box}>{content}</div>
   );

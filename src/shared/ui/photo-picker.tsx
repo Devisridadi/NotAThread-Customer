@@ -11,6 +11,10 @@ const MAX_BYTES = 5 * 1024 * 1024;
 export interface Photo {
   url: string;
   name: string;
+  /** A photo saved earlier. */
+  id?: string;
+  /** A photo chosen now, not sent yet. */
+  file?: File;
 }
 
 interface PhotoPickerProps {
@@ -18,10 +22,12 @@ interface PhotoPickerProps {
   maxFiles: number;
   /** Photos saved earlier, when editing. */
   initial?: Photo[];
+  /** Told the whole choice after every change. The form sends the photos when it is sent. */
+  onChange?: (photos: Photo[]) => void;
 }
 
-/** Chooses photos and shows them. Nothing is uploaded until the API exists. */
-export function PhotoPicker({ label, maxFiles, initial = [] }: PhotoPickerProps) {
+/** Chooses photos and shows them. The form that holds it uploads them. */
+export function PhotoPicker({ label, maxFiles, initial = [], onChange }: PhotoPickerProps) {
   const [photos, setPhotos] = useState<Photo[]>(initial);
   const [errors, setErrors] = useState<string[]>([]);
   const urls = useRef(new Set<string>());
@@ -48,17 +54,21 @@ export function PhotoPicker({ label, maxFiles, initial = [] }: PhotoPickerProps)
       else {
         const url = URL.createObjectURL(file);
         urls.current.add(url);
-        accepted.push({ url, name: file.name });
+        accepted.push({ url, name: file.name, file });
       }
     }
-    setPhotos((list) => [...list, ...accepted]);
+    const next = [...photos, ...accepted];
+    setPhotos(next);
+    onChange?.(next);
     setErrors(problems);
   };
 
   const remove = (photo: Photo) => {
     URL.revokeObjectURL(photo.url);
     urls.current.delete(photo.url);
-    setPhotos((list) => list.filter((other) => other.url !== photo.url));
+    const next = photos.filter((other) => other.url !== photo.url);
+    setPhotos(next);
+    onChange?.(next);
     setErrors([]);
     inputRef.current?.focus();
   };
@@ -83,7 +93,7 @@ export function PhotoPicker({ label, maxFiles, initial = [] }: PhotoPickerProps)
                 sizes="7rem"
                 loading="eager"
                 // A photo that exists only in the browser cannot go through the image optimiser.
-                unoptimized={photo.url.startsWith('blob:')}
+                unoptimized={photo.url.startsWith('blob:') || Boolean(photo.id)}
                 className="size-28 rounded-2xl border border-border object-cover"
               />
               <button

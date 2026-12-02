@@ -28,7 +28,7 @@ export default async function ProductPage({ params }: Props) {
     getCollections(),
     getSubcategories(),
     getSiteSettings(),
-    getProductReviews(found.product.id),
+    getProductReviews(found.product.slug),
   ]);
 
   return (
@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
         serviceAreas={settings.serviceAreas}
         audience="guest"
       />
-      <ProductReviews reviews={reviews} />
+      <ProductReviews list={reviews} />
       <HomeProducts
         id="product-related"
         title="More from this collection"

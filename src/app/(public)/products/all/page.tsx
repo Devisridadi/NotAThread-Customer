@@ -13,7 +13,7 @@ export default async function AllPiecesPage() {
   return (
     <Container className="@container py-8 sm:py-12">
       <Breadcrumbs items={[{ label: 'Shop', href: routes.products.list() }]} />
-      <PageHeader title="All pieces" description="Search and filter every piece. Sample prices are placeholders." />
+      <PageHeader title="All pieces" description="Search and filter every piece." />
       <ShopView
         initial={first.facets && first.pagination ? { items: first.items, facets: first.facets, pagination: first.pagination } : null}
         collections={collections}

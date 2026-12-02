@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCollections } from '@/modules/catalog';
-import { CustomOrderProgress, getCustomOrderDelivery } from '@/modules/orders';
+import { getAddresses } from '@/modules/identity';
+import { CustomOrderProgress, OrderPoller } from '@/modules/orders';
 import { getCustomRequest, RequestDetail } from '@/modules/requests';
-import { getMyReviews, ItemReviewLink } from '@/modules/reviews';
+import { getReviewTargets, ItemReviewLink } from '@/modules/reviews';
 import { Panel } from '@/shared/ui/panel';
 
 type Props = { params: Promise<{ ref: string }> };
@@ -17,33 +17,31 @@ export default async function CustomOrderDetailPage({ params }: Props) {
   const detail = await getCustomRequest((await params).ref);
   if (!detail) notFound();
 
-  const [collections, order, reviews] = await Promise.all([
-    getCollections(),
-    detail.request.orderId ? getCustomOrderDelivery(detail.request.ref) : null,
-    getMyReviews(),
-  ]);
-  const collection = collections.find((entry) => entry.id === detail.request.collectionId);
+  const { order, request } = detail;
+  const addresses = request.status === 'quoted' ? await getAddresses() : [];
+  const target = order?.status === 'delivered' ? (await getReviewTargets()).find((item) => item.orderId === order.id) : undefined;
+  const open = order ? order.status !== 'delivered' && order.status !== 'cancelled' : request.status !== 'withdrawn';
 
   return (
-    <RequestDetail
-      detail={detail}
-      collectionName={collection?.name ?? null}
-      progress={
-        order && (
-          <>
-            <CustomOrderProgress order={order} />
-            {order.status === 'delivered' && (
-              <Panel title="Your review">
-                <ItemReviewLink
-                  orderRef={order.ref}
-                  productId={null}
-                  review={reviews.find((review) => review.orderId === order.id) ?? null}
-                />
-              </Panel>
-            )}
-          </>
-        )
-      }
-    />
+    <>
+      {/* Quotations, messages and progress move on their own: look again every minute while it is open (D2). */}
+      <OrderPoller active={open} />
+      <RequestDetail
+        detail={detail}
+        addresses={addresses}
+        progress={
+          order && (
+            <>
+              <CustomOrderProgress order={order} />
+              {target && (
+                <Panel title="Your review">
+                  <ItemReviewLink orderRef={order.ref} productId={null} review={target.review} />
+                </Panel>
+              )}
+            </>
+          )
+        }
+      />
+    </>
   );
 }

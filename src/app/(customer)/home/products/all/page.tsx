@@ -12,7 +12,7 @@ export default async function CustomerAllPiecesPage() {
   return (
     <>
       <Breadcrumbs items={[{ label: 'Shop', href: routes.customerProducts.list() }]} />
-      <PageHeader title="All pieces" description="Search and filter every piece. Sample prices are placeholders." />
+      <PageHeader title="All pieces" description="Search and filter every piece." />
       <ShopView initial={first.facets && first.pagination ? { items: first.items, facets: first.facets, pagination: first.pagination } : null} collections={collections} newIds={newProducts.map((item) => item.id)} />
     </>
   );

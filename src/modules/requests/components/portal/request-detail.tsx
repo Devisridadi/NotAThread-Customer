@@ -1,3 +1,5 @@
+import type { Address } from '@nat/contracts/entities';
+import type { CustomRequestDetail } from '@nat/contracts/requests';
 import { routes } from '@nat/contracts/routes';
 import Image from 'next/image';
 import { isCutout } from '@/shared/lib/photos';
@@ -7,25 +9,26 @@ import { BackLink } from '@/shared/ui/back-link';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
 import { StatusBadge } from '@/shared/ui/status-badge';
-import type { CustomRequestDetail } from '../../services/requests.service';
-import { canWithdraw, KIND_LABELS, REQUEST_STATUS } from '../request-labels';
+import { KIND_LABELS, REQUEST_STATUS } from '../request-labels';
 import { MessageThread } from './message-thread';
 import { QuotationPanel } from './quotation-panel';
 import { RequestActions } from './request-actions';
 
 interface RequestDetailProps {
   detail: CustomRequestDetail;
-  collectionName: string | null;
+  /** The customer's saved addresses, for accepting a quotation. */
+  addresses: Address[];
   /** Progress and payment of the linked order, supplied by the page once a quotation is accepted. */
   progress: ReactNode;
 }
 
-export function RequestDetail({ detail, collectionName, progress }: RequestDetailProps) {
+export function RequestDetail({ detail, addresses, progress }: RequestDetailProps) {
   const { request, quotations, messages } = detail;
   const status = REQUEST_STATUS[request.status];
   const facts = [
     ['Type', `${KIND_LABELS[request.kind]} order`],
-    ['Collection', collectionName],
+    ['Collection', detail.collectionName],
+    ['Based on', detail.productName],
     ['Quantity', String(request.quantity)],
     ['Size', request.requestedSize],
     ['Colours', request.preferredColours],
@@ -46,12 +49,12 @@ export function RequestDetail({ detail, collectionName, progress }: RequestDetai
       {/* One column on phones, two beside the menu, three on wide screens. */}
       <div className="grid items-start gap-6 @4xl:grid-cols-2 @4xl:grid-rows-[auto_1fr] @min-[88rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem] @min-[88rem]:grid-rows-1">
         <div className="space-y-6 @4xl:col-start-1">
-          <QuotationPanel quotations={quotations} awaitingReply={request.status === 'quoted'} />
+          <QuotationPanel quotations={quotations} awaitingReply={request.status === 'quoted'} reference={request.ref} addresses={addresses} />
           {progress}
         </div>
         <div className="space-y-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @min-[88rem]:row-span-1">
           <Panel title="Your request">
-            <p className="max-w-[70ch] text-sm">{request.description}</p>
+            <p className="max-w-[70ch] whitespace-pre-line break-words text-sm">{request.description}</p>
             <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm @sm:grid-cols-2">
               {facts.map(([label, value]) => (
                 <div key={label}>
@@ -71,6 +74,7 @@ export function RequestDetail({ detail, collectionName, progress }: RequestDetai
                       height={112}
                       sizes="7rem"
                       loading="eager"
+                      unoptimized
                       className={`size-28 rounded-2xl border border-border ${isCutout(file) ? 'bg-surface object-contain p-1' : 'object-cover'}`}
                     />
                   </li>
@@ -78,10 +82,10 @@ export function RequestDetail({ detail, collectionName, progress }: RequestDetai
               </ul>
             )}
           </Panel>
-          <MessageThread messages={messages} canReply={request.status !== 'withdrawn'} />
+          <MessageThread messages={messages} canReply={request.status !== 'withdrawn'} reference={request.ref} />
         </div>
         <div className="@4xl:col-start-1 @min-[88rem]:col-start-3 @min-[88rem]:row-start-1">
-          <RequestActions reference={request.ref} canWithdraw={canWithdraw(request.status)} />
+          <RequestActions reference={request.ref} canWithdraw={detail.canWithdraw} />
         </div>
       </div>
     </>

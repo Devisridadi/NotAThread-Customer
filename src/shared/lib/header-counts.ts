@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 /*
  * Lets a page tell the header what it is showing, for example after "mark all as read".
- * The value applies only while that page is open. A query cache replaces this once the API exists.
+ * The value applies only while that page is open.
  */
 
 export type HeaderCount = 'cart' | 'unread';
