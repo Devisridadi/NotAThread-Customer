@@ -9,6 +9,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.landing(),
     routes.products.list(),
     routes.contact(),
+    routes.privacy(),
+    routes.terms(),
     ...collections.map((item) => routes.collections.detail(item.slug)),
     ...products.map((item) => routes.products.detail(item.slug)),
   ];
