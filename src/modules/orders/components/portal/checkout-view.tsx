@@ -1,12 +1,15 @@
 'use client';
 
+import { apiPaths } from '@nat/contracts/auth';
 import type { Address } from '@nat/contracts/entities';
+import type { CheckoutQuote } from '@nat/contracts/orders';
 import { routes } from '@nat/contracts/routes';
 import { Banknote } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ApiError, apiRequest } from '@/shared/lib/api-client';
 import { formatInr } from '@/shared/lib/format';
-import { previewSubmit } from '@/shared/lib/preview-submit';
+import { placeOrder, quoteCheckout } from '@/shared/lib/shop-api';
 import { buttonClass } from '@/shared/ui/button-link';
 import { Confirmation } from '@/shared/ui/confirmation';
 import { TextAreaField, TextField } from '@/shared/ui/form-field';
@@ -15,15 +18,14 @@ import { Notice } from '@/shared/ui/notice';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
 import { SummaryList } from '@/shared/ui/summary-list';
-import type { CheckoutQuote } from '../../services/orders.service';
 import { priceRows } from '../order-labels';
 
 const FORM_ID = 'checkout-form';
 const CHOICE =
   'flex cursor-pointer gap-3 rounded-2xl border border-border p-4 has-checked:border-brand has-checked:bg-surface-muted';
+const GENERIC = 'Something went wrong. Please try again.';
 
 interface CheckoutViewProps {
-  quote: CheckoutQuote;
   addresses: Address[];
   /** True for an account without a mobile number, which is needed before the first order. */
   mobileRequired: boolean;
@@ -32,35 +34,108 @@ interface CheckoutViewProps {
   addAddress: ReactNode;
 }
 
-export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, addAddress }: CheckoutViewProps) {
-  const [placed, setPlaced] = useState(false);
-  const [couponMessage, setCouponMessage] = useState<string | null>(null);
+const newKey = () => `web-${crypto.randomUUID()}`;
+
+/** Checkout. Every amount comes from the server's quote; the browser sends only choices, never prices. */
+export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryNote, addAddress }: CheckoutViewProps) {
   const preferred = addresses.find((address) => address.isDefault) ?? addresses[0];
   const [chosenId, setAddressId] = useState('');
   // The list can change while the page is open, when an address is added.
   const addressId = addresses.some((address) => address.id === chosenId) ? chosenId : (preferred?.id ?? '');
-  /** True once the server has answered that a price changed. */
-  const [repriced, setRepriced] = useState(false);
 
-  const { items, pricing } = repriced && quote.changed ? quote.changed : quote;
-  const outsideArea = quote.unserviceableAddressIds.includes(addressId);
-  const outOfStock = quote.unavailableItemIds.length > 0;
-  const blocked = addresses.length === 0 || outsideArea || outOfStock;
+  const [coupon, setCoupon] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [quote, setQuote] = useState<CheckoutQuote | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [priceMoved, setPriceMoved] = useState(false);
+  const [mobileSaved, setMobileSaved] = useState(!needsMobile);
+  const [mobileError, setMobileError] = useState<string | null>(null);
+  const [placing, setPlacing] = useState(false);
+  const [placed, setPlaced] = useState<string | null>(null);
+  // One key for each attempt: a repeated press or a retry after a bad connection sends the same one.
+  const attempt = useRef(newKey());
 
-  const placeOrder = () => {
-    if (blocked) return;
-    if (quote.changed && !repriced) setRepriced(true);
-    else setPlaced(true);
+  const load = async (code: string | null) => {
+    if (!addressId) return;
+    setLoading(true);
+    try {
+      setQuote(await quoteCheckout({ addressId, couponCode: code }));
+      setProblem(null);
+    } catch (failure) {
+      setProblem(failure instanceof ApiError ? failure.message : GENERIC);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load(coupon);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addressId, coupon]);
+
+  const applyCoupon = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setCoupon(couponInput.trim().toUpperCase() || null);
+  };
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (placing) return;
+    const data = new FormData(event.currentTarget);
+    setPlacing(true);
+    setProblem(null);
+    try {
+      if (!mobileSaved) {
+        const mobile = String(data.get('mobile') ?? '').trim();
+        try {
+          await apiRequest(apiPaths.me.profile, { method: 'PATCH', body: { mobile } });
+          setMobileSaved(true);
+          setMobileError(null);
+        } catch (failure) {
+          setMobileError(failure instanceof ApiError ? failure.message : GENERIC);
+          return;
+        }
+      }
+      // A fresh look at the price right before ordering: if it moved, the customer sees the new total first.
+      const fresh = await quoteCheckout({ addressId, couponCode: coupon });
+      if (!fresh.canPlace || !fresh.quoteToken) {
+        setQuote(fresh);
+        return;
+      }
+      if (quote && fresh.pricing.totalPaise !== quote.pricing.totalPaise) {
+        setQuote(fresh);
+        setPriceMoved(true);
+        return;
+      }
+      const order = await placeOrder(
+        { addressId, couponCode: coupon, quoteToken: fresh.quoteToken, note: String(data.get('note') ?? '').trim() || null },
+        attempt.current,
+      );
+      setPlaced(order.ref);
+    } catch (failure) {
+      if (failure instanceof ApiError) {
+        setProblem(failure.message);
+        if (failure.code === 'PRICE_CHANGED') setPriceMoved(true);
+        if (failure.code !== 'UNAVAILABLE') {
+          // The answer was definite, so the next press is a new attempt.
+          attempt.current = newKey();
+          await load(coupon);
+        }
+      } else setProblem(GENERIC);
+    } finally {
+      setPlacing(false);
+    }
   };
 
   if (placed) {
     return (
       <Confirmation
-        title="Order confirmation"
-        message="Preview: no order was placed. Once checkout is connected, your order number and details appear here."
+        title="Order placed"
+        message={`Thank you! Your order number is ${placed}. You pay in cash when it arrives. We have emailed you the details.`}
       >
-        <Link href={routes.orders.list()} className={buttonClass()}>
-          View my orders
+        <Link href={routes.orders.detail(placed)} className={buttonClass()}>
+          View my order
         </Link>
         <Link href={routes.customerProducts.list()} className={buttonClass('outline')}>
           Continue shopping
@@ -69,21 +144,31 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
     );
   }
 
+  const outsideArea = quote ? !quote.serviceable : false;
+  const stockProblems = quote?.lines.filter((line) => line.issue !== null) ?? [];
+  // A missing mobile number is fixed in the form below, so it does not block the button by itself.
+  const otherProblems = quote?.problems.filter((item) => !item.startsWith('Add your mobile')) ?? [];
+  const blocked = addresses.length === 0 || !quote || loading || otherProblems.length > 0 || (!mobileSaved ? false : !quote.canPlace);
+  const couponMessage = quote?.coupon && !quote.coupon.valid ? quote.coupon.message : null;
+  const couponOk = quote?.coupon?.valid ? `Code ${quote.coupon.code} applied.` : null;
+
   return (
     <>
       <PageHeader title="Checkout" description="Check your address and total, then place the order." />
-      <div className="mb-6 empty:mb-0">
+      <div className="mb-6 space-y-3 empty:mb-0">
+        <Notice tone="warning">{problem}</Notice>
         <Notice tone="warning">
-          {outOfStock && (
-            <>
-              An item is out of stock.{' '}
-              <Link href={routes.cart()} className="font-semibold underline underline-offset-4">
-                Remove it from your cart
-              </Link>{' '}
-              to continue.
-            </>
-          )}
+          {priceMoved && 'A price or the delivery charge changed since you last looked. Check the new total, then place the order again.'}
         </Notice>
+        {stockProblems.length > 0 && (
+          <Notice tone="warning">
+            {stockProblems.map((line) => `${line.name}: ${line.message}`).join(' ')}{' '}
+            <Link href={routes.cart()} className="font-semibold underline underline-offset-4">
+              Change your cart
+            </Link>{' '}
+            to continue.
+          </Notice>
+        )}
       </div>
       {/* The details beside the order summary, in two columns of their own on wide screens. */}
       <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_22rem] @7xl:grid-cols-[minmax(0,1fr)_26rem]">
@@ -121,7 +206,7 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
                 <Notice tone="warning">
                   {outsideArea && (
                     <>
-                      We do not deliver to this address yet. Choose another one, or{' '}
+                      {quote?.notServiceableMessage ?? 'We do not deliver to this address yet.'} Choose another address, or{' '}
                       <Link href={routes.customOrders.new()} className="font-semibold underline underline-offset-4">
                         send a custom request
                       </Link>
@@ -133,21 +218,14 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
               {addAddress}
             </Panel>
             <div className="space-y-6">
-              {mobileRequired && (
+              {!mobileSaved && (
                 <Panel title="Your mobile number" description="Needed before your first order.">
-                  <MobileField form={FORM_ID} className="sm:max-w-sm" />
+                  <MobileField form={FORM_ID} className="sm:max-w-sm" error={mobileError ?? undefined} />
                 </Panel>
               )}
               <Panel title="Payment">
                 <label className={CHOICE}>
-                  <input
-                    type="radio"
-                    form={FORM_ID}
-                    name="paymentMethod"
-                    value="cod"
-                    defaultChecked
-                    className="mt-1 size-5 shrink-0 accent-brand"
-                  />
+                  <input type="radio" form={FORM_ID} name="paymentMethod" value="cod" defaultChecked className="mt-1 size-5 shrink-0 accent-brand" />
                   <span className="flex-1 text-sm">
                     <span className="block font-semibold">Cash on delivery</span>
                     <span className="text-text-muted">Pay when your order arrives.</span>
@@ -156,64 +234,77 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
                 </label>
               </Panel>
               <Panel title="Order note">
-                <form id={FORM_ID} {...previewSubmit(placeOrder)}>
-                  <TextAreaField label="Anything we should know?" name="note" maxLength={500} />
+                <form id={FORM_ID} method="post" onSubmit={submit}>
+                  <TextAreaField label="Anything we should know?" name="note" maxLength={300} />
                 </form>
               </Panel>
-          </div>
+            </div>
           </div>
         </div>
         <div className="space-y-6">
           <Panel title="Your order">
-            <ul className="mb-4 space-y-3 border-b border-border pb-4 text-sm">
-              {items.map((item) => (
-                <li key={item.id} className="flex justify-between gap-4">
-                  <span>
-                    {item.nameSnapshot} <span className="text-text-muted">× {item.quantity}</span>
-                    {quote.unavailableItemIds.includes(item.id) && (
-                      <span className="block font-semibold text-danger">Out of stock</span>
-                    )}
-                  </span>
-                  <span>{formatInr(item.lineTotalPaise)}</span>
-                </li>
-              ))}
-            </ul>
-            <form
-              {...previewSubmit(() => setCouponMessage('Preview: coupon codes cannot be checked yet. The total is unchanged.'))}
-              onChange={() => setCouponMessage(null)}
-              className="mb-4 space-y-3 border-b border-border pb-4"
-            >
-              <div className="flex items-end gap-2">
-                <TextField label="Coupon code" name="couponCode" autoComplete="off" autoCapitalize="characters" required className="min-w-0 flex-1" />
-                <button type="submit" className={`${buttonClass('outline')} min-h-12`}>
-                  Apply
-                </button>
-              </div>
-              <Notice tone="success">{couponMessage}</Notice>
-            </form>
-            <SummaryList
-              rows={
-                outsideArea
-                  ? [
-                      { label: 'Subtotal', value: formatInr(pricing.subtotalPaise) },
-                      { label: 'Delivery', value: 'Not available here' },
-                    ]
-                  : priceRows(pricing)
-              }
-            />
-            <div className="mt-4 empty:mt-0">
-              <Notice tone="warning">
-                {repriced && 'A price changed since you last saw it. Check the new total, then place the order again.'}
-              </Notice>
-            </div>
+            {!quote ? (
+              <p role="status" className="text-sm text-text-muted">
+                {loading ? 'Checking your total…' : addresses.length === 0 ? 'Add an address to see your total.' : 'We could not check your total.'}
+              </p>
+            ) : (
+              <>
+                <ul className="mb-4 space-y-3 border-b border-border pb-4 text-sm" aria-busy={loading}>
+                  {quote.lines.map((line) => (
+                    <li key={line.id} className="flex justify-between gap-4">
+                      <span>
+                        {line.name} <span className="text-text-muted">× {line.quantity}</span>
+                        {line.issue && <span className="block font-semibold text-danger">{line.message}</span>}
+                      </span>
+                      <span>{formatInr(line.lineTotalPaise)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <form onSubmit={applyCoupon} className="mb-4 space-y-3 border-b border-border pb-4">
+                  <div className="flex items-end gap-2">
+                    <TextField
+                      label="Coupon code"
+                      name="couponCode"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      value={couponInput}
+                      onChange={(event) => setCouponInput(event.target.value)}
+                      className="min-w-0 flex-1"
+                    />
+                    <button type="submit" disabled={loading} className={`${buttonClass('outline')} min-h-12`}>
+                      Apply
+                    </button>
+                  </div>
+                  <Notice tone="warning">{couponMessage}</Notice>
+                  <Notice tone="success">{couponOk}</Notice>
+                </form>
+                <SummaryList
+                  rows={
+                    outsideArea
+                      ? [
+                          { label: 'Subtotal', value: formatInr(quote.pricing.subtotalPaise) },
+                          { label: 'Delivery', value: 'Not available here' },
+                        ]
+                      : priceRows(quote.pricing)
+                  }
+                />
+              </>
+            )}
             <button
               type="submit"
               form={FORM_ID}
-              disabled={blocked}
+              disabled={blocked || placing}
               className={`${buttonClass()} mt-5 w-full disabled:pointer-events-none disabled:opacity-50`}
             >
-              {outsideArea || outOfStock ? 'Place order' : `Place order · ${formatInr(pricing.totalPaise)}`}
+              {placing ? 'Placing your order…' : quote && quote.canPlace ? `Place order · ${formatInr(quote.pricing.totalPaise)}` : 'Place order'}
             </button>
+            {quote && otherProblems.length > 0 && (
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-text-muted">
+                {otherProblems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
             <Link
               href={routes.cart()}
               className="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline underline-offset-4"
@@ -221,7 +312,6 @@ export function CheckoutView({ quote, addresses, mobileRequired, deliveryNote, a
               Back to cart
             </Link>
           </Panel>
-          <Notice>Preview: sample prices and delivery charge. Nothing is ordered or paid.</Notice>
         </div>
       </div>
     </>

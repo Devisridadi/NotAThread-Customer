@@ -18,7 +18,7 @@ export function signInSkipped(): boolean {
 }
 
 export interface ApiAnswer<T> {
-  state: 'ok' | 'signed-out' | 'unavailable';
+  state: 'ok' | 'signed-out' | 'unavailable' | 'not-found';
   data: T | null;
   /** Cookies the API wants the browser to keep or drop. */
   setCookies: string[];
@@ -30,7 +30,7 @@ export async function getAsVisitor<T>(
   sessionToken: string | undefined,
   forwardedFor: string | null,
 ): Promise<ApiAnswer<T>> {
-  const nothing = (state: 'signed-out' | 'unavailable', setCookies: string[] = []) => ({
+  const nothing = (state: 'signed-out' | 'unavailable' | 'not-found', setCookies: string[] = []) => ({
     state,
     data: null,
     setCookies,
@@ -51,6 +51,7 @@ export async function getAsVisitor<T>(
     });
     const setCookies = response.headers.getSetCookie();
     if (response.status === 401 || response.status === 403) return nothing('signed-out', setCookies);
+    if (response.status === 404) return nothing('not-found');
     if (!response.ok) return nothing('unavailable');
     const body = (await response.json()) as { data: T };
     return { state: 'ok', data: body.data, setCookies };

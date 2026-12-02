@@ -26,5 +26,5 @@ export function cutout(name: keyof typeof CUTOUT_SIZES, alt: string): FileRef {
 
 /** Cut-outs are shown whole; photographs may be cropped to fill their box. */
 export function isCutout(image: FileRef): boolean {
-  return image.url.startsWith(CUTOUTS);
+  return image.transparent === true || image.url.startsWith(CUTOUTS);
 }

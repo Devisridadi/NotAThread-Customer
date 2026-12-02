@@ -1,11 +1,12 @@
 import { formatDate } from '@/shared/lib/format';
 import { Panel } from '@/shared/ui/panel';
-import type { DeliveryRecord } from '../../services/orders.service';
+import type { DeliveryRecord } from '../../services/orders.server';
 
 /** What the business has recorded about the delivery. */
 export function DeliveryPanel({ delivery }: { delivery: DeliveryRecord }) {
   const facts = [
-    ['Delivery by', delivery.carrierName],
+    ['Delivery by', delivery.carrierName ?? (delivery.method === 'pickup' ? 'Customer pick-up' : delivery.method === 'own' ? 'Our own delivery' : null)],
+    ['Expected on', delivery.expectedOn && formatDate(delivery.expectedOn)],
     ['Tracking reference', delivery.trackingRef],
     ['Sent out', delivery.dispatchedAt && formatDate(delivery.dispatchedAt)],
     ['Delivered', delivery.deliveredAt && formatDate(delivery.deliveredAt)],

@@ -1,11 +1,10 @@
 import { routes } from '@nat/contracts/routes';
 import type { MetadataRoute } from 'next';
-import { getCollections, getFeaturedProducts } from '@/modules/catalog';
+import { getCollections, getProducts } from '@/modules/catalog';
 import { siteConfig } from '@/shared/lib/site-config';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // TODO (Batch 2): list every published product, not only featured ones.
-  const [collections, products] = await Promise.all([getCollections(), getFeaturedProducts()]);
+  const [collections, products] = await Promise.all([getCollections(), getProducts()]);
   const paths = [
     routes.landing(),
     routes.products.list(),

@@ -1,33 +1,23 @@
 import { routes } from '@nat/contracts/routes';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { getCart } from '@/modules/cart';
 import { getSiteSettings } from '@/modules/content';
 import { AddAddress, getAddresses, getCurrentUser } from '@/modules/identity';
-import { CheckoutView, getCheckoutQuote } from '@/modules/orders';
-import { firstParam, getCartLines, type SearchParams } from '../_lib/cart-lines';
+import { CheckoutView } from '@/modules/orders';
 
 export const metadata: Metadata = { title: 'Checkout' };
 
-export default async function CheckoutPage({ searchParams }: { searchParams: SearchParams }) {
-  const [query, lines, addresses, settings, user] = await Promise.all([
-    searchParams,
-    getCartLines(),
-    getAddresses(),
-    getSiteSettings(),
-    getCurrentUser(),
-  ]);
-  if (lines.length === 0) redirect(routes.cart());
-
-  const sample = firstParam(query.sample);
-  const quote = await getCheckoutQuote(lines.map((line) => line.item), sample);
+export default async function CheckoutPage() {
+  const [cart, addresses, settings, user] = await Promise.all([getCart(), getAddresses(), getSiteSettings(), getCurrentUser()]);
+  if (cart.lines.length === 0) redirect(routes.cart());
 
   return (
     <CheckoutView
-      key={sample}
-      quote={quote}
+      // A new key shows the right panels again after an address is added.
+      key={addresses.map((address) => address.id).join()}
       addresses={addresses}
-      // `?sample=mobile-required` shows what a new Google account sees.
-      mobileRequired={user.mobileE164 === null || sample === 'mobile-required'}
+      mobileRequired={user.mobileE164 === null}
       deliveryNote={`We deliver in ${settings.serviceAreas.join(' and ')}.`}
       addAddress={<AddAddress />}
     />

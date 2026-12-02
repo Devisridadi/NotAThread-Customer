@@ -14,10 +14,12 @@ interface ProductViewProps {
   /** Where the piece can be delivered, in words. */
   serviceAreas: string[];
   audience?: Audience;
+  /** True when the signed-in customer already saved this piece. */
+  saved?: boolean;
 }
 
 /** One product: its pictures, description, price and choices. Needs a `@container` parent. */
-export function ProductView({ product, collection, subcategory, serviceAreas, audience = 'customer' }: ProductViewProps) {
+export function ProductView({ product, collection, subcategory, serviceAreas, audience = 'customer', saved = false }: ProductViewProps) {
   const links = shopRoutes(audience);
 
   return (
@@ -67,7 +69,7 @@ export function ProductView({ product, collection, subcategory, serviceAreas, au
             <p className="mt-4 max-w-[65ch] text-text-muted">{product.description}</p>
           </div>
           <div className="rounded-3xl border border-border bg-surface p-5 sm:p-7">
-            <ProductBuyBox product={product} audience={audience} />
+            <ProductBuyBox product={product} audience={audience} saved={saved} />
           </div>
           {serviceAreas.length > 0 && (
             <p className="text-sm text-text-muted">We deliver in {serviceAreas.join(' and ')}.</p>

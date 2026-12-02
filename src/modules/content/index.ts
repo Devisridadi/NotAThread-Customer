@@ -12,4 +12,4 @@ export { GallerySection } from './components/public/gallery-section';
 export { OffersSection } from './components/public/offers-section';
 export { ProcessSection } from './components/public/process-section';
 export { StorySection } from './components/public/story-section';
-export { getHomeHero, getLandingContent, getSiteSettings } from './services/content.service';
+export { getHomeHero, getLandingContent, getOffers, getSiteSettings } from './services/content.service';

@@ -8,6 +8,8 @@ import { useState, type ReactNode } from 'react';
 import { formatInr } from '@/shared/lib/format';
 import { addToGuestCart } from '@/shared/lib/guest-cart';
 import { previewSubmit } from '@/shared/lib/preview-submit';
+import { ApiError } from '@/shared/lib/api-client';
+import { addToCart as saveToCart, removeFromWishlist, saveToWishlist } from '@/shared/lib/shop-api';
 import { ButtonLink, buttonClass } from '@/shared/ui/button-link';
 import { SelectField, TextAreaField, TextField } from '@/shared/ui/form-field';
 import { Notice } from '@/shared/ui/notice';
@@ -23,13 +25,16 @@ const variantName = (variant: ProductVariant) =>
  * Price, choices and buttons of one product. A visitor can fill a cart kept in the browser; saving and
  * quotations ask them to sign in. For signed-in customers nothing is saved until the API exists.
  */
-export function ProductBuyBox({ product, audience = 'customer' }: { product: Product; audience?: Audience }) {
+export function ProductBuyBox({ product, audience = 'customer', saved = false }: { product: Product; audience?: Audience; saved?: boolean }) {
   const guest = audience === 'guest';
   const [variantId, setVariantId] = useState(
     () => (product.variants.find((item) => item.inStock) ?? product.variants[0])?.id,
   );
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState<ReactNode>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [isSaved, setIsSaved] = useState(saved);
 
   const quoteOnly = product.fulfilmentType === 'quotation_only' || product.variants.length === 0;
   const variant = product.variants.find((item) => item.id === variantId);
@@ -43,11 +48,22 @@ export function ProductBuyBox({ product, audience = 'customer' }: { product: Pro
         ? `Made to order${product.leadTimeDays ? `, about ${product.leadTimeDays} days` : ''}`
         : `In stock${variant?.stockQuantity ? `: ${variant.stockQuantity} left` : ''}`;
 
-  const save = () => setMessage(`Preview: “${product.name}” was not saved. The wishlist is not connected yet.`);
+  const save = async () => {
+    setProblem(null);
+    try {
+      if (isSaved) await removeFromWishlist(product.id);
+      else await saveToWishlist(product.id);
+      setIsSaved(!isSaved);
+      setMessage(isSaved ? `“${product.name}” removed from your wishlist.` : `“${product.name}” saved to your wishlist.`);
+    } catch (failure) {
+      setMessage(null);
+      setProblem(failure instanceof ApiError ? failure.message : 'Something went wrong. Please try again.');
+    }
+  };
   const heart = (
     <>
       <Heart aria-hidden="true" className="size-4" />
-      Save to wishlist
+      {isSaved ? 'Saved to wishlist' : 'Save to wishlist'}
     </>
   );
   const wishlist = guest ? (
@@ -65,16 +81,33 @@ export function ProductBuyBox({ product, audience = 'customer' }: { product: Pro
     </button>
   );
 
-  const addToCart = (data: FormData) => {
-    if (!guest) {
-      setMessage(`Preview: ${quantity} × “${product.name}” was not added. The cart is not connected yet.`);
-      return;
-    }
+  const addToCart = async (data: FormData) => {
     if (!variant) return;
     const answers = product.customisationFields.flatMap((field) => {
       const value = String(data.get(field.key) ?? '').trim();
       return value ? [[field.key, value] as const] : [];
     });
+    if (!guest) {
+      setBusy(true);
+      setProblem(null);
+      try {
+        await saveToCart({ variantId: variant.id, quantity, customisation: answers.length > 0 ? Object.fromEntries(answers) : null });
+        setMessage(
+          <>
+            {quantity} × “{product.name}” added to your cart.{' '}
+            <Link href={routes.cart()} className="font-semibold text-brand underline underline-offset-4">
+              View cart
+            </Link>
+          </>,
+        );
+      } catch (failure) {
+        setMessage(null);
+        setProblem(failure instanceof ApiError ? failure.message : 'Something went wrong. Please try again.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     addToGuestCart({
       productId: product.id,
       variantId: variant.id,
@@ -177,7 +210,7 @@ export function ProductBuyBox({ product, audience = 'customer' }: { product: Pro
 
           <div className="flex flex-wrap items-center gap-3">
             <QuantityStepper name={product.name} quantity={quantity} onChange={setQuantity} />
-            <button type="submit" disabled={!available} className={`${buttonClass()} disabled:opacity-50`}>
+            <button type="submit" disabled={!available || busy} className={`${buttonClass()} disabled:opacity-50`}>
               <ShoppingBag aria-hidden="true" className="size-4" />
               Add to cart
             </button>
@@ -187,6 +220,7 @@ export function ProductBuyBox({ product, audience = 'customer' }: { product: Pro
       )}
 
       <Notice tone="success">{message}</Notice>
+      <Notice tone="warning">{problem}</Notice>
     </div>
   );
 }

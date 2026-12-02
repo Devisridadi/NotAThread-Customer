@@ -90,3 +90,11 @@ export function Select({ label, value, onChange, options }: SelectProps) {
     </Control>
   );
 }
+
+/** The API's name for each sort order. */
+export const API_SORT: Record<Sort, string> = {
+  featured: 'featured',
+  newest: 'newest',
+  'price-up': 'price_asc',
+  'price-down': 'price_desc',
+};

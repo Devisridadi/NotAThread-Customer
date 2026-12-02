@@ -99,3 +99,12 @@ export function useGuestCart(): GuestCartEntry[] | null {
   const saved = useSyncExternalStore<string | null>(subscribe, read, () => null);
   return useMemo(() => (saved === null ? null : parse(saved)), [saved]);
 }
+
+/** The saved visitor cart, read once (for joining it to an account at sign-in). */
+export function readGuestCart(): GuestCartEntry[] {
+  return parse(read());
+}
+
+export function clearGuestCart(): void {
+  write([]);
+}

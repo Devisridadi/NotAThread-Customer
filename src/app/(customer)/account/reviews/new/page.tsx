@@ -24,7 +24,7 @@ export default async function NewReviewPage({ searchParams }: { searchParams: Se
         orderRef: order.ref,
         productId,
         name: item.nameSnapshot,
-        image: images[item.productId] ?? null,
+        image: (item.productId && images[item.productId]) || null,
         deliveredAt: order.deliveredAt,
         review: reviews.find((r) => r.orderId === order.id && r.productId === productId) ?? null,
       };

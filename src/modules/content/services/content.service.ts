@@ -1,6 +1,8 @@
-import type { HeroContent, HeroScenery, LandingContent, SiteSettings } from '@nat/contracts/content/landing';
+import type { HeroContent, HeroScenery, LandingContent, Offer, SiteSettings } from '@nat/contracts/content/landing';
+import { shopPaths } from '@nat/contracts/paths';
 import { routes } from '@nat/contracts/routes';
 import { cutout } from '@/shared/lib/photos';
+import { publicGet } from '@/shared/lib/public-api';
 import { LANDING_SECTIONS } from './landing-sections';
 import { localImage as image } from './local-image';
 
@@ -93,8 +95,13 @@ export async function getHomeHero(): Promise<HeroContent> {
   return HOME_HERO;
 }
 
+/** Offers the admin chose to show on the landing page or the customer home page (none when there is no backend). */
+export async function getOffers(placement: 'landing' | 'home'): Promise<Offer[]> {
+  return (await publicGet<Offer[]>(`${shopPaths.offers}?placement=${placement}`, ['offers']))?.data ?? [];
+}
+
 export async function getLandingContent(): Promise<LandingContent> {
-  return LANDING;
+  return { ...LANDING, offers: await getOffers('landing') };
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

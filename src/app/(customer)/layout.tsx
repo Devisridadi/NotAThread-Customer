@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { getCartEntries } from '@/modules/cart';
+import { getCart, GuestCartMerger } from '@/modules/cart';
 import { getCurrentUser } from '@/modules/identity';
 import { getNotifications } from '@/modules/notifications';
 import { CustomerHeader } from '@/shared/layout/customer-header';
@@ -15,14 +15,15 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  */
 export default async function CustomerLayout({ children }: { children: ReactNode }) {
   await getCurrentUser();
-  const [cart, notifications] = await Promise.all([getCartEntries(), getNotifications()]);
+  const [cart, notifications] = await Promise.all([getCart(), getNotifications()]);
 
   return (
     <div className="nat-glass-scope flex min-h-dvh flex-col">
       {/* Soft coloured light behind the glass panels. Drawn once; it never moves. */}
       <div aria-hidden="true" className="nat-glass-backdrop" />
+      <GuestCartMerger />
       <CustomerHeader
-        cartCount={cart.reduce((sum, entry) => sum + entry.quantity, 0)}
+        cartCount={cart.itemCount}
         unreadCount={notifications.filter((item) => item.readAt === null).length}
       />
       {/* Fills the screen: the account menu is a column at the left edge on large screens. */}

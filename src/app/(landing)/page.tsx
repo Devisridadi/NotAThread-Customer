@@ -52,9 +52,11 @@ export default async function LandingPage() {
       <FlightStop side="left">
         <ProcessSection paths={content.processPaths} heading={headings.process} />
       </FlightStop>
-      <FlightStop side="right">
-        <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
-      </FlightStop>
+      {content.offers.length > 0 && (
+        <FlightStop side="right">
+          <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
+        </FlightStop>
+      )}
       <FlightStop side="left">
         <BulkSection content={content.bulk} heading={headings.bulk} pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)} />
       </FlightStop>

@@ -23,6 +23,17 @@ async function read<T>(path: string, sample: T): Promise<T> {
   redirect(answer.state === 'unavailable' ? `${routes.auth.login()}?problem=unavailable` : routes.auth.login());
 }
 
+/** Like `read`, but a thing that does not exist (or belongs to someone else) is `null`. */
+async function readOptional<T>(path: string): Promise<T | null> {
+  const answer = await ask<T>(path);
+  if (answer.state === 'ok') return answer.data as T;
+  if (answer.state === 'not-found') return null;
+  if (signInSkipped()) return null;
+  redirect(answer.state === 'unavailable' ? `${routes.auth.login()}?problem=unavailable` : routes.auth.login());
+}
+
+export const readOptionalAsCustomer: <T>(path: string) => Promise<T | null> = cache(readOptional);
+
 export const readAsCustomer: <T>(path: string, sample: T) => Promise<T> = cache(read);
 
 const me = cache(() => ask<User>(apiPaths.auth.me));

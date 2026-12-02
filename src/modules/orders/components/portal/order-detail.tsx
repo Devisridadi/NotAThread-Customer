@@ -1,4 +1,5 @@
-import type { FileRef, Order, Uuid } from '@nat/contracts/entities';
+import type { FileRef, Uuid } from '@nat/contracts/entities';
+import type { OrderDetail as Detail } from '@nat/contracts/orders';
 import { routes } from '@nat/contracts/routes';
 import { formatDate, formatInr } from '@/shared/lib/format';
 import { BackLink } from '@/shared/ui/back-link';
@@ -6,7 +7,7 @@ import { Media } from '@/shared/ui/media';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Panel } from '@/shared/ui/panel';
 import type { ReactNode } from 'react';
-import type { DeliveryRecord } from '../../services/orders.service';
+import type { DeliveryRecord } from '../../services/orders.server';
 import { DeliveryPanel } from './delivery-panel';
 import { OrderActions } from './order-actions';
 import { OrderStatusBadge } from './order-status-badge';
@@ -14,7 +15,7 @@ import { OrderTimeline } from './order-timeline';
 import { PaymentPanel } from './payment-panel';
 
 interface OrderDetailProps {
-  order: Order;
+  order: Detail;
   /** Product pictures, by product id. */
   images: Record<Uuid, FileRef>;
   needsProduction: boolean;
@@ -49,7 +50,7 @@ export function OrderDetail({ order, images, needsProduction, delivery, itemExtr
                 {order.items.map((item) => (
                   <li key={item.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
                     <Media
-                      image={images[item.productId] ?? null}
+                      image={(item.productId && images[item.productId]) || null}
                       sizes="5rem"
                       className="size-16 shrink-0 rounded-2xl sm:size-20"
                       decorative

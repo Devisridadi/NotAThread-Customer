@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
-import { CartView } from '@/modules/cart';
+import { CartView, getCart } from '@/modules/cart';
 import { PageHeader } from '@/shared/ui/page-header';
-import { firstParam, getCartLines, type SearchParams } from '../_lib/cart-lines';
 
 export const metadata: Metadata = { title: 'Cart' };
 
-export default async function CartPage({ searchParams }: { searchParams: SearchParams }) {
-  const lines = await getCartLines(firstParam((await searchParams).sample));
+export default async function CartPage() {
+  const cart = await getCart();
 
   return (
     <>
       <PageHeader title="Cart" description="Check your items and quantities." />
-      <CartView key={lines.map((line) => String(line.available)).join()} lines={lines} />
+      {/* A new key shows the server's cart again after the page is refreshed (for example after sign-in). */}
+      <CartView key={cart.lines.map((line) => `${line.id}:${line.quantity}`).join()} cart={cart} />
     </>
   );
 }

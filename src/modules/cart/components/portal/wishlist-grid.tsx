@@ -10,10 +10,16 @@ import { useState } from 'react';
 import { isCutout } from '@/shared/lib/photos';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { ApiError } from '@/shared/lib/api-client';
+import { addToCart, removeFromWishlist } from '@/shared/lib/shop-api';
 import { Notice } from '@/shared/ui/notice';
 
 export interface WishlistEntry {
   productId: Uuid;
+  /** The choice that goes into the cart; null when nothing can be bought now. */
+  variantId: Uuid | null;
+  /** True when the piece asks questions that must be answered first, so it is added from its own page. */
+  needsOptions: boolean;
   name: string;
   fulfilmentType: FulfilmentType;
   image: FileRef | null;
@@ -24,15 +30,29 @@ export interface WishlistEntry {
   href: string;
 }
 
-/** Saved products as simple cards. Changes stay on screen only until the API exists. */
+/** Saved products as simple cards. */
 export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
   const [items, setItems] = useState(entries);
   const [message, setMessage] = useState<string | null>(null);
 
-  const add = (item: WishlistEntry) => setMessage(`Preview: “${item.name}” was not added. The cart is not connected yet.`);
-  const remove = (item: WishlistEntry) => {
-    setItems((list) => list.filter((entry) => entry.productId !== item.productId));
-    setMessage(`“${item.name}” removed. (Preview: it returns when you reload.)`);
+  const fail = (error: unknown) => setMessage(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.');
+  const add = async (item: WishlistEntry) => {
+    if (!item.variantId) return setMessage(`“${item.name}” is not available right now.`);
+    try {
+      await addToCart({ variantId: item.variantId, quantity: 1, customisation: null });
+      setMessage(`“${item.name}” added to your cart.`);
+    } catch (error) {
+      fail(error);
+    }
+  };
+  const remove = async (item: WishlistEntry) => {
+    try {
+      await removeFromWishlist(item.productId);
+      setItems((list) => list.filter((entry) => entry.productId !== item.productId));
+      setMessage(`“${item.name}” removed.`);
+    } catch (error) {
+      fail(error);
+    }
   };
 
   return (
@@ -83,9 +103,12 @@ export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
                   </Link>
                   <span className="text-lg font-semibold text-brand">{item.price}</span>
                   <div className="mt-auto flex w-full gap-2 pt-3">
-                    {item.fulfilmentType === 'quotation_only' ? (
-                      <Link href={routes.customOrders.new()} className={`${buttonClass()} flex-1`}>
-                        Request a quotation
+                    {item.fulfilmentType === 'quotation_only' || item.needsOptions ? (
+                      <Link
+                        href={item.fulfilmentType === 'quotation_only' ? routes.customOrders.new() : item.href}
+                        className={`${buttonClass()} flex-1`}
+                      >
+                        {item.fulfilmentType === 'quotation_only' ? 'Request a quotation' : 'Choose options'}
                       </Link>
                     ) : (
                       <button type="button" onClick={() => add(item)} className={`${buttonClass()} flex-1`}>

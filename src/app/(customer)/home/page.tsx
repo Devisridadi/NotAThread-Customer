@@ -4,7 +4,7 @@ import {
   getHomeHero,
   getHomePromo,
   getHomeShortcuts,
-  getLandingContent,
+  getOffers,
   HomeHero,
   HomeOffers,
   HomePromo,
@@ -17,12 +17,12 @@ import { getOrders, OrderInProgress } from '@/modules/orders';
 export const metadata: Metadata = { title: 'My home' };
 
 export default async function CustomerHomePage() {
-  const [hero, shortcuts, promo, content, collections, products, newProducts, notifications, user, orders] =
+  const [hero, shortcuts, promo, offers, collections, products, newProducts, notifications, user, orders] =
     await Promise.all([
       getHomeHero(),
       getHomeShortcuts(),
       getHomePromo(),
-      getLandingContent(),
+      getOffers('home'),
       getCollections(),
       getFeaturedProducts(),
       getNewProducts(),
@@ -56,7 +56,7 @@ export default async function CustomerHomePage() {
         filters
       />
       <RecentNotifications notifications={notifications} />
-      <HomeOffers offers={content.offers} />
+      <HomeOffers offers={offers} />
       <HomeCollections collections={collections} />
       <HomePromo content={promo} />
     </div>

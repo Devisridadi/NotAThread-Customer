@@ -16,6 +16,7 @@ export {
   getNewProducts,
   getProductBySlug,
   getProducts,
+  searchProducts,
   getSubcategories,
   getProductsByIds,
 } from './services/catalog.service';

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProductsByIds } from '@/modules/catalog';
-import { getDeliveryRecord, getOrder, OrderDetail } from '@/modules/orders';
+import { getDeliveryRecord, getOrder, OrderDetail, OrderPoller } from '@/modules/orders';
 import { getMyReviews, ItemReviewLink } from '@/modules/reviews';
 import { getProductImages } from '../../../_lib/cart-lines';
 
@@ -17,33 +17,33 @@ export default async function OrderDetailPage({ params }: Props) {
   if (!order) notFound();
 
   const ids = order.items.map((item) => item.productId);
-  const [images, products, delivery, reviews] = await Promise.all([
-    getProductImages(ids),
-    getProductsByIds(ids),
-    getDeliveryRecord(order.ref),
-    getMyReviews(),
-  ]);
+  const [images, products, reviews] = await Promise.all([getProductImages(ids), getProductsByIds(ids.filter((id): id is string => id !== null)), getMyReviews()]);
+  const delivery = getDeliveryRecord(order);
   const needsProduction = products.some((product) => product.fulfilmentType === 'made_to_order');
-  const delivered = order.status === 'delivered' ? order.items : [];
+  const delivered = order.status === 'delivered' ? order.items.filter((item) => item.productId !== null) : [];
   const itemExtras = Object.fromEntries(
     delivered.map((item) => [
       item.id,
       <ItemReviewLink
         key={item.id}
         orderRef={order.ref}
-        productId={item.productId}
+        productId={item.productId ?? ''}
         review={reviews.find((r) => r.orderId === order.id && r.productId === item.productId) ?? null}
       />,
     ]),
   );
 
   return (
-    <OrderDetail
-      order={order}
-      images={images}
-      needsProduction={needsProduction}
-      delivery={delivery}
-      itemExtras={itemExtras}
-    />
+    <>
+      {/* The order moves on its own: look again every minute while it is open. */}
+      <OrderPoller active={order.status !== 'delivered' && order.status !== 'cancelled'} />
+      <OrderDetail
+        order={order}
+        images={images}
+        needsProduction={needsProduction}
+        delivery={delivery}
+        itemExtras={itemExtras}
+      />
+    </>
   );
 }

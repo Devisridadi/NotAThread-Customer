@@ -1,4 +1,5 @@
 import type { Order } from '@nat/contracts/entities';
+import type { OrderEvent } from '@nat/contracts/orders';
 import type { OrderStatus } from '@nat/contracts/enums';
 import { Check, X } from 'lucide-react';
 import { formatDate } from '@/shared/lib/format';
@@ -17,7 +18,7 @@ const STEPS: OrderStatus[] = [
 const PRODUCTION: OrderStatus[] = ['in_production', 'quality_check'];
 
 interface OrderTimelineProps {
-  order: Order;
+  order: Order & { history?: OrderEvent[] };
   /** False for orders of ready-made items, which skip the production steps. */
   needsProduction: boolean;
 }
@@ -25,6 +26,7 @@ interface OrderTimelineProps {
 /** The progress of an order, with dates where the order records them. */
 export function OrderTimeline({ order, needsProduction }: OrderTimelineProps) {
   const dates: Partial<Record<OrderStatus, string | null>> = {
+    ...Object.fromEntries((order.history ?? []).map((event) => [event.status, event.at])),
     placed: order.placedAt,
     in_production: order.productionStartedAt,
     delivered: order.deliveredAt,

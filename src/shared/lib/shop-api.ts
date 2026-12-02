@@ -1,34 +1,42 @@
-import type { Paise, Uuid } from '@nat/contracts/entities';
+/** Cart and wishlist calls made from the browser. The server is the only one that decides prices and stock. */
+import type { CartView, MergeResult, WishlistView } from '@nat/contracts/cart';
+import { shopPaths } from '@nat/contracts/paths';
+import type { CheckoutQuote, OrderDetail } from '@nat/contracts/orders';
+import { apiRequest } from '@/shared/lib/api-client';
 
-/* SAMPLE DATA. Replace with a call to GET /cart once the API exists. */
+export const EMPTY_CART: CartView = { lines: [], itemCount: 0, subtotalPaise: 0, hasIssues: false };
+export const EMPTY_WISHLIST: WishlistView = { productIds: [], items: [] };
 
-export interface CartEntry {
-  productId: Uuid;
-  variantId: Uuid;
+export interface AddToCart {
+  variantId: string;
   quantity: number;
+  customisation: Record<string, string> | null;
 }
 
-const CART: CartEntry[] = [
-  { productId: 'prd-couple-monogram-wedding-piece', variantId: 'var-couple-monogram-wedding-piece', quantity: 1 },
-  { productId: 'prd-panda-spectacle-holder', variantId: 'var-panda-spectacle-holder', quantity: 2 },
-];
+/** Adds this many more of a choice. */
+export const addToCart = (body: AddToCart) => apiRequest<CartView>(shopPaths.cart.items, { method: 'PUT', body });
+export const setLineQuantity = (id: string, quantity: number) =>
+  apiRequest<CartView>(shopPaths.cart.item(id), { method: 'PATCH', body: { quantity } });
+export const removeLine = (id: string) => apiRequest<CartView>(shopPaths.cart.item(id), { method: 'DELETE' });
+export const mergeCart = (items: AddToCart[]) => apiRequest<MergeResult>(shopPaths.cart.merge, { method: 'POST', body: { items } });
 
-export async function getCartEntries(): Promise<CartEntry[]> {
-  return CART;
-}
+export const saveToWishlist = (productId: string) =>
+  apiRequest<WishlistView>(shopPaths.wishlist.item(productId), { method: 'PUT' });
+export const removeFromWishlist = (productId: string) =>
+  apiRequest<WishlistView>(shopPaths.wishlist.item(productId), { method: 'DELETE' });
 
-/** Problems the API reports with items already in the cart. */
-export interface CartIssues {
-  unavailableVariantIds: Uuid[];
-  /** The earlier unit price of items whose price has changed, by variant id. */
-  previousPricePaise: Record<Uuid, Paise>;
-}
+/* Checkout and orders */
 
-/** `sample` shows made-up problems in the preview (`/cart?sample=issues`). */
-export async function getCartIssues(sample: string | null): Promise<CartIssues> {
-  if (sample !== 'issues') return { unavailableVariantIds: [], previousPricePaise: {} };
-  return {
-    unavailableVariantIds: ['var-panda-spectacle-holder'],
-    previousPricePaise: { 'var-couple-monogram-wedding-piece': 699900 },
-  };
-}
+export const quoteCheckout = (body: { addressId: string; couponCode: string | null }) =>
+  apiRequest<CheckoutQuote>(shopPaths.checkout.quote, { method: 'POST', body });
+
+/** `key` identifies this attempt: sending it again returns the same order and never a second one. */
+export const placeOrder = (body: { addressId: string; couponCode: string | null; quoteToken: string; note: string | null }, key: string) =>
+  apiRequest<OrderDetail>(shopPaths.orders.root, {
+    method: 'POST',
+    body: { ...body, paymentMethod: 'cod' },
+    headers: { 'Idempotency-Key': key },
+  });
+
+export const cancelOrder = (ref: string, reason: string | null) =>
+  apiRequest<OrderDetail>(shopPaths.orders.cancel(ref), { method: 'POST', body: { reason } });
