@@ -4,7 +4,7 @@ import { registerSchema } from '@nat/contracts/identity/schemas';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
 import { useState } from 'react';
-import { raw, text, useApiForm } from '@/shared/lib/use-api-form';
+import { phone, raw, text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { TextField } from '@/shared/ui/form-field';
 import { MobileField } from '@/shared/ui/mobile-field';
@@ -29,7 +29,7 @@ export function RegisterForm({ next = null }: { next?: string | null }) {
           const body = {
             name: text(data, 'name'),
             email: text(data, 'email'),
-            mobile: text(data, 'mobile'),
+            mobile: phone(data),
             password: raw(data, 'newPassword'),
           };
           form.check(registerSchema, body);

@@ -4,12 +4,13 @@ import { apiPaths } from '@nat/contracts/auth';
 import type { Address } from '@nat/contracts/entities';
 import type { CheckoutQuote } from '@nat/contracts/orders';
 import { routes } from '@nat/contracts/routes';
-import { Banknote } from 'lucide-react';
+import { localityLine } from '@nat/contracts/countries';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, apiRequest } from '@/shared/lib/api-client';
 import { formatInr } from '@/shared/lib/format';
 import { placeOrder, quoteCheckout } from '@/shared/lib/shop-api';
+import { phone } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { Confirmation } from '@/shared/ui/confirmation';
 import { TextAreaField, TextField } from '@/shared/ui/form-field';
@@ -87,7 +88,7 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
     setProblem(null);
     try {
       if (!mobileSaved) {
-        const mobile = String(data.get('mobile') ?? '').trim();
+        const mobile = phone(data);
         try {
           await apiRequest(apiPaths.me.profile, { method: 'PATCH', body: { mobile } });
           setMobileSaved(true);
@@ -132,7 +133,9 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
     return (
       <Confirmation
         title="Order placed"
-        message={`Thank you! Your order number is ${placed}. You pay in cash when it arrives. We have emailed you the details.`}
+        message={`Thank you! Your order number is ${placed}. ${
+          quote?.deliveryPending ? 'We will add the delivery charge and tell you the total, and you pay after that.' : 'Open your order to see how to pay. We confirm it once your payment reaches us.'
+        } We have emailed you the details.`}
       >
         <Link href={routes.orders.detail(placed)} className={buttonClass()}>
           View my order
@@ -144,7 +147,6 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
     );
   }
 
-  const outsideArea = quote ? !quote.serviceable : false;
   const stockProblems = quote?.lines.filter((line) => line.issue !== null) ?? [];
   // A missing mobile number is fixed in the form below, so it does not block the button by itself.
   const otherProblems = quote?.problems.filter((item) => !item.startsWith('Add your mobile')) ?? [];
@@ -195,7 +197,7 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
                       <span className="text-sm leading-6">
                         <span className="block font-semibold">{address.label}</span>
                         {address.recipientName}, {[address.line1, address.line2, address.landmark].filter(Boolean).join(', ')}
-                        , {address.city} {address.pinCode}
+                        , {localityLine(address)}
                         <span className="block text-text-muted">{address.phoneE164}</span>
                       </span>
                     </label>
@@ -203,17 +205,7 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
                 </fieldset>
               )}
               <div className="mb-4 empty:mb-0">
-                <Notice tone="warning">
-                  {outsideArea && (
-                    <>
-                      {quote?.notServiceableMessage ?? 'We do not deliver to this address yet.'} Choose another address, or{' '}
-                      <Link href={routes.customOrders.new()} className="font-semibold underline underline-offset-4">
-                        send a custom request
-                      </Link>
-                      .
-                    </>
-                  )}
-                </Notice>
+                <Notice tone="info">{quote?.deliveryMessage}</Notice>
               </div>
               {addAddress}
             </Panel>
@@ -224,14 +216,11 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
                 </Panel>
               )}
               <Panel title="Payment">
-                <label className={CHOICE}>
-                  <input type="radio" form={FORM_ID} name="paymentMethod" value="cod" defaultChecked className="mt-1 size-5 shrink-0 accent-brand" />
-                  <span className="flex-1 text-sm">
-                    <span className="block font-semibold">Cash on delivery</span>
-                    <span className="text-text-muted">Pay when your order arrives.</span>
-                  </span>
-                  <Banknote aria-hidden="true" className="size-5 shrink-0 text-brand" />
-                </label>
+                <p className="text-sm leading-6">
+                  {quote?.deliveryPending
+                    ? 'Nothing to pay yet. We add the delivery charge to your order and tell you the total, then you pay.'
+                    : 'You pay after placing the order. Your order page shows how, and we confirm the order once your payment reaches us.'}
+                </p>
               </Panel>
               <Panel title="Order note">
                 <form id={FORM_ID} method="post" onSubmit={submit}>
@@ -278,16 +267,7 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
                   <Notice tone="warning">{couponMessage}</Notice>
                   <Notice tone="success">{couponOk}</Notice>
                 </form>
-                <SummaryList
-                  rows={
-                    outsideArea
-                      ? [
-                          { label: 'Subtotal', value: formatInr(quote.pricing.subtotalPaise) },
-                          { label: 'Delivery', value: 'Not available here' },
-                        ]
-                      : priceRows(quote.pricing)
-                  }
-                />
+                <SummaryList rows={priceRows(quote.pricing)} />
               </>
             )}
             <button
@@ -296,7 +276,7 @@ export function CheckoutView({ addresses, mobileRequired: needsMobile, deliveryN
               disabled={blocked || placing}
               className={`${buttonClass()} mt-5 w-full disabled:pointer-events-none disabled:opacity-50`}
             >
-              {placing ? 'Placing your order…' : quote && quote.canPlace ? `Place order · ${formatInr(quote.pricing.totalPaise)}` : 'Place order'}
+              {placing ? 'Placing your order…' : quote && quote.canPlace && !quote.deliveryPending ? `Place order · ${formatInr(quote.pricing.totalPaise)}` : 'Place order'}
             </button>
             {quote && otherProblems.length > 0 && (
               <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-text-muted">

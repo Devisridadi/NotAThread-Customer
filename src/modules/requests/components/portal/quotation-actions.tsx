@@ -1,5 +1,6 @@
 'use client';
 
+import { localityLine } from '@nat/contracts/countries';
 import type { Address } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
@@ -75,7 +76,7 @@ export function QuotationActions({ reference, version, total, addresses }: Quota
               value={addressId}
               defaultValue={undefined}
               onChange={(event) => setAddressId(event.target.value)}
-              options={addresses.map((item) => ({ value: item.id, label: `${item.label}: ${item.line1}, ${item.city} ${item.pinCode}` }))}
+              options={addresses.map((item) => ({ value: item.id, label: `${item.label}: ${item.line1}, ${localityLine(item)}` }))}
             />
           )}
           <ConfirmStep

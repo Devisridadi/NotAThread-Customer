@@ -1,24 +1,57 @@
-import type { ComponentProps } from 'react';
+'use client';
+
+import { COUNTRIES, HOME_COUNTRY } from '@nat/contracts/countries';
+import { useId, useState, type ComponentProps } from 'react';
+import { splitPhone } from '@/shared/lib/phone';
 import { TextField } from './form-field';
 
-type MobileFieldProps = Partial<Omit<ComponentProps<typeof TextField>, 'type' | 'prefix' | 'trailing'>>;
+type MobileFieldProps = Partial<Omit<ComponentProps<typeof TextField>, 'type' | 'prefix' | 'leading' | 'trailing' | 'defaultValue'>> & {
+  /** A saved number with its country code, or just the digits of an Indian one. */
+  defaultValue?: string;
+};
 
-/** A ten-digit Indian mobile number. The API stores it with the country code. */
-export function MobileField({ label = 'Mobile number', hint = '10 digits, without +91.', ...input }: MobileFieldProps) {
+/** A mobile number from any country: the country code, then the number. Read it with `phone()`. */
+export function MobileField({ label = 'Mobile number', hint, name = 'mobile', defaultValue, form, ...input }: MobileFieldProps) {
+  const saved = splitPhone(defaultValue);
+  const [country, setCountry] = useState(saved.country);
+  const codeId = useId();
+  const home = country === HOME_COUNTRY;
+
   return (
     <TextField
-      name="mobile"
-      inputMode="numeric"
+      inputMode="tel"
       autoComplete="tel-national"
-      pattern="[0-9]{10}"
-      maxLength={10}
-      title="Enter a 10-digit mobile number"
+      maxLength={20}
       required
       {...input}
+      name={name}
+      form={form}
+      defaultValue={saved.number}
       label={label}
-      hint={hint}
+      hint={hint ?? (home ? '10 digits, without +91.' : 'Your number without the country code.')}
       type="tel"
-      prefix="+91"
+      leading={
+        <>
+          <label htmlFor={codeId} className="sr-only">
+            Country code
+          </label>
+          <select
+            id={codeId}
+            name={`${name}Country`}
+            form={form}
+            value={country}
+            onChange={(event) => setCountry(event.target.value)}
+            autoComplete="tel-country-code"
+            className="min-h-12 w-24 shrink-0 rounded-2xl border border-text-muted/50 bg-surface px-2 text-base text-text"
+          >
+            {COUNTRIES.map((item) => (
+              <option key={item.code} value={item.code}>
+                +{item.dial} {item.name}
+              </option>
+            ))}
+          </select>
+        </>
+      }
     />
   );
 }

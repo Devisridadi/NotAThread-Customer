@@ -95,7 +95,8 @@ function lookUp(from: number[], to: number[], value: number): number {
 
 /** Reads the hero and sections from the page and lays the path past them (see flight-path.tsx). */
 function planRoute(frame: HTMLElement): Route | null {
-  const stops = Array.from(frame.querySelectorAll<HTMLElement>('[data-flight]'));
+  // A section left off this screen size has no height, and the path skips it.
+  const stops = Array.from(frame.querySelectorAll<HTMLElement>('[data-flight]')).filter((stop) => stop.offsetHeight > 0);
   const end = frame.querySelector<HTMLElement>('[data-flight-end]');
   if (stops.length === 0 || !end) return null;
 
@@ -115,10 +116,10 @@ function planRoute(frame: HTMLElement): Route | null {
   );
   const margin = content ? content.getBoundingClientRect().left - outer.left + parseFloat(getComputedStyle(content).paddingLeft) : 0;
   const roomy = margin >= 56;
-  const size = roomy ? clamp(margin * 1.1, 80, 120) : 76;
+  const size = roomy ? clamp(margin * 1.1, 80, 120) : 72;
   // Fully on screen, its inner end at most a little way into the text, which is drawn over it.
-  // Small screens have no margin, so there it waits off the edge and is seen as it crosses.
-  const beside = roomy ? Math.max(size * 0.48, margin - size * 0.5) : -size * 0.7;
+  // Small screens have no margin: it keeps just inside the edge, whole, so it is always in sight.
+  const beside = roomy ? Math.max(size * 0.48, margin - size * 0.5) : size * 0.54;
   const across = (stop: HTMLElement) => (stop.dataset.flight === 'right' ? width - beside : beside);
 
   const tops = stops.map((stop) => stop.getBoundingClientRect().top - outer.top);

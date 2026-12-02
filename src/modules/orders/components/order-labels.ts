@@ -37,10 +37,10 @@ export function priceRows(pricing: PriceBreakdown): SummaryRow[] {
       : [
           {
             label: 'Delivery',
-            value: pricing.deliveryChargePaise === 0 ? 'Free' : formatInr(pricing.deliveryChargePaise),
+            value: pricing.deliveryRule === 'to_be_quoted' ? 'To be added' : pricing.deliveryChargePaise === 0 ? 'Free' : formatInr(pricing.deliveryChargePaise),
           },
         ]),
     ...(pricing.taxPaise > 0 ? [{ label: 'Tax', value: formatInr(pricing.taxPaise) }] : []),
-    { label: 'Total', value: formatInr(pricing.totalPaise), total: true },
+    { label: pricing.deliveryRule === 'to_be_quoted' ? 'Total before delivery' : 'Total', value: formatInr(pricing.totalPaise), total: true },
   ];
 }

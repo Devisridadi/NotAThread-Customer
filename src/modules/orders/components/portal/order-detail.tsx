@@ -1,3 +1,4 @@
+import { localityLine } from '@nat/contracts/countries';
 import type { FileRef, Uuid } from '@nat/contracts/entities';
 import type { OrderDetail as Detail } from '@nat/contracts/orders';
 import { routes } from '@nat/contracts/routes';
@@ -76,7 +77,7 @@ export function OrderDetail({ order, images, needsProduction, delivery, itemExtr
                   <br />
                   {[address.line1, address.line2, address.landmark].filter(Boolean).join(', ')}
                   <br />
-                  {address.city}, {address.state} {address.pinCode}
+                  {localityLine(address)}
                   <br />
                   {address.phoneE164}
                 </address>
@@ -85,7 +86,7 @@ export function OrderDetail({ order, images, needsProduction, delivery, itemExtr
           </div>
         </div>
         <div className="space-y-6 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @7xl:col-start-3 @7xl:row-span-1">
-          <PaymentPanel order={order} method="Cash on delivery" />
+          <PaymentPanel order={order} />
           <OrderActions order={order} />
         </div>
       </div>

@@ -23,7 +23,7 @@ export function ContactSection({ settings, heading }: { settings: SiteSettings; 
       <div className={`grid gap-14 lg:grid-cols-[4fr_6fr] ${SHELL}`}>
         <div className="flex flex-col gap-6">
           <SectionHeading id="contact-title" heading={heading} />
-          <p className="leading-relaxed text-hero-sand/90">Serving {settings.serviceAreas.join(' and ')}.</p>
+          <p className="leading-relaxed text-hero-sand/90">Based in {settings.serviceAreas.join(' and ')}, delivering worldwide.</p>
           <dl className="divide-y divide-hero-lavender/40 border-y border-hero-lavender/40">
             {channels.map(({ label, value, href }) => (
               <div key={label} className="flex min-h-16 flex-wrap items-center justify-between gap-x-4">

@@ -51,13 +51,18 @@ export default async function LandingPage() {
         <FeaturedProducts products={products} collections={collections} heading={headings.featured} />
       </FlightStop>
       <FlightStop side="left">
-        <CustomiseSection content={content.customise} heading={headings.customise} />
+        <CustomiseSection content={content.customise} heading={headings.customise} settings={settings} />
       </FlightStop>
       <FlightStop side="right">
-        <StorySection story={content.story} />
+        {/* The story and the two paths are left off phones. */}
+        <div className="max-md:hidden">
+          <StorySection story={content.story} />
+        </div>
       </FlightStop>
       <FlightStop side="left">
-        <ProcessSection paths={content.processPaths} heading={headings.process} />
+        <div className="max-md:hidden">
+          <ProcessSection paths={content.processPaths} heading={headings.process} />
+        </div>
       </FlightStop>
       {content.offers.length > 0 && (
         <FlightStop side="right">

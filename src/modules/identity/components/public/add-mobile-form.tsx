@@ -3,7 +3,7 @@
 import { profileSchema } from '@nat/contracts/identity/schemas';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
-import { text, useApiForm } from '@/shared/lib/use-api-form';
+import { phone, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
@@ -18,7 +18,7 @@ export function AddMobileForm({ next = null }: { next?: string | null }) {
     <>
       <form
         {...form.props(async (data) => {
-          const body = { mobile: text(data, 'mobile') };
+          const body = { mobile: phone(data) };
           form.check(profileSchema, body);
           await updateProfile(body);
           window.location.assign(onward);

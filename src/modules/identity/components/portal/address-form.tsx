@@ -1,11 +1,12 @@
 'use client';
 
+import { COUNTRIES, HOME_COUNTRY } from '@nat/contracts/countries';
 import type { Address } from '@nat/contracts/entities';
 import { addressSchema } from '@nat/contracts/identity/schemas';
-import { useEffect, useRef } from 'react';
-import { text, useApiForm } from '@/shared/lib/use-api-form';
+import { useEffect, useRef, useState } from 'react';
+import { phone, text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
-import { TextField } from '@/shared/ui/form-field';
+import { SelectField, TextField } from '@/shared/ui/form-field';
 import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
 import { Panel } from '@/shared/ui/panel';
@@ -22,6 +23,8 @@ interface AddressFormProps {
 export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
   const ref = useRef<HTMLFormElement>(null);
   const form = useApiForm({ phone: 'mobile' });
+  const [country, setCountry] = useState(address?.countryCode ?? HOME_COUNTRY);
+  const home = country === HOME_COUNTRY;
 
   // Move to the form when it opens, so keyboard and screen-reader users land in it.
   useEffect(() => {
@@ -36,13 +39,14 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
           const body = {
             label: text(data, 'label'),
             recipientName: text(data, 'recipientName'),
-            phone: text(data, 'mobile'),
+            phone: phone(data),
             line1: text(data, 'line1'),
             line2: text(data, 'line2'),
             landmark: text(data, 'landmark'),
             city: text(data, 'city'),
             state: text(data, 'state'),
             pinCode: text(data, 'pinCode'),
+            countryCode: country,
           };
           form.check(addressSchema, body);
           await (address ? changeAddress(address.id, body) : addAddress(body));
@@ -70,21 +74,32 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
         />
         <MobileField
           label="Recipient mobile"
-          defaultValue={address?.phoneE164.replace(/^\+91/, '')}
+          defaultValue={address?.phoneE164}
           error={form.errors.mobile}
         />
-        <TextField
-          label="PIN code"
-          name="pinCode"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          title="Enter a 6-digit PIN code"
-          hint="6 digits."
-          defaultValue={address?.pinCode}
-          error={form.errors.pinCode}
+        <SelectField
+          label="Country"
+          name="countryCode"
+          placeholder="Choose a country"
+          autoComplete="country"
+          options={COUNTRIES.map((item) => ({ value: item.code, label: item.name }))}
+          value={country}
+          onChange={(event) => setCountry(event.target.value)}
           required
+        />
+        <TextField
+          key={home ? 'pin' : 'postal'}
+          label={home ? 'PIN code' : 'Postal code'}
+          name="pinCode"
+          inputMode={home ? 'numeric' : 'text'}
+          autoComplete="postal-code"
+          pattern={home ? '[0-9]{6}' : undefined}
+          maxLength={home ? 6 : 12}
+          title={home ? 'Enter a 6-digit PIN code' : undefined}
+          hint={home ? '6 digits.' : 'Leave empty if your country has none.'}
+          defaultValue={address?.countryCode === country ? address.pinCode : ''}
+          error={form.errors.pinCode}
+          required={home}
         />
         <TextField
           label="Flat, house or building"
@@ -123,13 +138,14 @@ export function AddressForm({ address, onSaved, onCancel }: AddressFormProps) {
           required
         />
         <TextField
-          label="State"
+          key={home ? 'state' : 'region'}
+          label={home ? 'State' : 'State or region'}
           name="state"
           autoComplete="address-level1"
           maxLength={60}
-          defaultValue={address?.state ?? 'Andhra Pradesh'}
+          defaultValue={address?.countryCode === country ? address.state : home && !address ? 'Andhra Pradesh' : ''}
           error={form.errors.state}
-          required
+          required={home}
         />
         <div className={form.message ? '@lg:col-span-2 @4xl:col-span-4' : 'sr-only'}>
           <Notice tone="warning">{form.message}</Notice>

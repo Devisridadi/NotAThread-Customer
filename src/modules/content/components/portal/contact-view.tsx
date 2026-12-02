@@ -44,7 +44,7 @@ export function ContactView({ settings, defaults }: { settings: SiteSettings; de
         </dl>
         <p className="mt-4 flex items-start gap-2.5 text-sm text-text-muted">
           <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
-          Serving {settings.serviceAreas.join(' and ')}.
+          Based in {settings.serviceAreas.join(' and ')}, delivering worldwide.
         </p>
       </Panel>
     </div>

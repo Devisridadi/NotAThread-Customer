@@ -48,7 +48,7 @@ export function MobileNav({ links, currentHref, onSelect }: MobileNavProps) {
       >
         <ul>
           {links.map((link) => (
-            <li key={link.href}>
+            <li key={link.href} className={link.className}>
               <Link
                 href={link.href}
                 aria-current={link.href === currentHref ? 'location' : undefined}

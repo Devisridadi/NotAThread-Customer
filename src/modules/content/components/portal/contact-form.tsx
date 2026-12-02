@@ -3,7 +3,7 @@
 import { contactSchema } from '@nat/contracts/content/site';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
-import { raw, text, useApiForm } from '@/shared/lib/use-api-form';
+import { phone, raw, text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { TextAreaField, TextField } from '@/shared/ui/form-field';
 import { MobileField } from '@/shared/ui/mobile-field';
@@ -29,7 +29,7 @@ export function ContactForm({ defaults }: { defaults: ContactDefaults }) {
         const body = {
           name: text(data, 'name'),
           email: text(data, 'email'),
-          mobile: text(data, 'mobile'),
+          mobile: phone(data),
           message: text(data, 'message'),
           website: raw(data, 'website'),
         };

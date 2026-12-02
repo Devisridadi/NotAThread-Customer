@@ -32,6 +32,7 @@ function address(id: string, label: string, line1: string, city: string, isDefau
     city,
     state: 'Andhra Pradesh',
     pinCode: '000000',
+    countryCode: 'IN',
     isDefault,
   };
 }

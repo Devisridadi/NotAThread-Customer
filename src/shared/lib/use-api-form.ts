@@ -1,8 +1,10 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
+import { HOME_COUNTRY } from '@nat/contracts/countries';
 import type { z } from 'zod';
 import { ApiError, UNREACHABLE } from './api-client';
+import { joinPhone } from './phone';
 
 /** Problems found before sending, by input name. */
 class FieldProblems extends Error {
@@ -24,6 +26,11 @@ function byInput(details: { field: string; issue: string }[], names: Names): Rec
 export function text(data: FormData, name: string): string {
   const value = data.get(name);
   return typeof value === 'string' ? value.trim() : '';
+}
+
+/** The number from a `MobileField`, with its country code. */
+export function phone(data: FormData, name = 'mobile'): string {
+  return joinPhone(text(data, name), text(data, `${name}Country`) || HOME_COUNTRY);
 }
 
 /** A value exactly as typed, for passwords. */

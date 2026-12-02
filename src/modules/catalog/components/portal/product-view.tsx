@@ -72,7 +72,7 @@ export function ProductView({ product, collection, subcategory, serviceAreas, au
             <ProductBuyBox product={product} audience={audience} saved={saved} />
           </div>
           {serviceAreas.length > 0 && (
-            <p className="text-sm text-text-muted">We deliver in {serviceAreas.join(' and ')}.</p>
+            <p className="text-sm text-text-muted">Local delivery in {serviceAreas.join(' and ')}. We also deliver worldwide.</p>
           )}
         </div>
       </div>

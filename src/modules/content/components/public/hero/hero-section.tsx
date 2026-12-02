@@ -1,12 +1,10 @@
-import type { HeroHighlight, LandingHeroContent } from '@nat/contracts/content/landing';
-import { ArrowRight, Gem, Hand, Heart, Mouse, Truck, type LucideIcon } from 'lucide-react';
+import type { LandingHeroContent } from '@nat/contracts/content/landing';
+import { ArrowRight, Heart, Mouse } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BrandStar } from '@/shared/ui/brand-star';
 import { HeroBackdrop } from './hero-backdrop';
 import { HeroStage } from './hero-stage';
-
-const ICONS: Record<HeroHighlight['icon'], LucideIcon> = { hand: Hand, gem: Gem, truck: Truck };
 
 /*
  * `--u` is one pixel of the 1672x941 mock-up at the current screen size, so the brand block keeps
@@ -80,23 +78,6 @@ export function HeroSection({ content }: { content: LandingHeroContent }) {
           <Mouse aria-hidden="true" className="size-7" strokeWidth={1.1} />
           {content.scrollCue.label}
         </Link>
-        {/* Three equal columns across a small screen; a row in the bottom corner on a wide one. */}
-        <ul data-hero-front="" className="absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] mx-auto grid max-w-md grid-cols-3 divide-x divide-hero-lavender/35 lg:inset-x-auto lg:bottom-4 lg:right-[3.9%] lg:flex lg:max-w-none lg:items-center">
-          {content.highlights.map((highlight) => {
-            const Icon = ICONS[highlight.icon];
-            return (
-              <li
-                key={highlight.label}
-                className="flex flex-col items-center gap-1.5 px-2 text-center lg:flex-row lg:gap-2 lg:px-3 lg:text-left xl:gap-3 xl:px-5 lg:last:pr-0"
-              >
-                <Icon aria-hidden="true" className="size-5 shrink-0 text-hero-sand xl:size-7" strokeWidth={1.2} />
-                <span className={`text-[0.7rem] leading-tight text-hero-sand lg:max-w-[6.5em] xl:text-sm ${SHADOW}`}>
-                  {highlight.label}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
       </div>
     </HeroStage>
   );

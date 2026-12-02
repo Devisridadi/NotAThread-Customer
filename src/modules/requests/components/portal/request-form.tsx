@@ -6,7 +6,7 @@ import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { createAttemptKey, createUploader } from '@/shared/lib/upload';
-import { text, useApiForm } from '@/shared/lib/use-api-form';
+import { phone, text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { Confirmation } from '@/shared/ui/confirmation';
 import { SelectField, TextAreaField, TextField } from '@/shared/ui/form-field';
@@ -114,7 +114,7 @@ export function RequestForm({ kind, collections, products, defaultPhone, steps, 
               designPreferences: text(data, 'designPreferences'),
               namesOrMessages: text(data, 'namesOrMessages'),
               neededByDate: text(data, 'neededByDate'),
-              contactPhone: text(data, 'contactPhone'),
+              contactPhone: phone(data, 'contactPhone'),
             };
             form.check(submitRequestSchema, body);
             const attachmentFileIds = await uploader(photos.current.flatMap((photo) => (photo.file ? [photo.file] : [])));

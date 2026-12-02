@@ -1,5 +1,6 @@
 'use client';
 
+import { localityLine } from '@nat/contracts/countries';
 import type { Address } from '@nat/contracts/entities';
 import { MapPin, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -113,7 +114,7 @@ export function AddressBook({ addresses: items, deliveryNote }: AddressBookProps
                   <br />
                   {[item.line1, item.line2, item.landmark].filter(Boolean).join(', ')}
                   <br />
-                  {item.city}, {item.state} {item.pinCode}
+                  {localityLine(item)}
                   <br />
                   {item.phoneE164}
                 </address>

@@ -10,7 +10,7 @@ export function CustomOrderProgress({ order }: { order: Order }) {
       <Panel title="Progress">
         <OrderTimeline order={order} needsProduction />
       </Panel>
-      <PaymentPanel order={order} method="Advance and balance, as agreed with you" />
+      <PaymentPanel order={order} />
     </>
   );
 }

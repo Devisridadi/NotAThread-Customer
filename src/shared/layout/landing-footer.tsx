@@ -18,7 +18,8 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
     contact('Email', settings.email, settings.email && `mailto:${settings.email}`),
     contact(
       'WhatsApp',
-      settings.whatsappE164,
+      // Named, because it is often the same number as the phone.
+      settings.whatsappE164 && 'WhatsApp us',
       settings.whatsappE164 && `https://wa.me/${settings.whatsappE164.replace(/\D/g, '')}`,
     ),
     contact('Instagram', settings.instagramUrl && 'Instagram', settings.instagramUrl),
@@ -28,7 +29,7 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
     <FuzzyCritterFooter
       wordmark="Not a Thread"
       logo={{ src: '/images/brand/logo-footer.webp', alt: 'Not a Thread', width: 1080, height: 609 }}
-      tagline={`Handcrafted, custom made, unique creations. Delivering in ${settings.serviceAreas.join(' and ')}.`}
+      tagline={`Handcrafted, custom made, unique creations. Made in ${settings.serviceAreas.join(' and ')}, delivered worldwide.`}
       columns={[
         { title: 'Collections', links: collectionLinks },
         {

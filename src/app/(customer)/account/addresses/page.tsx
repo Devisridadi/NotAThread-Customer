@@ -8,6 +8,6 @@ export default async function AddressesPage() {
   const [addresses, settings] = await Promise.all([getAddresses(), getSiteSettings()]);
 
   return (
-    <AddressBook addresses={addresses} deliveryNote={`We deliver in ${settings.serviceAreas.join(' and ')}.`} />
+    <AddressBook addresses={addresses} deliveryNote={`Local delivery in ${settings.serviceAreas.join(' and ')}. We also deliver worldwide, with the charge added after you order.`} />
   );
 }

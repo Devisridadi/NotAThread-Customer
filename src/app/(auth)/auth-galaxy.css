@@ -48,9 +48,13 @@ body:has(.nat-auth-scope) {
 }
 
 .nat-auth-scope .nat-auth-panel {
-  /* The "+91" box needs an edge to show on the glass. */
-  label + div > span[aria-hidden='true'] {
+  /* The country code box needs an edge to show on the glass, and a solid list. */
+  label + div > select {
     border: 1px solid var(--color-border);
+  }
+  option {
+    background: var(--color-hero-black);
+    color: var(--color-hero-sand);
   }
   button.px-6 {
     min-height: 3rem;

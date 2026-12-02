@@ -26,8 +26,7 @@ const HERO_ART: LandingContent['hero'] = {
     highlights: [
       { icon: 'hand', label: 'Handmade with Care' },
       { icon: 'gem', label: 'Premium Quality' },
-      // The mock-up says "Worldwide Shipping"; only local delivery is confirmed.
-      { icon: 'truck', label: 'Local Delivery' },
+      { icon: 'truck', label: 'Worldwide Shipping' },
     ],
     // All hero artwork is cut from the approved mock-up, then enlarged and sharpened for sharp
     // screens. The galaxy is a master at twice the artwork's size; visitors get screen-sized copies.

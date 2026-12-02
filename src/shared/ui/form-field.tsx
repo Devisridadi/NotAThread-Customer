@@ -13,8 +13,10 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'pr
   label: string;
   hint?: string;
   error?: string | null;
-  /** Fixed text before the value, for example a country code. */
+  /** Fixed text before the value. */
   prefix?: string;
+  /** A control before the field, such as a country code. */
+  leading?: ReactNode;
   /** A control placed inside the field, after the value. */
   trailing?: ReactNode;
 }
@@ -64,7 +66,7 @@ export function SelectField({ label, placeholder, options, ...select }: SelectFi
 }
 
 /** A labelled input with an optional hint and error message. */
-export function TextField({ label, hint, error, prefix, trailing, className = '', ...input }: TextFieldProps) {
+export function TextField({ label, hint, error, prefix, leading, trailing, className = '', ...input }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -77,6 +79,7 @@ export function TextField({ label, hint, error, prefix, trailing, className = ''
         {!input.required && <span className="font-normal text-text-muted"> (optional)</span>}
       </label>
       <div className="flex items-center gap-2">
+        {leading}
         {prefix && (
           <span aria-hidden="true" className="flex min-h-12 items-center rounded-2xl bg-surface-muted px-4 text-base">
             {prefix}

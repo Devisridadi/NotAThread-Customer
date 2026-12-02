@@ -17,7 +17,7 @@ export async function getRequestFormData() {
     collections: collections.map((collection) => ({ value: collection.id, label: collection.name })),
     products: products.map((product) => ({ value: product.id, label: product.name })),
     steps,
-    deliveryNote: `We deliver in ${settings.serviceAreas.join(' and ')}.`,
+    deliveryNote: `Local delivery in ${settings.serviceAreas.join(' and ')}. We also deliver worldwide, with the charge added after you order.`,
     defaultPhone: user.mobileE164?.replace(/^\+91/, '') ?? '',
   };
 }

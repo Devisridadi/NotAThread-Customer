@@ -29,7 +29,7 @@ export function SiteFooter({ settings, collectionLinks }: { settings: SiteSettin
         <div>
           <Wordmark className="h-24" sizes="11rem" />
           <p className="mt-3 max-w-xs text-sm text-text-inverse/80">
-            Handcrafted, custom made, unique creations. Delivering in {settings.serviceAreas.join(' and ')}.
+            Handcrafted, custom made, unique creations. Made in {settings.serviceAreas.join(' and ')}, delivered worldwide.
           </p>
         </div>
         <FooterColumn title="Collections" links={collectionLinks} />

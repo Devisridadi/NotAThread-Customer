@@ -18,7 +18,7 @@ export default async function CheckoutPage() {
       key={addresses.map((address) => address.id).join()}
       addresses={addresses}
       mobileRequired={user.mobileE164 === null}
-      deliveryNote={`We deliver in ${settings.serviceAreas.join(' and ')}.`}
+      deliveryNote={`Local delivery in ${settings.serviceAreas.join(' and ')}. We also deliver worldwide, with the charge added after you order.`}
       addAddress={<AddAddress />}
     />
   );

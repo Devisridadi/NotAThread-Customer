@@ -18,7 +18,7 @@ const SECTIONS: PolicySection[] = [
     title: 'Pieces and prices',
     points: [
       'Prices are in Indian rupees.',
-      'The delivery charge is shown before you place an order.',
+      'For local delivery areas the delivery charge is shown before you place an order. For every other address we add it after you order and tell you the new total.',
       'Custom and bulk orders are priced by quotation. You can accept or reject a quotation.',
     ],
     undecided: [
@@ -29,15 +29,16 @@ const SECTIONS: PolicySection[] = [
   {
     title: 'Payment',
     points: [
-      'Cash on delivery is the main way to pay at the start.',
-      'Custom and bulk orders may need an advance payment.',
+      'There is no cash on delivery.',
+      'You pay us directly after ordering, and your order page shows how. We record each payment against your order.',
+      'A shop order is confirmed once it is paid in full. Custom and bulk orders are confirmed after an advance or full payment.',
     ],
     undecided: ['The amount of an advance and when the balance is due.'],
   },
   {
     title: 'Delivery',
-    points: ['We deliver in Visakhapatnam and Anakapalli for now.'],
-    undecided: ['Exact delivery areas, delivery times and free delivery rules.'],
+    points: ['We deliver in India and to other countries.', 'Free delivery offers apply only to local delivery areas.'],
+    undecided: ['Delivery times, and who pays import duties and taxes in other countries.'],
   },
   {
     title: 'Cancelling an order',

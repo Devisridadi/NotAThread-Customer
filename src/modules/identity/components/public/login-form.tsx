@@ -3,7 +3,7 @@
 import { loginSchema } from '@nat/contracts/identity/schemas';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
-import { raw, text, useApiForm } from '@/shared/lib/use-api-form';
+import { phone, raw, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { MobileField } from '@/shared/ui/mobile-field';
 import { Notice } from '@/shared/ui/notice';
@@ -35,7 +35,7 @@ export function LoginForm({ next = null, problem = null }: LoginFormProps) {
       )}
       <form
         {...form.props(async (data) => {
-          const body = { mobile: text(data, 'mobile'), password: raw(data, 'password') };
+          const body = { mobile: phone(data), password: raw(data, 'password') };
           form.check(loginSchema, body);
           await login(body);
           // A full page load, so that nothing from before signing in is reused.

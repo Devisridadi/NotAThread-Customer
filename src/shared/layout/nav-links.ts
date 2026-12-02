@@ -3,6 +3,8 @@ import { routes } from '@nat/contracts/routes';
 export interface NavLink {
   label: string;
   href: string;
+  /** Extra classes for the item in the menu on small screens. */
+  className?: string;
 }
 
 export const PUBLIC_NAV: NavLink[] = [
@@ -25,7 +27,8 @@ export interface LandingNavLink extends NavLink {
 /** The landing header. The Collections menu sits after the first link. */
 export const LANDING_NAV: LandingNavLink[] = [
   { key: 'home', label: 'Home', href: routes.landing() },
-  { key: 'about', label: 'About', href: routes.landingAbout() },
+  // Phones leave the story off the landing page, so their menu has no link to it.
+  { key: 'about', label: 'About', href: routes.landingAbout(), className: 'max-md:hidden' },
   { key: 'reviews', label: 'Reviews', href: routes.landingReviews() },
   { key: 'contact', label: 'Contact', href: routes.contact() },
 ];

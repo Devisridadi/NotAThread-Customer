@@ -4,7 +4,7 @@ import type { User } from '@nat/contracts/entities';
 import { profileSchema } from '@nat/contracts/identity/schemas';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { text, useApiForm } from '@/shared/lib/use-api-form';
+import { phone, text, useApiForm } from '@/shared/lib/use-api-form';
 import { buttonClass } from '@/shared/ui/button-link';
 import { TextField } from '@/shared/ui/form-field';
 import { MobileField } from '@/shared/ui/mobile-field';
@@ -22,7 +22,7 @@ export function ProfileForm({ user }: { user: User }) {
       <form
         {...form.props(async (data) => {
           setSaved(false);
-          const body = { name: text(data, 'name'), email: text(data, 'email'), mobile: text(data, 'mobile') };
+          const body = { name: text(data, 'name'), email: text(data, 'email'), mobile: phone(data) };
           form.check(profileSchema, body);
           await updateProfile(body);
           setSaved(true);
@@ -40,7 +40,7 @@ export function ProfileForm({ user }: { user: User }) {
           error={form.errors.name}
           required
         />
-        <MobileField defaultValue={user.mobileE164?.replace(/^\+91/, '')} error={form.errors.mobile} />
+        <MobileField defaultValue={user.mobileE164 ?? ''} error={form.errors.mobile} />
         <TextField
           label="Email"
           name="email"
