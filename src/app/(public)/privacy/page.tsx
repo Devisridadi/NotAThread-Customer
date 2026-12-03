@@ -20,6 +20,7 @@ const SECTIONS: PolicySection[] = [
       'Account details: your name, mobile number and email address. Your password is stored only in a scrambled form that we cannot read back.',
       'If you sign in with Google: your name, your email address and the identifier Google gives your account.',
       'Delivery addresses you save, with the name and phone number of the person receiving.',
+      'If you order from us on WhatsApp, Instagram, by phone or in person, we enter your name, mobile number, delivery address, order and payments ourselves, and your email address if you give it.',
       'Your cart, wishlist, orders, receipts, and the payments and refunds we record against them. We do not ask for or store card numbers or banking passwords.',
       'Custom and bulk requests: what you ask for, your contact number, reference photos, and the messages you and we send about them.',
       'Reviews and review photos you send.',
@@ -89,7 +90,7 @@ const SECTIONS: PolicySection[] = [
     title: 'Your choices',
     points: [
       'You can see and change your profile and addresses in your account.',
-      'You can ask us for a copy of your information, to correct it, or to close your account and remove your details. Write to us through the Contact page from the email address of your account.',
+      'You can ask us for a copy of your information, to correct it, or to close your account and remove your details. Write to us through the Contact page from the email address of your account, or from the mobile number we have for you.',
       'We close an account once its orders, requests and refunds are finished. Records we must keep by law stay for the period above.',
       'If you are not satisfied with how we have handled your information, tell us through the Contact page and we will look into it.',
     ],
