@@ -29,7 +29,11 @@ function Halo() {
 /** The small pictures take turns: arch, circle, square. */
 const SHAPES = ['rounded-b-md rounded-t-full', 'rounded-full', 'rounded-md'] as const;
 
+/** A stand-in shown while the backend cannot be reached: no price, and no page of its own. */
+const isSample = (product: Product) => product.id.startsWith('built-in-');
+
 function priceLabel(product: Product): string {
+  if (isSample(product)) return 'Sample piece';
   if (product.fulfilmentType === 'quotation_only' || product.variants.length === 0) return 'Price on quotation';
   const prices = product.variants.map((variant) => variant.pricePaise);
   const lowest = Math.min(...prices);
@@ -42,7 +46,16 @@ function availability(product: Product): string {
   return product.variants.some((variant) => variant.inStock) ? 'Ready-made · In stock' : 'Ready-made · Sold out';
 }
 
-function Action({ product, className }: { product: Product; className: string }) {
+function Action({ product, collection, className }: { product: Product; collection: string; className: string }) {
+  if (isSample(product)) {
+    return (
+      <Link href={routes.collections.detail(collection)} className={className}>
+        View collection
+        <span className="sr-only">: {product.name}</span>
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
+    );
+  }
   const quote = product.fulfilmentType === 'quotation_only';
   return (
     <Link
@@ -66,6 +79,7 @@ interface FeaturedProductsProps {
 export function FeaturedProducts({ products, collections, heading }: FeaturedProductsProps) {
   const [first, ...rest] = products;
   const category = (product: Product) => collections.find((item) => item.id === product.collectionId)?.name;
+  const slugOf = (product: Product) => collections.find((item) => item.id === product.collectionId)?.slug ?? '';
   const meta = (product: Product) => [category(product), availability(product)].filter(Boolean).join(' · ');
 
   return (
@@ -101,7 +115,7 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
                       <h3 className={`${SERIF} text-4xl leading-tight`}>{first.name}</h3>
                       <p className="text-lg font-semibold">{priceLabel(first)}</p>
                     </div>
-                    <Action product={first} className={`${BUTTON_SAND} shrink-0`} />
+                    <Action product={first} collection={slugOf(first)} className={`${BUTTON_SAND} shrink-0`} />
                   </div>
                 </article>
               </Reveal>
@@ -124,7 +138,7 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
                       <p className="text-sm text-hero-sand/90">{meta(product)}</p>
                       <h3 className={`${SERIF} text-[1.75rem] leading-tight`}>{product.name}</h3>
                       <p className="font-semibold">{priceLabel(product)}</p>
-                      <Action product={product} className={`${TEXT_LINK} self-start`} />
+                      <Action product={product} collection={slugOf(product)} className={`${TEXT_LINK} self-start`} />
                     </div>
                   </article>
                 </Reveal>

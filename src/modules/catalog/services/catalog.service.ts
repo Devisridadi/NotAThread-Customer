@@ -4,11 +4,12 @@ import type { Pagination } from '@nat/contracts/envelope';
 import { shopPaths } from '@nat/contracts/paths';
 import { publicGet } from '@/shared/lib/public-api';
 import { BUILT_IN_COLLECTIONS } from './built-in-collections';
+import { BUILT_IN_FEATURED } from './built-in-products';
 
 /*
  * Reads the shop from the API. Every function returns an empty answer when the backend cannot be
- * reached, so public pages still load (and say there is nothing to show yet). Collections are the
- * exception: the five built-in ones stand in, so the landing page keeps its collections.
+ * reached, so public pages still load (and say there is nothing to show yet). Collections and
+ * featured pieces are the exception: built-in samples stand in, so the landing page keeps them.
  */
 
 const query = (values: Record<string, string | number | undefined>) => {
@@ -51,7 +52,9 @@ async function allProducts(params: Record<string, string | number | undefined> =
 }
 
 export async function getFeaturedProducts(): Promise<Product[]> {
-  return allProducts({ featured: 'true', sort: 'featured' });
+  const search = { featured: 'true', sort: 'featured' };
+  if (!(await searchProducts(search)).reachable) return BUILT_IN_FEATURED;
+  return allProducts(search);
 }
 
 /** Every published product, featured pieces first. */

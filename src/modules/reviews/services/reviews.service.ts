@@ -4,10 +4,15 @@ import { shopPaths } from '@nat/contracts/paths';
 import type { ProductReviewList, ReviewTarget } from '@nat/contracts/reviews';
 import { readAsCustomer } from '@/shared/lib/current-customer';
 import { publicGet } from '@/shared/lib/public-api';
+import { BUILT_IN_REVIEWS } from './built-in-reviews';
 
-/** None when there are none yet, or the backend cannot be reached: nothing is ever made up. */
+/**
+ * Only approved reviews; none when there are none yet. If the backend cannot be reached, the landing
+ * page shows reviews that are plainly marked as samples.
+ */
 export async function getFeaturedReviews(placement: 'landing' | 'home' = 'landing'): Promise<FeaturedReview[]> {
-  return (await publicGet<FeaturedReview[]>(`${shopPaths.reviews.featured}?placement=${placement}`, ['reviews']))?.data ?? [];
+  const answer = await publicGet<FeaturedReview[]>(`${shopPaths.reviews.featured}?placement=${placement}`, ['reviews']);
+  return answer?.data ?? (placement === 'landing' ? BUILT_IN_REVIEWS : []);
 }
 
 export async function getProductReviews(slug: string): Promise<ProductReviewList> {
