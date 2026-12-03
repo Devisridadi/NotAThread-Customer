@@ -46,7 +46,7 @@ export function ProfileForm({ user }: { user: User }) {
           name="email"
           type="email"
           autoComplete="email"
-          defaultValue={user.email}
+          defaultValue={user.email ?? ''}
           error={form.errors.email}
           className="@lg:col-span-2 @4xl:col-span-1"
           required

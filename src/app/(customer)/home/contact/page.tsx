@@ -13,7 +13,7 @@ export default async function CustomerContactPage() {
       <PageHeader title="Contact us" description="We are happy to help with your order or your idea." />
       <ContactView
         settings={settings}
-        defaults={{ name: user.name, email: user.email, mobile: user.mobileE164?.replace(/^\+91/, '') ?? '' }}
+        defaults={{ name: user.name, email: user.email ?? '', mobile: user.mobileE164?.replace(/^\+91/, '') ?? '' }}
       />
     </>
   );
