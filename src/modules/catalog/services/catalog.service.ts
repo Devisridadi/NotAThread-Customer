@@ -3,10 +3,12 @@ import type { Collection, Product, Subcategory, Uuid } from '@nat/contracts/enti
 import type { Pagination } from '@nat/contracts/envelope';
 import { shopPaths } from '@nat/contracts/paths';
 import { publicGet } from '@/shared/lib/public-api';
+import { BUILT_IN_COLLECTIONS } from './built-in-collections';
 
 /*
  * Reads the shop from the API. Every function returns an empty answer when the backend cannot be
- * reached, so public pages still load (and say there is nothing to show yet).
+ * reached, so public pages still load (and say there is nothing to show yet). Collections are the
+ * exception: the five built-in ones stand in, so the landing page keeps its collections.
  */
 
 const query = (values: Record<string, string | number | undefined>) => {
@@ -17,7 +19,7 @@ const query = (values: Record<string, string | number | undefined>) => {
 };
 
 async function collectionsWithSubs(): Promise<CollectionWithSubcategories[]> {
-  return (await publicGet<CollectionWithSubcategories[]>(shopPaths.collections))?.data ?? [];
+  return (await publicGet<CollectionWithSubcategories[]>(shopPaths.collections))?.data ?? BUILT_IN_COLLECTIONS;
 }
 
 export async function getCollections(): Promise<Collection[]> {
