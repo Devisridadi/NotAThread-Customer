@@ -1,4 +1,4 @@
-import type { SectionHeading as Heading, SiteSettings } from '@nat/contracts/content/landing';
+import { SOCIAL_PLATFORMS, type SectionHeading as Heading, type SiteSettings } from '@nat/contracts/content/landing';
 import { routes } from '@nat/contracts/routes';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -16,6 +16,7 @@ export function ContactSection({ settings, heading }: { settings: SiteSettings; 
       href: settings.whatsappE164 && `https://wa.me/${settings.whatsappE164.replace(/\D/g, '')}`,
     },
     { label: 'Instagram', value: settings.instagramUrl && 'Follow us', href: settings.instagramUrl },
+    ...(settings.socialLinks ?? []).map((link) => ({ label: SOCIAL_PLATFORMS[link.platform].label, value: 'Follow us', href: link.url })),
   ];
 
   return (

@@ -1,4 +1,4 @@
-import type { SiteSettings } from '@nat/contracts/content/landing';
+import { SOCIAL_PLATFORMS, type SiteSettings } from '@nat/contracts/content/landing';
 import { routes } from '@nat/contracts/routes';
 import FuzzyCritterFooter, { type FooterLink } from '@/shared/ui/fuzzy-critter-footer';
 import type { NavLink } from './nav-links';
@@ -23,6 +23,8 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
       settings.whatsappE164 && `https://wa.me/${settings.whatsappE164.replace(/\D/g, '')}`,
     ),
     contact('Instagram', settings.instagramUrl && 'Instagram', settings.instagramUrl),
+    // Other pages appear only once the admin adds them.
+    ...(settings.socialLinks ?? []).map((link) => ({ label: SOCIAL_PLATFORMS[link.platform].label, href: link.url, external: true })),
   ];
 
   return (

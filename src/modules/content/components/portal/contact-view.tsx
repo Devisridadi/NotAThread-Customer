@@ -1,5 +1,5 @@
-import type { SiteSettings } from '@nat/contracts/content/landing';
-import { AtSign, Camera, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { SOCIAL_PLATFORMS, type SiteSettings } from '@nat/contracts/content/landing';
+import { AtSign, Camera, Globe, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { Panel } from '@/shared/ui/panel';
 import { ContactForm, type ContactDefaults } from './contact-form';
 
@@ -15,6 +15,7 @@ export function ContactView({ settings, defaults }: { settings: SiteSettings; de
     { label: 'Phone', Icon: Phone, value: settings.phoneE164, href: settings.phoneE164 && `tel:${settings.phoneE164}` },
     { label: 'Email', Icon: AtSign, value: settings.email, href: settings.email && `mailto:${settings.email}` },
     { label: 'Instagram', Icon: Camera, value: settings.instagramUrl && 'Follow us', href: settings.instagramUrl },
+    ...(settings.socialLinks ?? []).map((link) => ({ label: SOCIAL_PLATFORMS[link.platform].label, Icon: Globe, value: 'Follow us', href: link.url })),
   ];
 
   return (
