@@ -1,6 +1,6 @@
 import { routes } from '@nat/contracts/routes';
 import type { MetadataRoute } from 'next';
-import { getCollections, getProducts } from '@/modules/catalog';
+import { getCollections, getProducts, isSample } from '@/modules/catalog';
 import { siteConfig } from '@/shared/lib/site-config';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.contact(),
     routes.privacy(),
     routes.terms(),
-    ...collections.map((item) => routes.collections.detail(item.slug)),
+    ...collections.filter((item) => !isSample(item)).map((item) => routes.collections.detail(item.slug)),
     ...products.map((item) => routes.products.detail(item.slug)),
   ];
   return paths.map((path) => ({ url: new URL(path, siteConfig.url).toString() }));

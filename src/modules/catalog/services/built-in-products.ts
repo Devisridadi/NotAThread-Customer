@@ -3,7 +3,8 @@ import type { FulfilmentType } from '@nat/contracts/enums';
 import { cutout, photo } from '@/shared/lib/photos';
 
 /*
- * Sample pieces, shown under "Featured pieces" only when the backend cannot be reached. They carry
+ * Sample pieces, shown under "Featured pieces" when the backend cannot be reached or nothing is
+ * featured yet. They carry
  * no prices and cannot be bought: each one links to its collection.
  */
 function piece(slug: string, name: string, collection: string, fulfilmentType: FulfilmentType, image: FileRef): Product {

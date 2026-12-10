@@ -19,4 +19,5 @@ export {
   searchProducts,
   getSubcategories,
   getProductsByIds,
+  isSample,
 } from './services/catalog.service';

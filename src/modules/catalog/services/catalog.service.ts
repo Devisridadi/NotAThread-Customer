@@ -9,7 +9,9 @@ import { BUILT_IN_FEATURED } from './built-in-products';
 /*
  * Reads the shop from the API. Every function returns an empty answer when the backend cannot be
  * reached, so public pages still load (and say there is nothing to show yet). Collections and
- * featured pieces are the exception: built-in samples stand in, so the landing page keeps them.
+ * featured pieces are the exception: built-in samples stand in when the backend cannot be reached or
+ * the shop has none yet (owner's choice, 10 December 2026), so the landing page keeps them. The
+ * first real collection or featured piece added in the admin replaces the samples.
  */
 
 const query = (values: Record<string, string | number | undefined>) => {
@@ -19,8 +21,14 @@ const query = (values: Record<string, string | number | undefined>) => {
   return text ? `?${text}` : '';
 };
 
+/** True for a built-in sample (collection or piece), which the backend does not know and cannot be ordered. */
+export function isSample(item: { id: string }): boolean {
+  return item.id.startsWith('built-in-');
+}
+
 async function collectionsWithSubs(): Promise<CollectionWithSubcategories[]> {
-  return (await publicGet<CollectionWithSubcategories[]>(shopPaths.collections))?.data ?? BUILT_IN_COLLECTIONS;
+  const found = (await publicGet<CollectionWithSubcategories[]>(shopPaths.collections))?.data;
+  return found && found.length > 0 ? found : BUILT_IN_COLLECTIONS;
 }
 
 export async function getCollections(): Promise<Collection[]> {
@@ -54,7 +62,8 @@ async function allProducts(params: Record<string, string | number | undefined> =
 export async function getFeaturedProducts(): Promise<Product[]> {
   const search = { featured: 'true', sort: 'featured' };
   if (!(await searchProducts(search)).reachable) return BUILT_IN_FEATURED;
-  return allProducts(search);
+  const found = await allProducts(search);
+  return found.length > 0 ? found : BUILT_IN_FEATURED;
 }
 
 /** Every published product, featured pieces first. */

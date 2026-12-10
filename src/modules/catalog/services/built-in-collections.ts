@@ -3,8 +3,9 @@ import type { FileRef } from '@nat/contracts/entities';
 import { cutout, photo } from '@/shared/lib/photos';
 
 /*
- * The five collections as they ship with the website. Shown only when the backend cannot be reached,
- * so the landing page keeps its flying saucer and cards. Once the backend answers, its list is used.
+ * The five collections as they ship with the website. Shown when the backend cannot be reached or has
+ * no collections yet, so the landing page keeps its flying saucer and cards. Once the admin adds a
+ * collection, the backend's list is used.
  */
 function collection(sortOrder: number, slug: string, name: string, description: string, image: FileRef): CollectionWithSubcategories {
   return { id: `built-in-${slug}`, slug, name, description, image, sortOrder, isVisible: true, subcategories: [] };
