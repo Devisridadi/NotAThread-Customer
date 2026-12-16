@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 /* The ordering rules here are the ones the shop enforces. Change this page and its date with them. */
 const SECTIONS: PolicySection[] = [
   {
-    title: 'Your account',
+    title: 'Ordering',
     points: [
-      'Anyone can browse the shop and contact us. You need an account to place an order, use a wishlist or send a custom or bulk request.',
-      'You must be 18 or over, give correct details and keep your password to yourself.',
-      'We may disable an account that is misused. Orders already placed are still handled under these terms.',
+      'Anyone can browse the shop. No account or sign-in is needed.',
+      'You order by sending us a message on WhatsApp. An order is placed once we confirm it there.',
+      'You must be 18 or over and give correct details.',
     ],
   },
   {
@@ -25,7 +25,7 @@ const SECTIONS: PolicySection[] = [
     points: [
       'Every piece is tufted by hand, so colour, shape and size can differ slightly from the pictures. Screens also show colours differently.',
       'Prices are in Indian rupees. Our receipts do not show tax lines and are not GST invoices.',
-      'For local delivery areas the delivery charge is shown before you place an order. For every other address we add it after you order and tell you the new total. You can cancel instead of paying it.',
+      'We tell you the delivery charge and the total on WhatsApp before you pay.',
       'If a price is clearly shown wrongly, we will tell you the correct one and you may cancel for a full refund.',
     ],
   },
@@ -41,7 +41,7 @@ const SECTIONS: PolicySection[] = [
   {
     title: 'Payment',
     points: [
-      'There is no cash on delivery. You pay us directly after ordering, and your order page shows how. We record each payment against your order.',
+      'There is no cash on delivery. You pay us directly, in the way we tell you on WhatsApp. We record each payment against your order.',
       'A shop order is confirmed once it is paid in full. A custom or bulk order is confirmed after the advance or full payment stated in its quotation.',
       'Never send us your card PIN, password or one-time code.',
     ],
@@ -58,8 +58,8 @@ const SECTIONS: PolicySection[] = [
   {
     title: 'Cancelling an order',
     points: [
-      'You can cancel a shop order yourself while it is Placed or Confirmed. Once making has started or it is ready for delivery, you can no longer cancel it yourself.',
-      'Before you accept a quotation you can reject it or withdraw your request. After you accept, only we can cancel the order: contact us.',
+      'To cancel a shop order, message us before making has started or it is ready for delivery. After that it cannot be cancelled.',
+      'Before you accept a quotation you can turn it down or withdraw your request. After you accept, contact us; we decide whether the order can still be cancelled.',
       'If we cannot fulfil an order we cancel it and refund what you paid.',
     ],
   },
@@ -76,7 +76,7 @@ const SECTIONS: PolicySection[] = [
   {
     title: 'Reviews and content',
     points: [
-      'You can review a piece after it is delivered. Reviews are checked before they appear, and we may decline or hide one.',
+      'You can send us a review after a piece is delivered. Reviews are checked before they appear, and we may decline or hide one.',
       'By sending a review you allow us to show its words and photos on the website.',
       'The Not a Thread name, logo, designs and pictures belong to us or to those credited, and may not be copied for sale.',
     ],
@@ -96,7 +96,7 @@ export default function TermsPage() {
   return (
     <PolicyPage
       title="Terms"
-      updated="3 December 2026"
+      updated="16 December 2026"
       intro="These terms apply when you use this website or order from Not a Thread, a maker of handmade tufted pieces in Visakhapatnam and Anakapalli, India."
       sections={SECTIONS}
     >
@@ -111,3 +111,28 @@ export default function TermsPage() {
     </PolicyPage>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 16 ---
+//     title: 'Your account',
+
+// --- was at line 18 ---
+//       'Anyone can browse the shop and contact us. You need an account to place an order, use a wishlist or send a custom or bulk request.',
+//       'You must be 18 or over, give correct details and keep your password to yourself.',
+//       'We may disable an account that is misused. Orders already placed are still handled under these terms.',
+
+// --- was at line 28 ---
+//       'For local delivery areas the delivery charge is shown before you place an order. For every other address we add it after you order and tell you the new total. You can cancel instead of paying it.',
+
+// --- was at line 44 ---
+//       'There is no cash on delivery. You pay us directly after ordering, and your order page shows how. We record each payment against your order.',
+
+// --- was at line 61 ---
+//       'You can cancel a shop order yourself while it is Placed or Confirmed. Once making has started or it is ready for delivery, you can no longer cancel it yourself.',
+//       'Before you accept a quotation you can reject it or withdraw your request. After you accept, only we can cancel the order: contact us.',
+
+// --- was at line 79 ---
+//       'You can review a piece after it is delivered. Reviews are checked before they appear, and we may decline or hide one.',
+
+// --- was at line 99 ---
+//       updated="3 December 2026"

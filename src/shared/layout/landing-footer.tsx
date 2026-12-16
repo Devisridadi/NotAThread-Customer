@@ -38,11 +38,9 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
           title: 'Support',
           links: [
             { label: 'Contact', href: routes.contact() },
-            // These need an account, so a visitor signs in first.
-            { label: 'My orders', href: routes.auth.loginThen(routes.orders.list()) },
-            { label: 'Custom orders', href: routes.auth.loginThen(routes.customOrders.new()) },
-            { label: 'Bulk orders', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
-            { label: 'Sign in', href: routes.auth.login() },
+            // Both open WhatsApp.
+            { label: 'Custom orders', href: routes.customOrders.new() },
+            { label: 'Bulk orders', href: routes.customOrders.newBulk() },
           ],
         },
         { title: 'Contact and social', links: contacts },
@@ -55,3 +53,11 @@ export function LandingFooter({ settings, collectionLinks }: LandingFooterProps)
     />
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 41 ---
+//             // These need an account, so a visitor signs in first.
+//             { label: 'My orders', href: routes.auth.loginThen(routes.orders.list()) },
+//             { label: 'Custom orders', href: routes.auth.loginThen(routes.customOrders.new()) },
+//             { label: 'Bulk orders', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
+//             { label: 'Sign in', href: routes.auth.login() },

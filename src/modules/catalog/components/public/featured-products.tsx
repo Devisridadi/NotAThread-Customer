@@ -59,8 +59,7 @@ function Action({ product, collection, className }: { product: Product; collecti
   const quote = product.fulfilmentType === 'quotation_only';
   return (
     <Link
-      // A quotation request needs an account, so a visitor signs in first.
-      href={quote ? routes.auth.loginThen(routes.customOrders.new()) : routes.products.detail(product.slug)}
+      href={quote ? routes.customOrders.new() : routes.products.detail(product.slug)}
       className={className}
     >
       {quote ? 'Request a quotation' : 'View product'}
@@ -150,3 +149,8 @@ export function FeaturedProducts({ products, collections, heading }: FeaturedPro
     </section>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 62 ---
+//       // A quotation request needs an account, so a visitor signs in first.
+//       href={quote ? routes.auth.loginThen(routes.customOrders.new()) : routes.products.detail(product.slug)}

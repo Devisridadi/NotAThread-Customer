@@ -3,10 +3,9 @@ import { routes } from '@nat/contracts/routes';
 import { Brush } from 'lucide-react';
 import Link from 'next/link';
 import { BackLink } from '@/shared/ui/back-link';
-import { buttonClass } from '@/shared/ui/button-link';
+import { ButtonLink } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Media } from '@/shared/ui/media';
-import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
 import { priceLabel } from './product-card';
 
 interface CollectionViewProps {
@@ -22,15 +21,10 @@ interface CollectionViewProps {
 /** The inside of one collection. Columns follow the room available, so it needs a `@container` parent. */
 export function CollectionView({ collection, products, collections, hrefFor, back }: CollectionViewProps) {
   const request = (
-    <SignInPrompt
-      className={buttonClass()}
-      title="Sign in to request a piece"
-      description="We send your quotation to your account, where you accept or reject it."
-      next={routes.customOrders.new()}
-    >
+    <ButtonLink href={routes.customOrders.new()}>
       <Brush aria-hidden="true" className="size-4" />
       Request a custom piece
-    </SignInPrompt>
+    </ButtonLink>
   );
 
   return (
@@ -104,3 +98,21 @@ export function CollectionView({ collection, products, collections, hrefFor, bac
     </div>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 6 ---
+// import { buttonClass } from '@/shared/ui/button-link';
+
+// --- was at line 9 ---
+// import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
+
+// --- was at line 25 ---
+//     <SignInPrompt
+//       className={buttonClass()}
+//       title="Sign in to request a piece"
+//       description="We send your quotation to your account, where you accept or reject it."
+//       next={routes.customOrders.new()}
+//     >
+
+// --- was at line 33 ---
+//     </SignInPrompt>

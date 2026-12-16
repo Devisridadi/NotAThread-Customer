@@ -9,23 +9,32 @@ import { formatInr } from '@/shared/lib/format';
 import { addToGuestCart } from '@/shared/lib/guest-cart';
 import { pageForm } from '@/shared/lib/page-form';
 import { ApiError } from '@/shared/lib/api-client';
+import { whatsappLink } from '@/shared/lib/whatsapp';
 import { addToCart as saveToCart, removeFromWishlist, saveToWishlist } from '@/shared/lib/shop-api';
 import { ButtonLink, buttonClass } from '@/shared/ui/button-link';
 import { SelectField, TextAreaField, TextField } from '@/shared/ui/form-field';
 import { Notice } from '@/shared/ui/notice';
 import { QuantityStepper } from '@/shared/ui/quantity-stepper';
-import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
+import { WhatsAppIcon } from '@/shared/ui/whatsapp-icon';
 import { priceLabel } from '../public/product-card';
 import type { Audience } from '../shop-routes';
 
 const variantName = (variant: ProductVariant) =>
   [variant.size, variant.colour, variant.design].filter(Boolean).join(', ') || variant.sku;
 
+interface ProductBuyBoxProps {
+  product: Product;
+  audience?: Audience;
+  saved?: boolean;
+  /** The shop's WhatsApp number, where a visitor's order is sent. */
+  whatsapp?: string | null;
+}
+
 /**
- * Price, choices and buttons of one product. A visitor can fill a cart kept in the browser; saving and
- * quotations ask them to sign in.
+ * Price, choices and buttons of one product. A visitor orders on WhatsApp, either this piece or a cart
+ * kept in the browser.
  */
-export function ProductBuyBox({ product, audience = 'customer', saved = false }: { product: Product; audience?: Audience; saved?: boolean }) {
+export function ProductBuyBox({ product, audience = 'customer', saved = false, whatsapp = null }: ProductBuyBoxProps) {
   const guest = audience === 'guest';
   const [variantId, setVariantId] = useState(
     () => (product.variants.find((item) => item.inStock) ?? product.variants[0])?.id,
@@ -41,7 +50,9 @@ export function ProductBuyBox({ product, audience = 'customer', saved = false }:
   const available = variant?.inStock ?? false;
 
   const availability = quoteOnly
-    ? 'Share your idea and we send a quotation to accept or reject.'
+    ? guest
+      ? 'Share your idea on WhatsApp and we will send you a price.'
+      : 'Share your idea and we send a quotation to accept or reject.'
     : !available
       ? 'Out of stock'
       : product.fulfilmentType === 'made_to_order'
@@ -66,27 +77,44 @@ export function ProductBuyBox({ product, audience = 'customer', saved = false }:
       {isSaved ? 'Saved to wishlist' : 'Save to wishlist'}
     </>
   );
-  const wishlist = guest ? (
-    <SignInPrompt
-      className={buttonClass('outline')}
-      title="Sign in to save pieces"
-      description="Your wishlist is kept in your account."
-      next={routes.account.wishlist()}
-    >
-      {heart}
-    </SignInPrompt>
-  ) : (
+  // A wishlist needs an account, so visitors do not have one.
+  const wishlist = guest ? null : (
     <button type="button" onClick={save} className={buttonClass('outline')}>
       {heart}
     </button>
   );
 
+  const readAnswers = (data: FormData) =>
+    product.customisationFields.flatMap((field) => {
+      const value = String(data.get(field.key) ?? '').trim();
+      return value ? [{ key: field.key, label: field.label, value }] : [];
+    });
+
+  /** Opens WhatsApp with this piece and the visitor's choices typed in. */
+  const orderOnWhatsApp = (form: HTMLFormElement | null) => {
+    // The product's required questions are answered first.
+    if (form && !form.reportValidity()) return;
+    const link = `${window.location.origin}${routes.products.detail(product.slug)}`;
+    const lines = variant && !quoteOnly
+      ? [
+          'Hi Not a Thread, I would like to order:',
+          `${quantity} × ${product.name}${product.variants.length > 1 ? ` (${variantName(variant)})` : ''}, ${formatInr(variant.pricePaise * quantity)}`,
+          ...(form ? readAnswers(new FormData(form)).map((answer) => `${answer.label}: ${answer.value}`) : []),
+          link,
+        ]
+      : [`Hi Not a Thread, I would like a price for: ${product.name}`, link];
+    window.open(whatsappLink(whatsapp, lines.join('\n')), '_blank', 'noopener');
+  };
+
+  /** A chat about this piece, without placing an order. */
+  const chatOnWhatsApp = () => {
+    const link = `${window.location.origin}${routes.products.detail(product.slug)}`;
+    window.open(whatsappLink(whatsapp, `Hi Not a Thread, I have a question about: ${product.name}\n${link}`), '_blank', 'noopener');
+  };
+
   const addToCart = async (data: FormData) => {
     if (!variant) return;
-    const answers = product.customisationFields.flatMap((field) => {
-      const value = String(data.get(field.key) ?? '').trim();
-      return value ? [[field.key, value] as const] : [];
-    });
+    const answers = readAnswers(data).map((answer) => [answer.key, answer.value] as const);
     if (!guest) {
       setBusy(true);
       setProblem(null);
@@ -144,15 +172,10 @@ export function ProductBuyBox({ product, audience = 'customer', saved = false }:
       {quoteOnly ? (
         <div className="flex flex-wrap gap-3">
           {guest ? (
-            <SignInPrompt
-              className={buttonClass()}
-              title="Sign in to ask for a quotation"
-              description="We send your quotation to your account, where you accept or reject it."
-              next={routes.customOrders.new()}
-            >
-              <Brush aria-hidden="true" className="size-4" />
-              Request a quotation
-            </SignInPrompt>
+            <button type="button" onClick={() => orderOnWhatsApp(null)} className={buttonClass()}>
+              <WhatsAppIcon className="size-5" />
+              Ask price on WhatsApp
+            </button>
           ) : (
             <ButtonLink href={routes.customOrders.new()}>
               <Brush aria-hidden="true" className="size-4" />
@@ -210,10 +233,30 @@ export function ProductBuyBox({ product, audience = 'customer', saved = false }:
 
           <div className="flex flex-wrap items-center gap-3">
             <QuantityStepper name={product.name} quantity={quantity} onChange={setQuantity} />
-            <button type="submit" disabled={!available || busy} className={`${buttonClass()} disabled:opacity-50`}>
+            {guest && (
+              <button
+                type="button"
+                disabled={!available}
+                onClick={(event) => orderOnWhatsApp(event.currentTarget.form)}
+                className={`${buttonClass()} disabled:opacity-50`}
+              >
+                <WhatsAppIcon className="size-5" />
+                Buy on WhatsApp
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={!available || busy}
+              className={`${buttonClass(guest ? 'outline' : undefined)} disabled:opacity-50`}
+            >
               <ShoppingBag aria-hidden="true" className="size-4" />
               Add to cart
             </button>
+            {guest && (
+              <button type="button" onClick={chatOnWhatsApp} className={buttonClass('outline')}>
+                Chat on WhatsApp
+              </button>
+            )}
             {wishlist}
           </div>
         </form>
@@ -224,3 +267,51 @@ export function ProductBuyBox({ product, audience = 'customer', saved = false }:
     </div>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 17 ---
+// import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
+
+// --- was at line 25 ---
+//  * Price, choices and buttons of one product. A visitor can fill a cart kept in the browser; saving and
+//  * quotations ask them to sign in.
+
+// --- was at line 28 ---
+// export function ProductBuyBox({ product, audience = 'customer', saved = false }: { product: Product; audience?: Audience; saved?: boolean }) {
+
+// --- was at line 44 ---
+//     ? 'Share your idea and we send a quotation to accept or reject.'
+
+// --- was at line 69 ---
+//   const wishlist = guest ? (
+//     <SignInPrompt
+//       className={buttonClass('outline')}
+//       title="Sign in to save pieces"
+//       description="Your wishlist is kept in your account."
+//       next={routes.account.wishlist()}
+//     >
+//       {heart}
+//     </SignInPrompt>
+//   ) : (
+
+// --- was at line 84 ---
+//   const addToCart = async (data: FormData) => {
+//     if (!variant) return;
+//     const answers = product.customisationFields.flatMap((field) => {
+
+// --- was at line 88 ---
+//       return value ? [[field.key, value] as const] : [];
+
+// --- was at line 147 ---
+//             <SignInPrompt
+//               className={buttonClass()}
+//               title="Sign in to ask for a quotation"
+//               description="We send your quotation to your account, where you accept or reject it."
+//               next={routes.customOrders.new()}
+//             >
+//               <Brush aria-hidden="true" className="size-4" />
+//               Request a quotation
+//             </SignInPrompt>
+
+// --- was at line 213 ---
+//             <button type="submit" disabled={!available || busy} className={`${buttonClass()} disabled:opacity-50`}>

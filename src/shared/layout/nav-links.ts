@@ -10,9 +10,9 @@ export interface NavLink {
 export const PUBLIC_NAV: NavLink[] = [
   { label: 'Shop', href: routes.products.list() },
   { label: 'Collections', href: routes.landingCollections() },
-  // Requests need an account, so a visitor signs in first.
-  { label: 'Custom order', href: routes.auth.loginThen(routes.customOrders.new()) },
-  { label: 'Bulk order', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
+  // Both open WhatsApp.
+  { label: 'Custom order', href: routes.customOrders.new() },
+  { label: 'Bulk order', href: routes.customOrders.newBulk() },
   { label: 'Contact', href: routes.contact() },
 ];
 
@@ -65,3 +65,9 @@ export const CUSTOMER_SHOP_NAV: NavLink[] = [
   { label: 'Bulk order', href: routes.customOrders.newBulk() },
   { label: 'Contact', href: routes.customerContact() },
 ];
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 13 ---
+//   // Requests need an account, so a visitor signs in first.
+//   { label: 'Custom order', href: routes.auth.loginThen(routes.customOrders.new()) },
+//   { label: 'Bulk order', href: routes.auth.loginThen(routes.customOrders.newBulk()) },

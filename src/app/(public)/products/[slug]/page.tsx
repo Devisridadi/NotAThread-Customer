@@ -40,6 +40,7 @@ export default async function ProductPage({ params }: Props) {
         subcategory={subcategories.find((item) => item.id === found.product.subcategoryId) ?? null}
         serviceAreas={settings.serviceAreas}
         audience="guest"
+        whatsapp={settings.whatsappE164}
       />
       <ProductReviews list={reviews} />
       <HomeProducts

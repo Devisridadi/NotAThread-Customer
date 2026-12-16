@@ -1,5 +1,5 @@
 import { routes } from '@nat/contracts/routes';
-import { ArrowRight, Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
+import { ArrowRight, Search, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { LandingMenu, LandingMobileMenu } from './landing-menu';
 import { LANDING_NAV, type LandingNavLink, type NavLink } from './nav-links';
@@ -10,11 +10,10 @@ const ICON_LINK = 'flex size-11 items-center justify-center rounded-full text-br
 /** The header of the landing page, as drawn in the approved mock-up. */
 export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) {
   const [home, ...rest] = LANDING_NAV;
-  // The wishlist and requests need an account, so a visitor signs in first.
-  const wishlist = routes.auth.loginThen(routes.account.wishlist());
+  // Both open WhatsApp.
   const custom = [
-    { label: 'Custom order', href: routes.auth.loginThen(routes.customOrders.new()) },
-    { label: 'Bulk order', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
+    { label: 'Custom order', href: routes.customOrders.new() },
+    { label: 'Bulk order', href: routes.customOrders.newBulk() },
   ];
   const mobileLinks: LandingNavLink[] = [
     home!,
@@ -22,8 +21,6 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
     ...rest,
     { label: 'Shop', href: routes.products.list() },
     ...custom,
-    { label: 'Wishlist', href: wishlist },
-    { label: 'Sign in', href: routes.auth.login() },
   ];
 
   return (
@@ -40,18 +37,8 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
         <Link href={routes.products.list()} aria-label="Search products" className={`${ICON_LINK} max-[22.5rem]:hidden xl:max-[90rem]:hidden`}>
           <Search aria-hidden="true" className="size-5" strokeWidth={1.5} />
         </Link>
-        <Link href={wishlist} aria-label="Wishlist" className={`${ICON_LINK} max-sm:hidden`}>
-          <Heart aria-hidden="true" className="size-5" strokeWidth={1.5} />
-        </Link>
         <Link href={routes.guestCart()} aria-label="Cart" className={ICON_LINK}>
           <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} />
-        </Link>
-        <Link
-          href={routes.auth.login()}
-          className="ml-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-text/50 px-3.5 text-sm font-medium text-text transition-colors hover:border-hero-peach hover:text-hero-peach xl:ml-2 xl:min-h-10 xl:px-4"
-        >
-          <UserRound aria-hidden="true" className="size-4 shrink-0 max-[90rem]:hidden" strokeWidth={1.6} />
-          Sign in
         </Link>
         <Link
           href={routes.products.list()}
@@ -65,3 +52,33 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
     </div>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 2 ---
+// import { ArrowRight, Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
+
+// --- was at line 13 ---
+//   // The wishlist and requests need an account, so a visitor signs in first.
+//   const wishlist = routes.auth.loginThen(routes.account.wishlist());
+
+// --- was at line 16 ---
+//     { label: 'Custom order', href: routes.auth.loginThen(routes.customOrders.new()) },
+//     { label: 'Bulk order', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
+
+// --- was at line 25 ---
+//     { label: 'Wishlist', href: wishlist },
+//     { label: 'Sign in', href: routes.auth.login() },
+
+// --- was at line 43 ---
+//         <Link href={wishlist} aria-label="Wishlist" className={`${ICON_LINK} max-sm:hidden`}>
+//           <Heart aria-hidden="true" className="size-5" strokeWidth={1.5} />
+//         </Link>
+
+// --- was at line 49 ---
+//         <Link
+//           href={routes.auth.login()}
+//           className="ml-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-text/50 px-3.5 text-sm font-medium text-text transition-colors hover:border-hero-peach hover:text-hero-peach xl:ml-2 xl:min-h-10 xl:px-4"
+//         >
+//           <UserRound aria-hidden="true" className="size-4 shrink-0 max-[90rem]:hidden" strokeWidth={1.6} />
+//           Sign in
+//         </Link>

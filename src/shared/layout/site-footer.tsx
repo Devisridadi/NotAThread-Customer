@@ -34,10 +34,10 @@ export function SiteFooter({ settings, collectionLinks }: { settings: SiteSettin
         </div>
         <FooterColumn title="Collections" links={collectionLinks} />
         <FooterColumn
-          title="Your account"
+          title="Order"
           links={[
-            { label: 'Sign in', href: routes.auth.login() },
-            { label: 'Create an account', href: routes.auth.register() },
+            { label: 'Custom order', href: routes.customOrders.new() },
+            { label: 'Bulk order', href: routes.customOrders.newBulk() },
             { label: 'Your cart', href: routes.guestCart() },
           ]}
         />
@@ -58,3 +58,11 @@ export function SiteFooter({ settings, collectionLinks }: { settings: SiteSettin
     </footer>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 37 ---
+//           title="Your account"
+
+// --- was at line 39 ---
+//             { label: 'Sign in', href: routes.auth.login() },
+//             { label: 'Create an account', href: routes.auth.register() },

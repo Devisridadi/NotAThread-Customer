@@ -2,7 +2,6 @@
 
 import type { Collection, Product, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
-import { routes } from '@nat/contracts/routes';
 import { Heart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,7 +12,6 @@ import { saveToWishlist } from '@/shared/lib/shop-api';
 import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { Notice } from '@/shared/ui/notice';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
-import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
 import { priceLabel, TYPE_LABELS } from '../public/product-card';
 import { shopRoutes, type Audience } from '../shop-routes';
 
@@ -138,17 +136,7 @@ function HomeProductCard({ product, collection, isNew, tone, eager, audience, on
           </span>
         )}
       </div>
-      {audience === 'guest' ? (
-        <SignInPrompt
-          className={HEART}
-          label={`Save ${product.name} to wishlist`}
-          title="Sign in to save pieces"
-          description="Your wishlist is kept in your account."
-          next={routes.account.wishlist()}
-        >
-          <HeartIcon />
-        </SignInPrompt>
-      ) : (
+      {audience === 'customer' && (
         <button type="button" onClick={onSave} aria-label={`Save ${product.name} to wishlist`} className={HEART}>
           <HeartIcon />
         </button>
@@ -166,3 +154,23 @@ function HomeProductCard({ product, collection, isNew, tone, eager, audience, on
     </div>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 5 ---
+// import { routes } from '@nat/contracts/routes';
+
+// --- was at line 16 ---
+// import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
+
+// --- was at line 141 ---
+//       {audience === 'guest' ? (
+//         <SignInPrompt
+//           className={HEART}
+//           label={`Save ${product.name} to wishlist`}
+//           title="Sign in to save pieces"
+//           description="Your wishlist is kept in your account."
+//           next={routes.account.wishlist()}
+//         >
+//           <HeartIcon />
+//         </SignInPrompt>
+//       ) : (

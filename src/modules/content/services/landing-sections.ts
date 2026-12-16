@@ -24,18 +24,18 @@ export const LANDING_FIXED: Pick<LandingContent, 'processPaths' | 'gallery' | 'o
       steps: [
         { title: 'Explore', body: 'Browse the collections and ready pieces.' },
         { title: 'Select', body: 'Choose the product you want.' },
-        { title: 'Order', body: 'Place your order from the cart.' },
+        { title: 'Order', body: 'Send your cart to us on WhatsApp.' },
         { title: 'Receive', body: 'Your handmade product is delivered to you.' },
       ],
     },
     {
       title: 'Made for you',
       steps: [
-        { title: 'Share your idea', body: 'Describe what you imagine.' },
-        { title: 'Submit details', body: 'Add photographs, size and colours.' },
+        { title: 'Share your idea', body: 'Tell us on WhatsApp what you imagine.' },
+        { title: 'Submit details', body: 'Send photographs, size and colours.' },
         { title: 'Get a quotation', body: 'We review it and send a price.' },
         { title: 'Confirm', body: 'Accept the quotation to order.' },
-        { title: 'Follow progress', body: 'See each stage in your account.' },
+        { title: 'Follow progress', body: 'We share updates on WhatsApp.' },
         { title: 'Receive', body: 'Your finished piece arrives.' },
       ],
     },
@@ -53,6 +53,20 @@ export const LANDING_FIXED: Pick<LandingContent, 'processPaths' | 'gallery' | 'o
   offerAccent: cutout('rug-biscuit', ''),
   bulk: {
     audiences: ['Wedding planners', 'Event organisers', 'Businesses', 'Gift buyers', 'Anyone ordering several custom pieces'],
-    cta: { label: 'Request a bulk quotation', href: routes.auth.loginThen(routes.customOrders.newBulk()) },
+    cta: { label: 'Request a bulk quotation', href: routes.customOrders.newBulk() },
   },
 };
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 27 ---
+//         { title: 'Order', body: 'Place your order from the cart.' },
+
+// --- was at line 34 ---
+//         { title: 'Share your idea', body: 'Describe what you imagine.' },
+//         { title: 'Submit details', body: 'Add photographs, size and colours.' },
+
+// --- was at line 38 ---
+//         { title: 'Follow progress', body: 'See each stage in your account.' },
+
+// --- was at line 56 ---
+//     cta: { label: 'Request a bulk quotation', href: routes.auth.loginThen(routes.customOrders.newBulk()) },

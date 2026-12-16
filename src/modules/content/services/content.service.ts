@@ -78,7 +78,7 @@ export async function getLandingContent(): Promise<LandingContent> {
     headings: saved.headings,
     customise: {
       steps: customise.steps.map((step) => ({ ...step, examples: step.examples.split(',').map((item) => item.trim()).filter(Boolean) })),
-      cta: { label: customise.ctaLabel, href: routes.auth.loginThen(routes.customOrders.new()) },
+      cta: { label: customise.ctaLabel, href: routes.customOrders.new() },
       images: [toFile(customise.pictures.tall), toFile(customise.pictures.round)],
       accent: toFile(customise.pictures.floating, ''),
     },
@@ -116,3 +116,7 @@ export async function getHomeHero(): Promise<HeroContent> {
     image: cutout('wedding-monogram', 'Tufted couple monogram with a floral border'),
   };
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 81 ---
+//       cta: { label: customise.ctaLabel, href: routes.auth.loginThen(routes.customOrders.new()) },

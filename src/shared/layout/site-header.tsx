@@ -1,5 +1,3 @@
-import { routes } from '@nat/contracts/routes';
-import { UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { Container } from '@/shared/ui/container';
 import { GuestCartLink } from './guest-cart-link';
@@ -13,8 +11,6 @@ const ICON_LINK = 'flex size-11 items-center justify-center rounded-full text-br
 
 /** `collectionLinks` fills the landing page's Collections menu; other layouts do not need it. */
 export function SiteHeader({ collectionLinks = [] }: { collectionLinks?: NavLink[] }) {
-  const mobileLinks = [...PUBLIC_NAV, { label: 'Sign in', href: routes.auth.login() }];
-
   const page = (
     <Container className="flex h-16 items-center justify-between gap-4">
       <Wordmark className="h-12" eager />
@@ -30,14 +26,27 @@ export function SiteHeader({ collectionLinks = [] }: { collectionLinks?: NavLink
         </ul>
       </nav>
       <div className="flex items-center gap-1">
-        <Link href={routes.auth.login()} aria-label="Sign in" className={`${ICON_LINK} max-lg:hidden`}>
-          <UserRound aria-hidden="true" className="size-5" />
-        </Link>
         <GuestCartLink className={ICON_LINK} />
-        <MobileNav links={mobileLinks} />
+        <MobileNav links={PUBLIC_NAV} />
       </div>
     </Container>
   );
 
   return <HeaderShell landing={<LandingBar collectionLinks={collectionLinks} />} page={page} />;
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 1 ---
+// import { routes } from '@nat/contracts/routes';
+// import { UserRound } from 'lucide-react';
+
+// --- was at line 16 ---
+//   const mobileLinks = [...PUBLIC_NAV, { label: 'Sign in', href: routes.auth.login() }];
+
+// --- was at line 33 ---
+//         <Link href={routes.auth.login()} aria-label="Sign in" className={`${ICON_LINK} max-lg:hidden`}>
+//           <UserRound aria-hidden="true" className="size-5" />
+//         </Link>
+
+// --- was at line 37 ---
+//         <MobileNav links={mobileLinks} />

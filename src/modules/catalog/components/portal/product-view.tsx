@@ -16,10 +16,11 @@ interface ProductViewProps {
   audience?: Audience;
   /** True when the signed-in customer already saved this piece. */
   saved?: boolean;
+  whatsapp?: string | null;
 }
 
 /** One product: its pictures, description, price and choices. Needs a `@container` parent. */
-export function ProductView({ product, collection, subcategory, serviceAreas, audience = 'customer', saved = false }: ProductViewProps) {
+export function ProductView({ product, collection, subcategory, serviceAreas, audience = 'customer', saved = false, whatsapp = null }: ProductViewProps) {
   const links = shopRoutes(audience);
 
   return (
@@ -69,7 +70,7 @@ export function ProductView({ product, collection, subcategory, serviceAreas, au
             <p className="mt-4 max-w-[65ch] text-text-muted">{product.description}</p>
           </div>
           <div className="rounded-3xl border border-border bg-surface p-5 sm:p-7">
-            <ProductBuyBox product={product} audience={audience} saved={saved} />
+            <ProductBuyBox product={product} audience={audience} saved={saved} whatsapp={whatsapp} />
           </div>
           {serviceAreas.length > 0 && (
             <p className="text-sm text-text-muted">Local delivery in {serviceAreas.join(' and ')}. We also deliver worldwide.</p>
@@ -79,3 +80,10 @@ export function ProductView({ product, collection, subcategory, serviceAreas, au
     </div>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 22 ---
+// export function ProductView({ product, collection, subcategory, serviceAreas, audience = 'customer', saved = false }: ProductViewProps) {
+
+// --- was at line 72 ---
+//             <ProductBuyBox product={product} audience={audience} saved={saved} />

@@ -15,8 +15,12 @@ export default async function ContactPage() {
 
   return (
     <Container className="@container py-8 sm:py-12">
-      <PageHeader title="Contact us" description="We are happy to help with your order or your idea. No account is needed." />
+      <PageHeader title="Contact us" description="We are happy to help with your order or your idea." />
       <ContactView settings={settings} defaults={{ name: '', email: '', mobile: '' }} />
     </Container>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 18 ---
+//       <PageHeader title="Contact us" description="We are happy to help with your order or your idea. No account is needed." />

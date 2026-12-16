@@ -8,7 +8,6 @@ import Link from 'next/link';
 import { isCutout } from '@/shared/lib/photos';
 import { ButtonLink, buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
 import { shopRoutes, type Audience } from '../shop-routes';
 import { HomeProductGrid } from './home-product-grid';
 import { PRICE_OPTIONS, Select, SORT_OPTIONS, sortProducts, inPriceRange, type Sort } from './shop-sorting';
@@ -80,22 +79,10 @@ export function CollectionBrowser({
           </h2>
           {collection.description && <p className="mt-1 max-w-xl text-text-muted">{collection.description}</p>}
         </div>
-        {audience === 'guest' ? (
-          <SignInPrompt
-            className={buttonClass()}
-            title="Sign in to request a piece"
-            description="We send your quotation to your account, where you accept or reject it."
-            next={routes.customOrders.new()}
-          >
-            <Brush aria-hidden="true" className="size-4" />
-            Request a custom piece
-          </SignInPrompt>
-        ) : (
-          <ButtonLink href={routes.customOrders.new()}>
-            <Brush aria-hidden="true" className="size-4" />
-            Request a custom piece
-          </ButtonLink>
-        )}
+        <ButtonLink href={routes.customOrders.new()}>
+          <Brush aria-hidden="true" className="size-4" />
+          Request a custom piece
+        </ButtonLink>
       </div>
 
       {subcategories.length > 0 && (
@@ -183,3 +170,25 @@ export function CollectionBrowser({
     </section>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 11 ---
+// import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
+
+// --- was at line 83 ---
+//         {audience === 'guest' ? (
+//           <SignInPrompt
+//             className={buttonClass()}
+//             title="Sign in to request a piece"
+//             description="We send your quotation to your account, where you accept or reject it."
+//             next={routes.customOrders.new()}
+//           >
+//             <Brush aria-hidden="true" className="size-4" />
+//             Request a custom piece
+//           </SignInPrompt>
+//         ) : (
+//           <ButtonLink href={routes.customOrders.new()}>
+//             <Brush aria-hidden="true" className="size-4" />
+//             Request a custom piece
+//           </ButtonLink>
+//         )}

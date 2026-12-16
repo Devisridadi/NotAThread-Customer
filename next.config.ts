@@ -24,6 +24,21 @@ const assetPattern = ASSET_BASE?.startsWith('http')
   ? [{ protocol: new URL(ASSET_BASE).protocol.replace(':', '') as 'http' | 'https', hostname: new URL(ASSET_BASE).hostname }]
   : [];
 
+// There are no customer accounts: orders are taken on WhatsApp. The account and sign-in pages stay in
+// the code, and these redirects keep them out of reach. Remove the redirects to bring them back.
+const NO_ACCOUNT_REDIRECTS = [
+  ['/login', '/'],
+  ['/register', '/'],
+  ['/forgot-password', '/'],
+  ['/reset-password', '/'],
+  ['/home/:path*', '/products'],
+  ['/cart', '/your-cart'],
+  ['/checkout', '/your-cart'],
+  ['/account/:path*', '/contact'],
+  ['/custom-orders/:path*', '/whatsapp/custom'],
+  ['/bulk-orders/:path*', '/whatsapp/bulk'],
+].map(([source, destination]) => ({ source: source!, destination: destination!, permanent: false }));
+
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
@@ -34,6 +49,9 @@ const nextConfig: NextConfig = {
       source,
       headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
     }));
+  },
+  async redirects() {
+    return NO_ACCOUNT_REDIRECTS;
   },
   async rewrites() {
     return API_URL ? [{ source: '/api/v1/:path*', destination: `${API_URL}/api/v1/:path*` }] : [];

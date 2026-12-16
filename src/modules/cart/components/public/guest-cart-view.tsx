@@ -7,13 +7,14 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { formatInr } from '@/shared/lib/format';
 import { guestLineKey, removeFromGuestCart, setGuestQuantity, useGuestCart } from '@/shared/lib/guest-cart';
+import { whatsappLink } from '@/shared/lib/whatsapp';
 import { buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Media } from '@/shared/ui/media';
 import { Notice } from '@/shared/ui/notice';
 import { QuantityStepper } from '@/shared/ui/quantity-stepper';
-import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
 import { SummaryList } from '@/shared/ui/summary-list';
+import { WhatsAppIcon } from '@/shared/ui/whatsapp-icon';
 
 /** What the cart needs to know about a product, passed in by the page. */
 export interface GuestCatalogueItem {
@@ -27,8 +28,8 @@ export interface GuestCatalogueItem {
   variants: { id: string; name: string; pricePaise: Paise; inStock: boolean }[];
 }
 
-/** The visitor's cart. The subtotal is for display: the server works out every amount charged. */
-export function GuestCartView({ catalogue }: { catalogue: GuestCatalogueItem[] }) {
+/** The visitor's cart, ordered on WhatsApp. The shop confirms the final total there. */
+export function GuestCartView({ catalogue, whatsapp }: { catalogue: GuestCatalogueItem[]; whatsapp: string | null }) {
   const entries = useGuestCart();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -42,6 +43,26 @@ export function GuestCartView({ catalogue }: { catalogue: GuestCatalogueItem[] }
   const available = lines.filter((line) => line.available);
   const subtotal = available.reduce((sum, line) => sum + (line.variant?.pricePaise ?? 0) * line.entry.quantity, 0);
   const count = available.reduce((sum, line) => sum + line.entry.quantity, 0);
+
+  /** The whole cart as one message, built when the button is pressed. */
+  const orderOnWhatsApp = () => {
+    const items = available.map(({ entry, product, variant }, index) =>
+      [
+        `${index + 1}. ${entry.quantity} × ${product!.name}${variant!.name ? ` (${variant!.name})` : ''}, ${formatInr(variant!.pricePaise * entry.quantity)}`,
+        ...Object.entries(entry.customisation ?? {}).map(([field, value]) => `   ${product!.questions[field] ?? field}: ${value}`),
+        `   ${window.location.origin}${routes.products.detail(product!.slug)}`,
+      ].join('\n'),
+    );
+    const message = ['Hi Not a Thread, I would like to order:', ...items, `Subtotal: ${formatInr(subtotal)}`].join('\n');
+    window.open(whatsappLink(whatsapp, message), '_blank', 'noopener');
+  };
+
+  /** A chat about the pieces in the cart, without placing an order. */
+  const chatOnWhatsApp = () => {
+    const names = lines.flatMap((line) => (line.product ? [`- ${line.product.name}`] : []));
+    const message = ['Hi Not a Thread, I have a question about these pieces:', ...names].join('\n');
+    window.open(whatsappLink(whatsapp, message), '_blank', 'noopener');
+  };
 
   return (
     <div className="space-y-4">
@@ -118,36 +139,65 @@ export function GuestCartView({ catalogue }: { catalogue: GuestCatalogueItem[] }
             <SummaryList
               rows={[
                 { label: 'Items', value: String(count) },
-                { label: 'Delivery', value: 'Shown at checkout' },
+                { label: 'Delivery', value: 'Told on WhatsApp' },
                 { label: 'Subtotal', value: formatInr(subtotal), total: true },
               ]}
             />
             {available.length < lines.length ? (
               <>
                 <button type="button" disabled className={`${buttonClass()} mt-5 w-full opacity-50`}>
-                  Go to checkout
+                  Buy on WhatsApp
                 </button>
-                <p className="mt-2 text-sm text-text-muted">Remove the unavailable item to check out.</p>
+                <p className="mt-2 text-sm text-text-muted">Remove the unavailable item to order.</p>
               </>
             ) : (
               <div className="mt-5 grid">
-                <SignInPrompt
-                  className={buttonClass()}
-                  title="Sign in to check out"
-                  description="An account lets you pay, follow your order and get delivery updates. Your cart stays on this device."
-                  next={routes.checkout()}
-                >
-                  Go to checkout
-                </SignInPrompt>
+                <button type="button" onClick={orderOnWhatsApp} className={buttonClass()}>
+                  <WhatsAppIcon className="size-5" />
+                  Buy on WhatsApp
+                </button>
               </div>
             )}
+            <button type="button" onClick={chatOnWhatsApp} className={`${buttonClass('outline')} mt-3 w-full`}>
+              Chat on WhatsApp
+            </button>
             <Link href={routes.products.list()} className={`${buttonClass('outline')} mt-3 w-full`}>
               Continue shopping
             </Link>
           </section>
         </div>
       )}
-      <Notice>Your cart is saved in this browser. It joins your account when you sign in.</Notice>
+      <Notice>Your cart is saved in this browser.</Notice>
     </div>
   );
 }
+
+// PHASE 2: code replaced by WhatsApp ordering, kept for when accounts and payments return.
+// --- was at line 15 ---
+// import { SignInPrompt } from '@/shared/ui/sign-in-prompt';
+
+// --- was at line 30 ---
+// /** The visitor's cart. The subtotal is for display: the server works out every amount charged. */
+// export function GuestCartView({ catalogue }: { catalogue: GuestCatalogueItem[] }) {
+
+// --- was at line 121 ---
+//                 { label: 'Delivery', value: 'Shown at checkout' },
+
+// --- was at line 128 ---
+//                   Go to checkout
+
+// --- was at line 130 ---
+//                 <p className="mt-2 text-sm text-text-muted">Remove the unavailable item to check out.</p>
+
+// --- was at line 134 ---
+//                 <SignInPrompt
+//                   className={buttonClass()}
+//                   title="Sign in to check out"
+//                   description="An account lets you pay, follow your order and get delivery updates. Your cart stays on this device."
+//                   next={routes.checkout()}
+//                 >
+//                   Go to checkout
+//                 </SignInPrompt>
+
+// --- was at line 150 ---
+//       <Notice>Your cart is saved in this browser. It joins your account when you sign in.</Notice>
