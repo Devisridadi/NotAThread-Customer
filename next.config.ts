@@ -42,6 +42,8 @@ const NO_ACCOUNT_REDIRECTS = [
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
+  // Lets a phone on the same Wi-Fi open the dev server (npm run dev). It has no effect on a built site.
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
   // 85 is for the large hero galaxy, which shows compression easily; 75 is the default elsewhere.
   images: { qualities: [75, 85], remotePatterns: assetPattern },
   async headers() {

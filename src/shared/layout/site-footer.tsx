@@ -1,6 +1,7 @@
 import type { SiteSettings } from '@nat/contracts/content/landing';
 import { routes } from '@nat/contracts/routes';
 import Link from 'next/link';
+import { whatsappLink } from '@/shared/lib/whatsapp';
 import { Container } from '@/shared/ui/container';
 import type { NavLink } from './nav-links';
 import { Wordmark } from './wordmark';
@@ -47,6 +48,11 @@ export function SiteFooter({ settings, collectionLinks }: { settings: SiteSettin
             { label: 'Contact', href: routes.contact() },
             { label: 'Privacy', href: routes.privacy() },
             { label: 'Terms', href: routes.terms() },
+            // Each of these appears once its detail is saved in the admin settings.
+            ...(settings.whatsappE164 ? [{ label: 'WhatsApp us', href: whatsappLink(settings.whatsappE164, 'Hi Not a Thread, ') }] : []),
+            ...(settings.phoneE164 ? [{ label: 'Call us', href: `tel:${settings.phoneE164}` }] : []),
+            ...(settings.email ? [{ label: 'Email us', href: `mailto:${settings.email}` }] : []),
+            ...(settings.instagramUrl ? [{ label: 'Instagram', href: settings.instagramUrl }] : []),
           ]}
         />
       </Container>
