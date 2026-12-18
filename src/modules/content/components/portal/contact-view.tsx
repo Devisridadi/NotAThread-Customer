@@ -20,8 +20,8 @@ export function ContactView({ settings, defaults }: { settings: SiteSettings; de
 
   return (
     <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <Panel title="Send us a message" description="Ask about an order, a piece or an idea of your own.">
-        <ContactForm defaults={defaults} />
+      <Panel title="Send us a message" description="Ask about an order, a piece or an idea of your own. Your message opens in WhatsApp.">
+        <ContactForm defaults={defaults} whatsapp={settings.whatsappE164} />
       </Panel>
       <Panel title="Reach us">
         <dl className="divide-y divide-border border-y border-border">
