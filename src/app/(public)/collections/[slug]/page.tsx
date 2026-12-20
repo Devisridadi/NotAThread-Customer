@@ -29,7 +29,7 @@ export default async function CollectionPage({ params }: Props) {
         {...found}
         collections={collections}
         hrefFor={routes.collections.detail}
-        back={{ href: routes.landingCollections(), label: 'All collections' }}
+        back={{ href: routes.products.list(), label: 'All collections' }}
       />
     </Container>
   );

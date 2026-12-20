@@ -9,7 +9,8 @@ export interface NavLink {
 
 export const PUBLIC_NAV: NavLink[] = [
   { label: 'Shop', href: routes.products.list() },
-  { label: 'Collections', href: routes.landingCollections() },
+  // On wide screens this becomes a menu of the collections (site-header.tsx); on phones it opens the shop.
+  { label: 'Collections', href: routes.products.list() },
   // Both open WhatsApp.
   { label: 'Custom order', href: routes.customOrders.new() },
   { label: 'Bulk order', href: routes.customOrders.newBulk() },

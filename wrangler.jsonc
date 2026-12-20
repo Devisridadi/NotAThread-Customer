@@ -3,6 +3,10 @@
   "name": "notathread-web",
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["nodejs_compat"],
+  // The backend address is not secret, so it lives here and is kept by every deploy.
+  "vars": { "API_INTERNAL_URL": "https://notathread-backend.onrender.com" },
+  // Keep the settings added in the Cloudflare dashboard (ALLOW_INDEXING, NEXT_PUBLIC_SITE_URL) on every deploy.
+  "keep_vars": true,
   "main": "worker/index.js",
   "assets": {
     "directory": "dist/client",
