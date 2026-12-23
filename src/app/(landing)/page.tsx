@@ -3,7 +3,6 @@ import { CollectionGrid, FeaturedProducts, getCollections, getFeaturedProducts, 
 import {
   getLandingContent,
   getLandingSaved,
-  getSiteSettings,
   HeroSection,
   OffersSection,
   OrderWaysSection,
@@ -19,10 +18,9 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 export const viewport: Viewport = { themeColor: '#18171c' };
 
 export default async function LandingPage() {
-  const [content, picks, settings, allCollections, featured, reviews] = await Promise.all([
+  const [content, picks, allCollections, featured, reviews] = await Promise.all([
     getLandingContent(),
     getLandingSaved(),
-    getSiteSettings(),
     getCollections(),
     getFeaturedProducts(),
     getFeaturedReviews(),
@@ -54,7 +52,6 @@ export default async function LandingPage() {
           bulk={content.bulk}
           bulkHeading={headings.bulk}
           pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)}
-          settings={settings}
         />
       </FlightStop>
       <FlightStop side="right">

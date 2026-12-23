@@ -1,12 +1,12 @@
-import type { BulkContent, CustomiseContent, SectionHeading as Heading, SiteSettings } from '@nat/contracts/content/landing';
+import type { BulkContent, CustomiseContent, SectionHeading as Heading } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { whatsappLink } from '@/shared/lib/whatsapp';
 import { BrandStar } from '@/shared/ui/brand-star';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { BUTTON_SAND, GLASS_PANEL, PANEL_STAR, SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
-import { WhatsAppIcon } from '@/shared/ui/whatsapp-icon';
 
 const BULK_STEPS = ['Tell us the occasion, quantity and date', 'We send you a bulk price', 'Accept it, and we start making'];
 
@@ -39,15 +39,16 @@ interface WayProps {
   heading: Heading;
   pictures: ReactNode;
   question: string;
-  /** Each choice opens WhatsApp with the message already written. */
+  /** Each choice opens the order form with that answer picked. */
   choices: string[];
-  choiceHref: (choice: string) => string;
   steps: string[];
-  cta: { label: string; href: string };
+  /** The order form. Linked directly: the older order addresses redirect there and drop the choice. */
+  form: string;
+  buttonLabel: string;
 }
 
 /** One way to order. Its rows line up with the card beside it (subgrid), so both read across. */
-function Way({ id, heading, pictures, question, choices, choiceHref, steps, cta }: WayProps) {
+function Way({ id, heading, pictures, question, choices, steps, form, buttonLabel }: WayProps) {
   return (
     <article
       id={id}
@@ -72,12 +73,13 @@ function Way({ id, heading, pictures, question, choices, choiceHref, steps, cta 
         <ul aria-labelledby={`${id}-choices`} className="mt-3 flex flex-wrap gap-2">
           {choices.map((choice) => (
             <li key={choice}>
-              <a
-                href={choiceHref(choice)}
+              <Link
+                href={`${form}?for=${encodeURIComponent(choice)}`}
+                prefetch={false}
                 className="inline-flex min-h-11 items-center rounded-full border border-hero-sand/40 px-4 text-sm transition-colors hover:border-hero-peach hover:bg-hero-plum/55 hover:text-hero-peach"
               >
                 {choice}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -96,10 +98,10 @@ function Way({ id, heading, pictures, question, choices, choiceHref, steps, cta 
           </li>
         ))}
       </ol>
-      <a href={cta.href} className={`${BUTTON_SAND} w-full self-end`}>
-        <WhatsAppIcon className="size-5" />
-        {cta.label}
-      </a>
+      <Link href={form} className={`${BUTTON_SAND} w-full self-end`}>
+        {buttonLabel}
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
     </article>
   );
 }
@@ -111,12 +113,10 @@ interface OrderWaysSectionProps {
   bulkHeading: Heading;
   /** Transparent cut-outs of the studio's pieces, for the bulk card. */
   pieces: FileRef[];
-  settings: SiteSettings;
 }
 
-/** Custom and bulk orders side by side; on phones one below the other. Both go to WhatsApp. */
-export function OrderWaysSection({ custom, customHeading, bulk, bulkHeading, pieces, settings }: OrderWaysSectionProps) {
-  const chat = (message: string) => whatsappLink(settings.whatsappE164, message);
+/** Custom and bulk orders side by side; on phones one below the other. Both lead to the order form. */
+export function OrderWaysSection({ custom, customHeading, bulk, bulkHeading, pieces }: OrderWaysSectionProps) {
   return (
     <section id="custom" aria-label="Custom and bulk orders" className={`relative overflow-clip ${SECTION_SPACE}`}>
       <div className={`grid gap-8 md:grid-cols-2 md:gap-x-6 md:gap-y-0 lg:gap-x-10 ${SHELL}`}>
@@ -126,9 +126,9 @@ export function OrderWaysSection({ custom, customHeading, bulk, bulkHeading, pie
           pictures={<CustomPictures images={custom.images} accent={custom.accent} />}
           question="What shall we make? Tap one to start"
           choices={custom.steps[0]?.examples ?? []}
-          choiceHref={(choice) => chat(`Hi Not a Thread, I would like to order a custom piece.\nWhat to make: ${choice}\nSize and colours:\nNeeded by:`)}
           steps={custom.steps.map((step) => step.label)}
-          cta={{ label: custom.cta.label, href: chat('Hi Not a Thread, I would like to order a custom piece.\nWhat to make:\nSize and colours:\nNeeded by:') }}
+          form="/whatsapp/custom"
+          buttonLabel={custom.cta.label}
         />
         <Way
           id="bulk"
@@ -136,9 +136,9 @@ export function OrderWaysSection({ custom, customHeading, bulk, bulkHeading, pie
           pictures={<BulkPictures pieces={pieces} />}
           question="Who is ordering? Tap one to start"
           choices={bulk.audiences}
-          choiceHref={(choice) => chat(`Hi Not a Thread, I would like to place a bulk order (${choice}).\nPieces:\nQuantity:\nNeeded by:`)}
           steps={BULK_STEPS}
-          cta={{ label: bulk.cta.label, href: chat('Hi Not a Thread, I would like to place a bulk order.\nPieces:\nQuantity:\nNeeded by:') }}
+          form="/whatsapp/bulk"
+          buttonLabel={bulk.cta.label}
         />
       </div>
     </section>

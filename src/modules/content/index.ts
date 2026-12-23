@@ -5,6 +5,7 @@ export { HomeOffers } from './components/portal/home-offers';
 export { HomePromo } from './components/portal/home-promo';
 export { HomeShortcuts } from './components/portal/home-shortcuts';
 export { getHomePromo, getHomeShortcuts } from './services/home.service';
+export { IdeaForm } from './components/public/idea-form';
 export { OrderWaysSection } from './components/public/order-ways-section';
 export { GallerySection } from './components/public/gallery-section';
 export { OffersSection } from './components/public/offers-section';

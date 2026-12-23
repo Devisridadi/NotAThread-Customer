@@ -11,7 +11,7 @@ const FRESH_MS = 60_000;
 const PAGE_KEEP = 12 * 60 * 60;
 const PICTURE_KEEP = 30 * 24 * 60 * 60;
 
-const PAGES = [/^\/$/, /^\/products(\/[^/]+)?$/, /^\/collections\/[^/]+$/, /^\/(contact|privacy|terms)$/];
+const PAGES = [/^\/$/, /^\/products(\/[^/]+)?$/, /^\/collections\/[^/]+$/, /^\/(contact|privacy|terms)$/, /^\/whatsapp\/(custom|bulk)$/];
 /** Added to links by social apps and adverts. They change nothing on the page. */
 const TRACKING = /^(utm_.*|fbclid|gclid|gbraid|wbraid|igsh|igshid|mc_eid|ref|t)$/;
 /** What the app's own page requests differ by. All of it is part of the key, so answers never mix. */
@@ -39,6 +39,8 @@ export function pageAddress(request) {
   const url = new URL(request.url);
   if (!PAGES.some((page) => page.test(url.pathname))) return null;
   for (const name of [...url.searchParams.keys()]) if (TRACKING.test(name)) url.searchParams.delete(name);
+  // The order form reads its choice in the browser, so one copy serves every choice.
+  if (url.pathname.startsWith('/whatsapp/')) url.searchParams.delete('for');
   return url;
 }
 
