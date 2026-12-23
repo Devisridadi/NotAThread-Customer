@@ -2,7 +2,6 @@
 
 import type { HeroScenery } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
-import { Pause, Play } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SPACE_TOP } from '@/shared/ui/theme';
@@ -37,7 +36,7 @@ function whenIdle(task: () => void): () => void {
   return () => clearTimeout(id);
 }
 
-/** The hero shell. Owns measuring, scroll exit, pausing and the choice between 3D and still. */
+/** The hero shell. Owns measuring, scroll exit, resting while hidden and the choice between 3D and still. */
 export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, children }: HeroStageProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const scrollRef = useRef(0);
@@ -46,7 +45,6 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
   const [mode, setMode] = useState<Mode>('pending');
   const [tier, setTier] = useState<Tier>('lite');
   const [ready, setReady] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
 
@@ -191,7 +189,7 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
                 horizon={horizon}
                 scrollRef={scrollRef}
                 tier={tier}
-                running={!paused && onScreen && tabVisible && ready}
+                running={onScreen && tabVisible && ready}
                 onReady={markReady}
                 onError={fail}
               />
@@ -206,17 +204,6 @@ export function HeroStage({ labelledBy, orbiters, scenery, horizon, backdrop, ch
       </div>
 
       {children}
-
-      {mode === 'scene' && ready && (
-        <button
-          type="button"
-          onClick={() => setPaused((value) => !value)}
-          aria-label={paused ? 'Play background animation' : 'Pause background animation'}
-          className="absolute right-3 top-[4.5rem] z-20 lg:bottom-4 lg:left-4 lg:right-auto lg:top-auto flex size-11 items-center justify-center rounded-full border border-hero-lavender/45 bg-hero-black/55 text-hero-sand hover:border-hero-peach hover:text-hero-peach"
-        >
-          {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
-        </button>
-      )}
     </section>
   );
 }

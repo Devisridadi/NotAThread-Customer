@@ -1,7 +1,7 @@
 import { routes } from '@nat/contracts/routes';
 import type { ReactNode } from 'react';
 import { getCollections } from '@/modules/catalog';
-import { getSiteSettings } from '@/modules/content';
+import { getLandingSaved, getSiteSettings } from '@/modules/content';
 import { LandingFooter } from '@/shared/layout/landing-footer';
 import { SiteHeader } from '@/shared/layout/site-header';
 import { DeepSpace } from '@/shared/ui/deep-space';
@@ -10,7 +10,7 @@ import { SmoothScroll } from '@/shared/ui/smooth-scroll';
 
 /** The landing page has its own frame, so its galaxy theme does not reach other pages. */
 export default async function LandingLayout({ children }: { children: ReactNode }) {
-  const [settings, collections] = await Promise.all([getSiteSettings(), getCollections()]);
+  const [settings, collections, { headings }] = await Promise.all([getSiteSettings(), getCollections(), getLandingSaved()]);
   const collectionLinks = collections.map((item) => ({ label: item.name, href: routes.collections.detail(item.slug) }));
 
   return (
@@ -23,7 +23,7 @@ export default async function LandingLayout({ children }: { children: ReactNode 
       <DeepSpace className="top-[max(100svh,30rem)]" />
       <SiteHeader collectionLinks={collectionLinks} />
       <main id="main">{children}</main>
-      <LandingFooter settings={settings} collectionLinks={collectionLinks} />
+      <LandingFooter settings={settings} heading={headings.contact} />
       <HashScroll />
       <SmoothScroll />
     </div>

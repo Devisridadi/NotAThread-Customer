@@ -60,10 +60,8 @@ async function allProducts(params: Record<string, string | number | undefined> =
 }
 
 export async function getFeaturedProducts(): Promise<Product[]> {
-  const search = { featured: 'true', sort: 'featured' };
-  if (!(await searchProducts(search)).reachable) return BUILT_IN_FEATURED;
-  const found = await allProducts(search);
-  return found.length > 0 ? found : BUILT_IN_FEATURED;
+  const { items } = await searchProducts({ featured: 'true', sort: 'featured', pageSize: MAX_PAGE });
+  return items.length > 0 ? items : BUILT_IN_FEATURED;
 }
 
 /** Every published product, featured pieces first. */
@@ -73,6 +71,8 @@ export async function getProducts(): Promise<Product[]> {
 
 export interface ProductSearch {
   q?: string;
+  /** "true" for the pieces the admin features. */
+  featured?: string;
   collection?: string;
   subcategory?: string;
   type?: string;

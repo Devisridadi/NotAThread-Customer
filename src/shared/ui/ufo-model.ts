@@ -16,6 +16,7 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { breathe } from './breathe';
 
 /*
  * The flying saucer over the collections, drawn into one small canvas.
@@ -43,6 +44,7 @@ export async function createUfo(canvas: HTMLCanvasElement): Promise<UfoView> {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.3;
 
+  await breathe();
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   const room = new RoomEnvironment();
@@ -50,6 +52,7 @@ export async function createUfo(canvas: HTMLCanvasElement): Promise<UfoView> {
   scene.environmentIntensity = 1.15;
   room.dispose();
   pmrem.dispose();
+  await breathe();
   // the page's colours: peach from above, lavender rim behind, plum below
   scene.add(new HemisphereLight(0xe8dfd1, 0x30243f, 1));
   scene.add(new AmbientLight(0xffffff, 0.3));
@@ -75,8 +78,9 @@ export async function createUfo(canvas: HTMLCanvasElement): Promise<UfoView> {
   camera.position.set(0, 0.42, 1.45);
   camera.lookAt(0, 0, 0);
 
-  // compile the shaders now rather than on the first visible frame
-  renderer.compile(scene, camera);
+  // the graphics card compiles the shaders in the background, before the first visible frame
+  await renderer.compileAsync(scene, camera);
+  await breathe();
 
   return {
     resize: (width, height) => {

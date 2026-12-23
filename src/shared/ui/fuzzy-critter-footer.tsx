@@ -8,10 +8,29 @@
  */
 
 import * as React from "react"
-import * as THREE from "three"
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
-import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js"
-import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js"
+import type * as THREE from "three"
+import type { RoundedBoxGeometry as RoundedBox } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
+
+// The 3D engine is large and only this far down the page, so it loads when the footer is near.
+let three: typeof THREE
+let RoundedBoxGeometry: typeof RoundedBox
+let MeshSurfaceSampler: typeof SurfaceSampler
+let mergeVertices: typeof MergeVertices
+async function loadThree() {
+  const [engine, box, sampler, utils] = await Promise.all([
+    import("three"),
+    import("three/examples/jsm/geometries/RoundedBoxGeometry.js"),
+    import("three/examples/jsm/math/MeshSurfaceSampler.js"),
+    import("three/examples/jsm/utils/BufferGeometryUtils.js"),
+  ])
+  three = engine
+  RoundedBoxGeometry = box.RoundedBoxGeometry
+  MeshSurfaceSampler = sampler.MeshSurfaceSampler
+  mergeVertices = utils.mergeVertices
+}
+import { breathe } from "./breathe"
+import type { MeshSurfaceSampler as SurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js"
+import type { mergeVertices as MergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 
 export type CritterShape = "cloud" | "flower" | "cube" | "triangle" | "bean" | "puff" | "star" | "planet"
 export type CritterEyes = "pills" | "short" | "dashes" | "big"
@@ -36,6 +55,8 @@ export type FuzzyCritterFooterProps = {
   logo?: { src: string; alt: string; width: number; height: number }
   /** Share of the footer width the wordmark fills (0.3–0.97) */
   wordmarkWidth?: number
+  /** Replaces the brand, tagline and link columns with other content */
+  top?: React.ReactNode
   /** Logo or name over the tagline */
   brand?: React.ReactNode
   tagline?: React.ReactNode
@@ -97,8 +118,8 @@ const CSS =
   ".fcf-again{margin:0;padding:0;min-height:30px;border:0;background:none;font:inherit;line-height:inherit;color:var(--fcf-accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--fcf-accent) 40%,transparent);transition:text-decoration-color .2s ease}" +
   ".fcf-again:hover{text-decoration-color:currentColor}" +
   ".fcf-word{position:relative;z-index:1;display:block;left:50%;width:max-content;margin:clamp(20px,2.5vw,36px) 0 0;padding:0 .04em .06em 0;transform:translateX(-50%);font-family:var(--font-display,Georgia,serif);font-size:12vw;font-weight:500;letter-spacing:-.02em;line-height:.9;white-space:nowrap;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 0 28px color-mix(in srgb,var(--fcf-lav) 45%,transparent))}" +
-  ".fcf-logo{display:block;width:clamp(220px,32vw,470px);height:auto;margin:0 auto 4px;transform-origin:50% 100%;-webkit-user-drag:none;user-select:none}" +
-  "@media (max-width:640px){.fcf-logo{width:min(82vw,360px)}}" +
+  ".fcf-logo{display:block;width:clamp(200px,22vw,300px);height:auto;margin:0 auto clamp(52px,7vw,96px);transform-origin:50% 100%;-webkit-user-drag:none;user-select:none}" +
+  "@media (max-width:640px){.fcf-logo{width:min(48vw,200px);margin-bottom:50px}.fcf-word{margin-top:12px}}" +
   ".fcf-ch{display:inline-block;transform-origin:50% 0;color:transparent;background:linear-gradient(180deg,var(--fcf-fg) 10%,var(--fcf-accent) 55%,var(--fcf-lav) 100%);-webkit-background-clip:text;background-clip:text}" +
   ".fcf-stage{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease}" +
   ".fcf-stage.fcf-ready{opacity:1}" +
@@ -327,12 +348,12 @@ const hash = (n: number) => {
 /** Darken toward black by k, in display (sRGB) terms */
 function darker(hex: string, k: number) {
   const s = { r: 0, g: 0, b: 0 }
-  new THREE.Color(hex).getRGB(s, THREE.SRGBColorSpace)
-  return new THREE.Color().setRGB(s.r * (1 - k), s.g * (1 - k), s.b * (1 - k), THREE.SRGBColorSpace)
+  new three.Color(hex).getRGB(s, three.SRGBColorSpace)
+  return new three.Color().setRGB(s.r * (1 - k), s.g * (1 - k), s.b * (1 - k), three.SRGBColorSpace)
 }
 
 function puffUp(outline: THREE.Shape) {
-  const g = new THREE.ExtrudeGeometry(outline, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.1, bevelSegments: 6, curveSegments: 24 })
+  const g = new three.ExtrudeGeometry(outline, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.1, bevelSegments: 3, curveSegments: 12 })
   g.center()
   return smooth(g)
 }
@@ -347,7 +368,7 @@ function smooth(g: THREE.BufferGeometry) {
 }
 
 function polar(radius: (t: number) => number, sx = 1, sy = 1, steps = 180) {
-  const s = new THREE.Shape()
+  const s = new three.Shape()
   for (let k = 0; k <= steps; k++) {
     const t = (k / steps) * Math.PI * 2
     const r = radius(t)
@@ -359,10 +380,10 @@ function polar(radius: (t: number) => number, sx = 1, sy = 1, steps = 180) {
 }
 
 function bodyGeometry(shape: CritterShape): THREE.BufferGeometry {
-  if (shape === "planet") return new THREE.SphereGeometry(0.5, 48, 32)
+  if (shape === "planet") return new three.SphereGeometry(0.5, 48, 32)
   if (shape === "star") {
     // five fat points; the bevel rounds the tips
-    const s = new THREE.Shape()
+    const s = new three.Shape()
     for (let k = 0; k < 10; k++) {
       const t = (k / 10) * Math.PI * 2 + Math.PI / 2, r = k % 2 ? 0.33 : 0.66
       if (k) s.lineTo(Math.cos(t) * r, Math.sin(t) * r)
@@ -375,7 +396,7 @@ function bodyGeometry(shape: CritterShape): THREE.BufferGeometry {
   if (shape === "cloud") return puffUp(polar((t) => 0.5 + 0.055 * Math.cos(5 * t + 0.6) + 0.03 * Math.cos(3 * t + 1.4)))
   if (shape === "flower") return puffUp(polar((t) => 0.47 + 0.15 * Math.cos(5 * t)))
   if (shape === "puff") {
-    const s = new THREE.Shape()
+    const s = new three.Shape()
     for (let k = 0; k <= 200; k++) {
       const t = (k / 200) * Math.PI * 2
       const top = Math.min(1, Math.max(0, Math.sin(t) * 1.6)) // bumps only along the top
@@ -387,7 +408,7 @@ function bodyGeometry(shape: CritterShape): THREE.BufferGeometry {
     return puffUp(s)
   }
   if (shape === "bean") {
-    const s = new THREE.Shape(), half = 0.64, rad = 0.36
+    const s = new three.Shape(), half = 0.64, rad = 0.36
     s.moveTo(-half + rad, -rad)
     s.lineTo(half - rad, -rad * 0.92)
     s.absarc(half - rad, 0, rad * 0.97, -Math.PI / 2, Math.PI / 2, false)
@@ -396,7 +417,7 @@ function bodyGeometry(shape: CritterShape): THREE.BufferGeometry {
     return puffUp(s)
   }
   // rounded triangle: each corner replaced by a quadratic through the vertex
-  const pts: [number, number][] = [[0, 0.6], [-0.66, -0.46], [0.66, -0.46]], cut = 0.16, s = new THREE.Shape()
+  const pts: [number, number][] = [[0, 0.6], [-0.66, -0.46], [0.66, -0.46]], cut = 0.16, s = new three.Shape()
   pts.forEach((p, k) => {
     const prev = pts[(k + 2) % 3]!, next = pts[(k + 1) % 3]!
     const lp = Math.hypot(prev[0] - p[0], prev[1] - p[1]), ln = Math.hypot(next[0] - p[0], next[1] - p[1])
@@ -412,7 +433,7 @@ function bodyGeometry(shape: CritterShape): THREE.BufferGeometry {
 
 /** Half the on-screen width of a body turned by its resting tilt and yaw */
 function halfWidth(geo: THREE.BufferGeometry, tilt: number, yaw: number) {
-  const pos = geo.getAttribute("position"), v = new THREE.Vector3(), turn = new THREE.Euler(tilt, yaw, 0)
+  const pos = geo.getAttribute("position"), v = new three.Vector3(), turn = new three.Euler(tilt, yaw, 0)
   let m = 0
   for (let k = 0; k < pos.count; k++) m = Math.max(m, Math.abs(v.fromBufferAttribute(pos, k).applyEuler(turn).x))
   return m
@@ -468,6 +489,7 @@ function LinkItem({ link, className = "fcf-link" }: { link: FooterLink; classNam
 export default function FuzzyCritterFooter({
   wordmark = "Not a Thread",
   logo,
+  top,
   wordmarkWidth = 0.6,
   brand,
   tagline,
@@ -504,19 +526,21 @@ export default function FuzzyCritterFooter({
   React.useEffect(() => {
     const root = rootRef.current, stage = stageRef.current
     if (!root || !stage) return
+    const start = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const phone = window.matchMedia("(pointer: coarse)").matches
     let gl: THREE.WebGLRenderer
     try {
-      gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" })
+      gl = new three.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" })
     } catch {
       return // no WebGL: the footer still works, just without its residents
     }
-    gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+    gl.setPixelRatio(Math.min(phone ? 1.5 : 2, window.devicePixelRatio || 1))
     gl.setClearColor(0x000000, 0)
     gl.domElement.className = "fcf-canvas"
     stage.appendChild(gl.domElement)
-    const scene = new THREE.Scene()
-    const cam = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000)
+    const scene = new three.Scene()
+    const cam = new three.OrthographicCamera(0, 1, 1, 0, -2000, 2000)
     cam.position.z = 1000
     const world: World = { w: 1, h: 1, floor: 10, gravity, bounce }
     let unit = 100
@@ -545,7 +569,7 @@ export default function FuzzyCritterFooter({
 
     const clock = { value: 0 }
     const windU = { value: reduced ? 0 : wind }
-    const sun = { value: new THREE.Vector3(0.4, 1, 0.8) }
+    const sun = { value: new three.Vector3(0.4, 1, 0.8) }
     // on a night sky a dark shadow vanishes, so each creature sits on a soft lavender glow instead
     const blob = (() => {
       const c = document.createElement("canvas")
@@ -559,13 +583,15 @@ export default function FuzzyCritterFooter({
         x.fillStyle = g
         x.fillRect(0, 0, 64, 64)
       }
-      return new THREE.CanvasTexture(c)
+      return new three.CanvasTexture(c)
     })()
     const card = strandCard()
-    const white = new THREE.MeshBasicMaterial({ color: 0xfaf5ee })
+    const white = new three.MeshBasicMaterial({ color: 0xfaf5ee })
     const strands = Math.round(10000 * Math.max(0.2, density) * (world.w < 640 ? 0.6 : 1))
 
     const bodies: Body[] = []
+    // The fur of each creature, grown one creature at a time so the page never freezes
+    const furs: (() => void)[] = []
     const rigs: Rig[] = critters.map((spec, i) => {
       const k = Math.max(0.5, Math.min(1.8, spec.size ?? 1))
       const geo = bodyGeometry(spec.shape)
@@ -573,15 +599,16 @@ export default function FuzzyCritterFooter({
       const front = geo.boundingBox ? geo.boundingBox.max.z : 0.3
       const yaw = -0.22 + hash(i * 3.3) * 0.3
       const reach = Math.max(halfWidth(geo, 0.16, yaw) + 0.24, spec.shape === "planet" ? 0.86 : 0) // on-screen half-width, fur (or the planet ring) included
-      const core = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(spec.colors[0]) }))
+      const core = new three.Mesh(geo, new three.MeshBasicMaterial({ color: new three.Color(spec.colors[0]) }))
       const [er, el, tilt, gap] = EYES[spec.eyes]
       const eyeY = EYE_LINE[spec.shape]
       const clear = er + el / 2 + 0.09
 
       // fur roots sampled over the body; strands near the eyes are trimmed so the eyes sit in a dip
-      const sampler = new MeshSurfaceSampler(core).build()
       const roots = new Float32Array(strands * 3), nrms = new Float32Array(strands * 3), hair = new Float32Array(strands * 4)
-      const p = new THREE.Vector3(), n = new THREE.Vector3()
+      furs.push(() => {
+      const sampler = new MeshSurfaceSampler(core).build()
+      const p = new three.Vector3(), n = new three.Vector3()
       for (let s = 0; s < strands; s++) {
         const seed = s * 7.13 + i * 97
         sampler.sample(p, n)
@@ -596,35 +623,36 @@ export default function FuzzyCritterFooter({
         nrms.set([n.x, n.y, n.z], s * 3)
         hair.set([hash(seed + 5.3) * Math.PI * 2, len, bend, hash(seed + 9.2)], s * 4)
       }
-      const fg = new THREE.InstancedBufferGeometry()
-      fg.setAttribute("position", new THREE.Float32BufferAttribute(card.pos, 3))
+      })
+      const fg = new three.InstancedBufferGeometry()
+      fg.setAttribute("position", new three.Float32BufferAttribute(card.pos, 3))
       fg.setIndex(card.idx)
-      fg.setAttribute("aRoot", new THREE.InstancedBufferAttribute(roots, 3))
-      fg.setAttribute("aNrm", new THREE.InstancedBufferAttribute(nrms, 3))
-      fg.setAttribute("aHair", new THREE.InstancedBufferAttribute(hair, 4))
+      fg.setAttribute("aRoot", new three.InstancedBufferAttribute(roots, 3))
+      fg.setAttribute("aNrm", new three.InstancedBufferAttribute(nrms, 3))
+      fg.setAttribute("aHair", new three.InstancedBufferAttribute(hair, 4))
       fg.instanceCount = strands
-      const u = { uJolt: { value: 0 }, uStroke: { value: 0 }, uHand: { value: new THREE.Vector3(9, 9, 9) } }
+      const u = { uJolt: { value: 0 }, uStroke: { value: 0 }, uHand: { value: new three.Vector3(9, 9, 9) } }
       // ShaderMaterial skips the output transform, so hand it display-space colours
       const disp = (c: THREE.Color) => c.clone().convertLinearToSRGB()
-      const fur = new THREE.Mesh(
+      const fur = new three.Mesh(
         fg,
-        new THREE.ShaderMaterial({
+        new three.ShaderMaterial({
           vertexShader: FUR_VERT,
           fragmentShader: FUR_FRAG,
-          side: THREE.DoubleSide,
-          uniforms: { uTime: clock, uWind: windU, uSun: sun, uRoot: { value: disp(darker(spec.colors[0], 0.2)) }, uMid: { value: disp(new THREE.Color(spec.colors[0])) }, uTip: { value: disp(new THREE.Color(spec.colors[1])) }, ...u },
+          side: three.DoubleSide,
+          uniforms: { uTime: clock, uWind: windU, uSun: sun, uRoot: { value: disp(darker(spec.colors[0], 0.2)) }, uMid: { value: disp(new three.Color(spec.colors[0])) }, uTip: { value: disp(new three.Color(spec.colors[1])) }, ...u },
         }),
       )
       fur.frustumCulled = false
 
-      const face = new THREE.Group()
+      const face = new three.Group()
       face.position.set(0, eyeY, front + 0.13)
-      const pill = new THREE.CapsuleGeometry(er, el, 6, 16)
+      const pill = new three.CapsuleGeometry(er, el, 6, 16)
       const eyes: THREE.Group[] = [], pupils: THREE.Mesh[] = []
       for (const side of [-1, 1]) {
-        const lid = new THREE.Group()
+        const lid = new three.Group()
         lid.position.x = side * gap
-        const m = new THREE.Mesh(pill, white)
+        const m = new three.Mesh(pill, white)
         m.rotation.z = -tilt
         m.scale.z = 0.45
         lid.add(m)
@@ -632,23 +660,23 @@ export default function FuzzyCritterFooter({
         eyes.push(lid)
         pupils.push(m)
       }
-      const inner = new THREE.Group()
+      const inner = new three.Group()
       inner.add(core, fur, face)
       if (spec.shape === "planet") {
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(0.8, 0.035, 12, 96),
-          new THREE.MeshBasicMaterial({ color: new THREE.Color(spec.colors[1]) }),
+        const ring = new three.Mesh(
+          new three.TorusGeometry(0.8, 0.035, 12, 96),
+          new three.MeshBasicMaterial({ color: new three.Color(spec.colors[1]) }),
         )
         ring.rotation.set(Math.PI / 2 - 0.32, 0, 0.22)
         ring.scale.set(1, 1, 0.5)
         inner.add(ring)
       }
       inner.rotation.set(0.16, yaw, 0)
-      const outer = new THREE.Group()
+      const outer = new three.Group()
       outer.add(inner)
       outer.scale.setScalar(unit * k)
       scene.add(outer)
-      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false }))
+      const shadow = new three.Mesh(new three.PlaneGeometry(1, 1), new three.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false }))
       shadow.position.z = -900
       shadow.visible = false
       scene.add(shadow)
@@ -822,7 +850,7 @@ export default function FuzzyCritterFooter({
 
     // ---- frame loop, paused off screen ----
     let onScreen = false, raf = 0, last = performance.now(), time = 0, nextHop = 4
-    const handLocal = new THREE.Vector3()
+    const handLocal = new three.Vector3()
     const frame = (now: number) => {
       raf = 0
       if (!onScreen) return
@@ -943,10 +971,23 @@ export default function FuzzyCritterFooter({
         raf = requestAnimationFrame(frame)
       }
     }, { threshold: [0, 0.2, 0.4] })
-    io.observe(root)
-    setReady(true)
+    // The graphics card prepares the fur in the background; the first frame waits for it.
+    const prepare = async () => {
+      for (const grow of furs) {
+        await breathe()
+        if (closed) return
+        grow()
+      }
+      await gl.compileAsync(scene, cam).catch(() => {})
+      if (closed) return
+      io.observe(root)
+      setReady(true)
+    }
+    void prepare()
 
+    let closed = false
     return () => {
+      closed = true
       timers.forEach(clearTimeout)
       cancelAnimationFrame(raf)
       io.disconnect()
@@ -974,6 +1015,17 @@ export default function FuzzyCritterFooter({
       if (audio) void audio.close()
       setReady(false)
     }
+    }
+
+    let stop: (() => void) | undefined, gone = false
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      near.disconnect()
+      // Without the engine the footer still works, just without its residents.
+      loadThree().then(() => { if (!gone) stop = start() }).catch(() => {})
+    }, { rootMargin: "900px 0px" })
+    near.observe(root)
+    return () => { gone = true; near.disconnect(); stop?.() }
   }, [critters, gravity, bounce, wind, density, idleHops, curve])
 
   // ---- the wordmark fills its share of the footer width ----
@@ -1040,26 +1092,28 @@ export default function FuzzyCritterFooter({
     <footer ref={rootRef} className={"fcf-root" + (className ? " " + className : "")}>
       <style>{CSS}</style>
       <div className="fcf-planet" aria-hidden="true" />
-      <div className="fcf-top">
-        <div>
-          {brand ? <div className="fcf-brand">{brand}</div> : null}
-          {tagline ? <p className="fcf-tag">{tagline}</p> : null}
+      {top ?? (
+        <div className="fcf-top">
+          <div>
+            {brand ? <div className="fcf-brand">{brand}</div> : null}
+            {tagline ? <p className="fcf-tag">{tagline}</p> : null}
+          </div>
+          <div className="fcf-cols">
+            {columns.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <p className="fcf-ct">{col.title}</p>
+                <ul className="fcf-list">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <LinkItem link={l} />
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
-        <div className="fcf-cols">
-          {columns.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <p className="fcf-ct">{col.title}</p>
-              <ul className="fcf-list">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <LinkItem link={l} />
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-        </div>
-      </div>
+      )}
       <div className="fcf-bottom">
         {copyright ? <span>{copyright}</span> : null}
         {credit ? <span className="fcf-credit">{credit}</span> : null}
@@ -1075,7 +1129,7 @@ export default function FuzzyCritterFooter({
       {logo ? (
         <div ref={wordRef} className="fcf-word">
           {/* eslint-disable-next-line @next/next/no-img-element -- sized and animated by the footer itself */}
-          <img className="fcf-logo" src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} draggable={false} />
+          <img className="fcf-logo" loading="lazy" decoding="async" src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} draggable={false} />
         </div>
       ) : (
         <div ref={wordRef} className="fcf-word" aria-label={wordmark} role="img">

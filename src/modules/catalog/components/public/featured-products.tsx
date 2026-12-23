@@ -30,7 +30,12 @@ function Halo() {
 const SHAPES = ['rounded-b-md rounded-t-full', 'rounded-full', 'rounded-md'] as const;
 
 /** A stand-in shown while the backend cannot be reached: no price, and no page of its own. */
-const isSample = (product: Product) => product.id.startsWith('built-in-');
+const SAMPLE = 'built-in-';
+const isSample = (product: Product) => product.id.startsWith(SAMPLE);
+
+/** A sample names its collection by web address, because the shop's own collections have other ids. */
+const collectionOf = (product: Product, collections: Collection[]) =>
+  collections.find((item) => item.id === product.collectionId || (isSample(product) && `${SAMPLE}${item.slug}` === product.collectionId));
 
 function priceLabel(product: Product): string {
   if (isSample(product)) return 'Sample piece';
@@ -46,11 +51,11 @@ function availability(product: Product): string {
   return product.variants.some((variant) => variant.inStock) ? 'Ready-made · In stock' : 'Ready-made · Sold out';
 }
 
-function Action({ product, collection, className }: { product: Product; collection: string; className: string }) {
+function Action({ product, collection, className }: { product: Product; collection: string | undefined; className: string }) {
   if (isSample(product)) {
     return (
-      <Link href={routes.collections.detail(collection)} className={className}>
-        View collection
+      <Link href={collection ? routes.collections.detail(collection) : routes.products.list()} className={className}>
+        {collection ? 'View collection' : 'Visit the shop'}
         <span className="sr-only">: {product.name}</span>
         <ArrowRight aria-hidden="true" className="size-4" />
       </Link>
@@ -77,8 +82,8 @@ interface FeaturedProductsProps {
 
 export function FeaturedProducts({ products, collections, heading }: FeaturedProductsProps) {
   const [first, ...rest] = products;
-  const category = (product: Product) => collections.find((item) => item.id === product.collectionId)?.name;
-  const slugOf = (product: Product) => collections.find((item) => item.id === product.collectionId)?.slug ?? '';
+  const category = (product: Product) => collectionOf(product, collections)?.name;
+  const slugOf = (product: Product) => collectionOf(product, collections)?.slug;
   const meta = (product: Product) => [category(product), availability(product)].filter(Boolean).join(' · ');
 
   return (

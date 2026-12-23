@@ -23,7 +23,7 @@ export function SiteHeader({
 }) {
   const page = (
     <Container className="flex h-16 items-center justify-between gap-4">
-      <Wordmark className="h-12" eager />
+      <Wordmark className="h-14" eager />
       <nav aria-label="Main" className="hidden lg:block">
         <ul className="flex items-center gap-8 text-sm font-medium">
           {PUBLIC_NAV.map((link) => (

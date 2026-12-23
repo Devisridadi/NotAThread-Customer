@@ -1,9 +1,10 @@
 /**
  * The Cloudflare entry. vinext's picture resizer only reads files that ship with the site, so pictures
  * uploaded in the admin (served by the backend under /api/v1/assets) are resized here. Everything else
- * goes to the site unchanged.
+ * goes to the site unchanged. Finished pages and pictures are kept near the visitor (edge-cache.js).
  */
 import site from 'vinext/server/fetch-handler';
+import { page, pageAddress, picture } from './edge-cache.js';
 
 const UPLOADS = '/api/v1/assets/';
 const MAX_WIDTH = 3840;
@@ -41,6 +42,11 @@ export default {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
     const source = uploadedPicture(url);
-    return source ? resize(request, env, source, url.searchParams) : site.fetch(request, env, ctx);
+    const render = (asked) => site.fetch(asked, env, ctx);
+    if (url.pathname === '/_next/image' && request.method === 'GET') {
+      return picture(request, env, ctx, url, () => (source ? resize(request, env, source, url.searchParams) : render(request)));
+    }
+    const address = pageAddress(request);
+    return address ? page(request, env, ctx, address, render) : render(request);
   },
 };

@@ -27,7 +27,7 @@ export function LandingBar({ collectionLinks }: { collectionLinks: NavLink[] }) 
     <div className="flex h-16 items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-[3.9vw]">
       {/* Fades in after the hero's logo has gone (header-shell.tsx). Keyboard focus shows it. */}
       <div className="justify-self-start transition-[opacity,translate] duration-500 ease-standard in-data-brand-hidden:pointer-events-none in-data-brand-hidden:-translate-y-1 in-data-brand-hidden:opacity-0 focus-within:translate-y-0 focus-within:opacity-100">
-        <Wordmark className="h-11" sizes="5.5rem" eager />
+        <Wordmark className="h-14" sizes="5.5rem" eager />
       </div>
 
       <LandingMenu home={home!} links={rest} menuLinks={[...collectionLinks, ...custom]} />

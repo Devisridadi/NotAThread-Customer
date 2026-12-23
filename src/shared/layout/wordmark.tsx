@@ -19,10 +19,10 @@ export function Wordmark({ className = 'h-12', sizes = '5.5rem', eager = false, 
   return (
     <Link href={href} className="inline-flex min-h-11 shrink-0 items-center">
       <Image
-        src="/images/brand/logo.png"
+        src="/images/brand/logo-v2.png"
         alt={siteConfig.name}
         width={192}
-        height={108}
+        height={136}
         sizes={sizes}
         loading={eager ? 'eager' : 'lazy'}
         className={`w-auto ${className}`}

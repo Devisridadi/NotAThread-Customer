@@ -19,7 +19,7 @@ function scenery(name: string, x: number, y: number, width: number, height: numb
 }
 
 const HERO_ART: LandingContent['hero'] = {
-    logo: image('brand/logo.png', 1600, 903, 'Not a Thread'),
+    logo: image('brand/logo-v2.png', 1451, 1024, 'Not a Thread'),
     tagline: 'Not Just a Thread, It’s Your Story.',
     cta: { label: 'Explore Collections', href: routes.landingCollections() },
     scrollCue: { label: 'Scroll to explore', href: routes.landingCollections() },

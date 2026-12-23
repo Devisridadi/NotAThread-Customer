@@ -5,7 +5,7 @@ import { routes } from '@nat/contracts/routes';
 import { siteConfig } from './site-config';
 
 /** The picture a shared link shows when a page has no photo of its own (1200 × 630). */
-export const SHARE_IMAGE = { url: '/images/brand/share.jpg', width: 1200, height: 630, alt: 'Not a Thread' };
+export const SHARE_IMAGE = { url: '/images/brand/share-v2.jpg', width: 1200, height: 630, alt: 'Not a Thread' };
 
 const absolute = (path: string) => new URL(path, siteConfig.url).toString();
 
@@ -57,7 +57,7 @@ export function storeJsonLd(settings: SiteSettings) {
     name: siteConfig.name,
     url: siteConfig.url,
     description: siteConfig.description,
-    logo: absolute('/images/brand/logo.png'),
+    logo: absolute('/images/brand/logo-v2.png'),
     image: absolute(SHARE_IMAGE.url),
     address: { '@type': 'PostalAddress', addressLocality: 'Visakhapatnam', addressRegion: 'Andhra Pradesh', addressCountry: 'IN' },
     areaServed: 'Worldwide',

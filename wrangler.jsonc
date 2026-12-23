@@ -7,6 +7,8 @@
   "vars": { "API_INTERNAL_URL": "https://notathread-backend.onrender.com" },
   // Keep the settings added in the Cloudflare dashboard (ALLOW_INDEXING, NEXT_PUBLIC_SITE_URL) on every deploy.
   "keep_vars": true,
+  // Tells one deploy from the next, so kept pages never outlive their files (worker/edge-cache.js).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "main": "worker/index.js",
   "assets": {
     "directory": "dist/client",
@@ -16,7 +18,9 @@
     "run_worker_first": [
       "/*",
       "!/_next/static/*",
-      "!/*/_next/static/*"
+      "!/*/_next/static/*",
+      "!/images/*",
+      "!/models/*"
     ]
   },
   "images": {

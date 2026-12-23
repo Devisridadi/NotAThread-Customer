@@ -17,6 +17,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { breathe } from './breathe';
 
 /*
  * The cosmonaut on a rocket that flies down the landing page, drawn into one small canvas.
@@ -62,6 +63,7 @@ export async function createRocket(canvas: HTMLCanvasElement): Promise<RocketVie
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
+  await breathe();
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   const room = new RoomEnvironment();
@@ -69,6 +71,7 @@ export async function createRocket(canvas: HTMLCanvasElement): Promise<RocketVie
   scene.environmentIntensity = 0.55;
   room.dispose();
   pmrem.dispose();
+  await breathe();
   // Lit in the page's colours: warm peach from above, a lavender rim from behind, plum below.
   scene.add(new HemisphereLight(0xe8dfd1, 0x30243f, 0.9));
   scene.add(new AmbientLight(0xffffff, 0.25));
@@ -107,9 +110,28 @@ export async function createRocket(canvas: HTMLCanvasElement): Promise<RocketVie
   const camera = new OrthographicCamera(-FRAME / 2, FRAME / 2, FRAME / 2, -FRAME / 2, 0.1, 10);
   camera.position.set(0, 0, 4);
 
+  // The graphics card compiles the shaders in the background, before the first frame.
+  await renderer.compileAsync(scene, camera);
+  await breathe();
+  // The first drawing of a part is slow. Drawing them one at a time here, out of sight, keeps that
+  // work out of the visitor's scrolling.
+  renderer.setSize(64, 64, false);
+  const parts: Object3D[] = [];
+  model.traverse((part) => {
+    if ('isMesh' in part && part.visible) parts.push(part);
+  });
+  for (const part of parts) part.visible = false;
+  for (const part of parts) {
+    part.visible = true;
+    renderer.render(scene, camera);
+    part.visible = false;
+    await breathe();
+  }
+  for (const part of parts) part.visible = true;
+
   return {
     resize: (pixels) => {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(pixels, pixels, false);
     },
     draw: (seconds, pose) => {

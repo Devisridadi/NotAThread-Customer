@@ -1,16 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { CollectionGrid, FeaturedProducts, getCollections, getFeaturedProducts, getProductsByIds } from '@/modules/catalog';
 import {
-  BulkSection,
-  ContactSection,
-  CustomiseSection,
   getLandingContent,
   getLandingSaved,
   getSiteSettings,
   HeroSection,
   OffersSection,
+  OrderWaysSection,
   ProcessSection,
-  StorySection,
 } from '@/modules/content';
 import { getFeaturedReviews, Testimonials } from '@/modules/reviews';
 import { FlightCraft } from '@/shared/ui/flight-craft';
@@ -51,32 +48,29 @@ export default async function LandingPage() {
         <FeaturedProducts products={products} collections={collections} heading={headings.featured} />
       </FlightStop>
       <FlightStop side="left">
-        <CustomiseSection content={content.customise} heading={headings.customise} settings={settings} />
+        <OrderWaysSection
+          custom={content.customise}
+          customHeading={headings.customise}
+          bulk={content.bulk}
+          bulkHeading={headings.bulk}
+          pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)}
+          settings={settings}
+        />
       </FlightStop>
       <FlightStop side="right">
-        {/* The story and the two paths are left off phones. */}
-        <div className="max-md:hidden">
-          <StorySection story={content.story} />
-        </div>
-      </FlightStop>
-      <FlightStop side="left">
+        {/* The two paths are left off phones. */}
         <div className="max-md:hidden">
           <ProcessSection paths={content.processPaths} heading={headings.process} />
         </div>
       </FlightStop>
       {content.offers.length > 0 && (
-        <FlightStop side="right">
+        <FlightStop side="left">
           <OffersSection offers={content.offers} heading={headings.offers} accent={content.offerAccent} />
         </FlightStop>
       )}
-      <FlightStop side="left">
-        <BulkSection content={content.bulk} heading={headings.bulk} pieces={content.gallery.filter((item) => item.cutout).map((item) => item.image)} />
-      </FlightStop>
-      <FlightStop side="right">
+      {/* The saucer keeps switching sides whether or not there are offers. */}
+      <FlightStop side={content.offers.length > 0 ? 'right' : 'left'}>
         <Testimonials reviews={reviews} heading={headings.reviews} />
-      </FlightStop>
-      <FlightStop side="left">
-        <ContactSection settings={settings} heading={headings.contact} />
       </FlightStop>
       <FlightEnd />
     </>

@@ -18,7 +18,7 @@ export const PUBLIC_NAV: NavLink[] = [
 ];
 
 /** The items of the landing header. Only one of them is marked as current at a time. */
-export type NavKey = 'home' | 'collections' | 'about' | 'reviews' | 'contact';
+export type NavKey = 'home' | 'collections' | 'reviews' | 'contact';
 
 export interface LandingNavLink extends NavLink {
   /** Set on the links that belong to a part of the landing page. */
@@ -28,8 +28,6 @@ export interface LandingNavLink extends NavLink {
 /** The landing header. The Collections menu sits after the first link. */
 export const LANDING_NAV: LandingNavLink[] = [
   { key: 'home', label: 'Home', href: routes.landing() },
-  // Phones leave the story off the landing page, so their menu has no link to it.
-  { key: 'about', label: 'About', href: routes.landingAbout(), className: 'max-md:hidden' },
   { key: 'reviews', label: 'Reviews', href: routes.landingReviews() },
   { key: 'contact', label: 'Contact', href: routes.contact() },
 ];
@@ -40,11 +38,6 @@ export const LANDING_SECTION_KEYS: Record<string, NavKey> = {
   collections: 'collections',
   featured: 'collections',
   custom: 'collections',
-  story: 'about',
-  'how-it-works': 'about',
-  gallery: 'about',
-  offers: 'about',
-  bulk: 'about',
   reviews: 'reviews',
   contact: 'contact',
 };

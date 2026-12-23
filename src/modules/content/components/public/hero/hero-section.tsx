@@ -14,7 +14,7 @@ import { HeroStage } from './hero-stage';
  */
 const UNITS =
   '[--u:min(max(calc(100cqw/1672),calc(100cqh/941)),calc(100cqh/960))] top-16 bottom-[7.25rem] items-center ' +
-  '[@media(max-aspect-ratio:11/10)]:[--u:min(calc(100cqw/500),calc(100cqh/900))] [@media(max-aspect-ratio:11/10)]:top-[calc(46cqh-var(--u)*195)]! [@media(max-aspect-ratio:11/10)]:bottom-auto!';
+  '[@media(max-aspect-ratio:11/10)]:[--u:min(calc(100cqw/500),calc(100cqh/900))] [@media(max-aspect-ratio:11/10)]:top-[calc(46cqh-var(--u)*218)]! [@media(max-aspect-ratio:11/10)]:bottom-auto!';
 
 /* Fades and lifts the brand block as the page scrolls away. `--hero-exit` is set by HeroStage. */
 // Its own layer, so the logo's shadow is drawn once and not on every scroll frame.
@@ -42,13 +42,13 @@ export function HeroSection({ content }: { content: LandingHeroContent }) {
                 <Image
                   src={content.logo.url}
                   alt={content.logo.alt ?? ''}
-                  width={content.logo.width ?? 1600}
-                  height={content.logo.height ?? 903}
+                  width={content.logo.width ?? 1451}
+                  height={content.logo.height ?? 1024}
                   preload
                   fetchPriority="high"
                   quality={85}
-                  sizes="(max-aspect-ratio: 11/10) 70vw, 22vw"
-                  className="h-auto w-[calc(var(--u)*340)] max-w-none drop-shadow-[0_6px_26px_var(--color-hero-black)] [@media(max-aspect-ratio:11/10)]:w-[calc(var(--u)*390)]"
+                  sizes="(max-aspect-ratio: 11/10) 91vw, 28vw"
+                  className="h-auto w-[calc(var(--u)*430)] max-w-none drop-shadow-[0_6px_26px_var(--color-hero-black)] [@media(max-aspect-ratio:11/10)]:w-[calc(var(--u)*455)]"
                 />
               </h1>
               <p
