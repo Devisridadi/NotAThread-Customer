@@ -6,6 +6,6 @@ const siteUrl =
 export const siteConfig = {
   name: 'Not a Thread',
   description:
-    'Handmade tufted wedding pieces, custom frames, pet portraits, mini crafts and rugs, made in Visakhapatnam and Anakapalli and delivered worldwide.',
+    'Custom tufted rugs, pet portraits, wedding signs, frames and gifts, handmade in Visakhapatnam and Anakapalli and delivered worldwide.',
   url: siteUrl,
 } as const;

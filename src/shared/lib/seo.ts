@@ -7,6 +7,9 @@ import { siteConfig } from './site-config';
 /** The picture a shared link shows when a page has no photo of its own (1200 × 630). */
 export const SHARE_IMAGE = { url: '/images/brand/share-v2.jpg', width: 1200, height: 630, alt: 'Not a Thread' };
 
+/** Where the shop works from. */
+const BASES = ['Visakhapatnam', 'Anakapalli'];
+
 const absolute = (path: string) => new URL(path, siteConfig.url).toString();
 
 /** The largest copy of a picture that still loads quickly in a link preview. */
@@ -59,8 +62,8 @@ export function storeJsonLd(settings: SiteSettings) {
     description: siteConfig.description,
     logo: absolute('/images/brand/logo-v2.png'),
     image: absolute(SHARE_IMAGE.url),
-    address: { '@type': 'PostalAddress', addressLocality: 'Visakhapatnam', addressRegion: 'Andhra Pradesh', addressCountry: 'IN' },
-    areaServed: 'Worldwide',
+    address: BASES.map((addressLocality) => ({ '@type': 'PostalAddress', addressLocality, addressRegion: 'Andhra Pradesh', addressCountry: 'IN' })),
+    areaServed: [...BASES.map((name) => ({ '@type': 'City', name })), 'Worldwide'],
     currenciesAccepted: 'INR',
     ...(settings.phoneE164 ? { telephone: settings.phoneE164 } : {}),
     ...(settings.email ? { email: settings.email } : {}),
@@ -99,6 +102,15 @@ export function productJsonLd(product: Product, collection: Collection | null) {
           },
         }
       : {}),
+  };
+}
+
+/** The path to a page, which search results show instead of its address. */
+export function breadcrumbJsonLd(trail: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, item: absolute(item.path) })),
   };
 }
 

@@ -9,15 +9,17 @@ import {
   getSubcategories,
   ShopCollections,
 } from '@/modules/catalog';
+import { shareMetadata } from '@/shared/lib/seo';
+import { SHOP_QUESTIONS } from '@/shared/lib/search-copy';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { Container } from '@/shared/ui/container';
 import { PageHeader } from '@/shared/ui/page-header';
 
-export const metadata: Metadata = {
-  title: 'Shop',
-  description: 'Handmade tufted pieces: wedding keepsakes, custom frames, pet portraits, mini crafts and rugs.',
-  alternates: { canonical: routes.products.list() },
-};
+export const metadata: Metadata = shareMetadata({
+  title: 'Shop Handmade Tufted Rugs, Wall Art & Gifts',
+  description: 'Shop handmade tufted rugs, pet portraits, wedding signs, frames and mirrors. Made in Visakhapatnam and Anakapalli, delivered worldwide.',
+  path: routes.products.list(),
+});
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -66,6 +68,19 @@ export default async function ShopPage({ searchParams }: Props) {
             audience="guest"
           />
         )}
+        <section aria-labelledby="shop-questions" className="border-t border-border pt-8">
+          <h2 id="shop-questions" className="text-2xl font-semibold text-brand">
+            Before you order
+          </h2>
+          <div className="mt-4 max-w-3xl divide-y divide-border">
+            {SHOP_QUESTIONS.map(({ question, answer }) => (
+              <details key={question} className="group">
+                <summary className="flex min-h-12 cursor-pointer items-center py-2 font-semibold hover:text-brand-hover">{question}</summary>
+                <p className="pb-4 leading-relaxed text-text-muted">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </div>
     </Container>
   );

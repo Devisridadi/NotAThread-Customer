@@ -8,6 +8,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     routes.landing(),
     routes.products.list(),
+    '/whatsapp/custom',
+    '/whatsapp/bulk',
     routes.contact(),
     routes.privacy(),
     routes.terms(),

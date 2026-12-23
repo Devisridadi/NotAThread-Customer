@@ -5,8 +5,8 @@ import { Container } from '@/shared/ui/container';
 import { PageHeader } from '@/shared/ui/page-header';
 
 export const metadata: Metadata = {
-  title: 'Contact us',
-  description: 'Ask about an order, a piece or an idea of your own.',
+  title: 'Contact Us in Visakhapatnam & Anakapalli',
+  description: 'Contact Not a Thread, handmade tufted rugs and gifts in Visakhapatnam and Anakapalli. Reach us on WhatsApp, phone, email or Instagram.',
   alternates: { canonical: routes.contact() },
 };
 

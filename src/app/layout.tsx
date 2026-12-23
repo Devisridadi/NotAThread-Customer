@@ -14,7 +14,7 @@ const cormorant = Cormorant_Garamond({
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' });
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: { default: `${siteConfig.name} | Handmade tufted products`, template: `%s | ${siteConfig.name}` },
+  title: { default: `Custom Tufted Rugs, Wall Art & Gifts | ${siteConfig.name}`, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   keywords: [
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     'pet portrait rug',
     'wedding monogram',
     'tufting Visakhapatnam',
+    'tufted rugs Anakapalli',
     'handmade gifts Vizag',
   ],
   // Every page gets this link preview unless it sets its own (product and collection pages do).
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: siteConfig.name,
     locale: 'en_IN',
-    title: `${siteConfig.name} | Handmade tufted products`,
+    title: `Custom Tufted Rugs, Wall Art & Gifts | ${siteConfig.name}`,
     description: siteConfig.description,
     images: [SHARE_IMAGE],
   },
