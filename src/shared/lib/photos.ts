@@ -28,3 +28,23 @@ export function cutout(name: keyof typeof CUTOUT_SIZES, alt: string): FileRef {
 export function isCutout(image: FileRef): boolean {
   return image.transparent === true || image.url.startsWith(CUTOUTS);
 }
+
+/**
+ * Every size an uploaded picture has, for `srcSet`, or null when there is only one. The copies are
+ * made by the backend (encode-image.ts): their longest side is 320 or 800, and never enlarged.
+ */
+export function photoSrcSet(image: FileRef): string | null {
+  const { url, width, height, thumbUrl, mediumUrl } = image;
+  if (!width || !height || (!thumbUrl && !mediumUrl)) return null;
+  const longest = Math.max(width, height);
+  const widths = new Map<number, string>();
+  const add = (address: string | undefined, side: number) => {
+    const wide = Math.max(1, Math.round((width * Math.min(side, longest)) / longest));
+    // For a small upload the copies are as large as the original; the first one is enough.
+    if (address && !widths.has(wide)) widths.set(wide, address);
+  };
+  add(thumbUrl, 320);
+  add(mediumUrl, 800);
+  add(url, longest);
+  return [...widths].map(([wide, address]) => `${address} ${wide}w`).join(', ');
+}

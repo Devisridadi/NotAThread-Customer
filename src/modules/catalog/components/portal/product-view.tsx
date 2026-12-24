@@ -1,8 +1,8 @@
 import type { Collection, Product, Subcategory } from '@nat/contracts/entities';
-import Image from 'next/image';
 import { isCutout } from '@/shared/lib/photos';
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
+import { Photo } from '@/shared/ui/photo';
 import { TYPE_LABELS } from '../public/product-card';
 import { shopRoutes, type Audience } from '../shop-routes';
 import { ProductBuyBox } from './product-buy-box';
@@ -43,12 +43,11 @@ export function ProductView({ product, collection, subcategory, serviceAreas, au
             >
               {image ? (
                 <span className={`absolute ${isCutout(image) ? 'inset-[8%]' : 'inset-4 overflow-hidden rounded-2xl'}`}>
-                  <Image
-                    src={image.url}
+                  <Photo
+                    image={image}
                     alt={image.alt ?? product.name}
-                    fill
                     sizes="(min-width: 1024px) 40vw, 100vw"
-                    loading={index === 0 ? 'eager' : undefined}
+                    eager={index === 0}
                     className={isCutout(image) ? 'object-contain' : 'object-cover'}
                   />
                 </span>

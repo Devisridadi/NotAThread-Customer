@@ -1,10 +1,10 @@
 import type { BulkContent, CustomiseContent, SectionHeading as Heading } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BrandStar } from '@/shared/ui/brand-star';
+import { Photo } from '@/shared/ui/photo';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { BUTTON_SAND, GLASS_PANEL, PANEL_STAR, SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
 
@@ -22,7 +22,7 @@ function CustomPictures({ images, accent }: { images: FileRef[]; accent: FileRef
         decorative
         className="aspect-square h-full rounded-full border-4 border-hero-black shadow-[0_0_34px_color-mix(in_srgb,var(--color-hero-lavender)_50%,transparent)]"
       />
-      <Image src={accent.url} alt="" width={accent.width ?? 591} height={accent.height ?? 474} sizes="12rem" className="h-auto max-h-full w-[28%] object-contain" />
+      <Photo image={accent} alt="" natural={{ width: 591, height: 474 }} sizes="12rem" className="h-auto max-h-full w-[28%] object-contain" />
     </>
   );
 }
@@ -30,7 +30,7 @@ function CustomPictures({ images, accent }: { images: FileRef[]; accent: FileRef
 /** Several pieces in a row, for orders of many. */
 function BulkPictures({ pieces }: { pieces: FileRef[] }) {
   return pieces.slice(0, 4).map((piece) => (
-    <Image key={piece.id} src={piece.url} alt="" width={piece.width ?? 660} height={piece.height ?? 450} sizes="10rem" className="h-auto max-h-full w-[23%] object-contain" />
+    <Photo key={piece.id} image={piece} alt="" natural={{ width: 660, height: 450 }} sizes="10rem" className="h-auto max-h-full w-[23%] object-contain" />
   ));
 }
 

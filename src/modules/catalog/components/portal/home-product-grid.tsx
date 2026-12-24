@@ -3,7 +3,6 @@
 import type { Collection, Product, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
 import { Heart } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ApiError, UNREACHABLE } from '@/shared/lib/api-client';
@@ -12,6 +11,7 @@ import { saveToWishlist } from '@/shared/lib/shop-api';
 import { FilterTabs } from '@/shared/ui/filter-tabs';
 import { Notice } from '@/shared/ui/notice';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
+import { Photo } from '@/shared/ui/photo';
 import { priceLabel, TYPE_LABELS } from '../public/product-card';
 import { shopRoutes, type Audience } from '../shop-routes';
 
@@ -118,11 +118,10 @@ function HomeProductCard({ product, collection, isNew, tone, eager, audience, on
       <div className="relative aspect-square overflow-hidden sm:aspect-[5/4]">
         {image ? (
           <span className={`absolute ${isCutout(image) ? 'inset-[8%]' : 'inset-[8%] overflow-hidden rounded-xl'}`}>
-            <Image
-              src={image.url}
+            <Photo
+              image={image}
               alt=""
-              fill
-              loading={eager ? 'eager' : undefined}
+              eager={eager}
               sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw"
               className={isCutout(image) ? 'object-contain' : 'object-cover'}
             />

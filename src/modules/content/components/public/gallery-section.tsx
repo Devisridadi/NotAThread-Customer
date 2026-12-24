@@ -1,5 +1,5 @@
 import type { GalleryItem, SectionHeading as Heading } from '@nat/contracts/content/landing';
-import Image from 'next/image';
+import { Photo } from '@/shared/ui/photo';
 import { PhotoFrame } from '@/shared/ui/photo-frame';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { SECTION_SPACE, SHELL } from '@/shared/ui/theme';
@@ -35,11 +35,10 @@ export function GallerySection({ items, heading }: GallerySectionProps) {
               <span aria-hidden="true" className={GLOW} />
               {item.cutout ? (
                 <figure className="relative flex h-80 flex-col items-center justify-center gap-4">
-                  <Image
-                    src={item.image.url}
+                  <Photo
+                    image={item.image}
                     alt={item.image.alt ?? ''}
-                    width={item.image.width ?? 660}
-                    height={item.image.height ?? 450}
+                    natural={{ width: 660, height: 450 }}
                     sizes="20rem"
                     className="h-auto max-h-[82%] w-3/4 object-contain"
                   />

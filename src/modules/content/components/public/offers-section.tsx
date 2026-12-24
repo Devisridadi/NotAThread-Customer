@@ -1,6 +1,6 @@
 import type { Offer, SectionHeading as Heading } from '@nat/contracts/content/landing';
 import type { FileRef } from '@nat/contracts/entities';
-import Image from 'next/image';
+import { Photo } from '@/shared/ui/photo';
 import { formatDate } from '@/shared/lib/format';
 import { GLASS_PANEL, SERIF, SHELL } from '@/shared/ui/theme';
 
@@ -43,11 +43,10 @@ export function OffersSection({ offers, heading, accent }: OffersSectionProps) {
         </h2>
         <div className={`mt-10 grid gap-6 ${rest.length > 0 ? 'lg:grid-cols-2' : ''}`}>
           <article className={GLASS}>
-            <Image
-              src={accent.url}
+            <Photo
+              image={accent}
               alt=""
-              width={accent.width ?? 591}
-              height={accent.height ?? 474}
+              natural={{ width: 591, height: 474 }}
               sizes="19rem"
               className="absolute right-5 top-6 h-auto w-48 max-w-[34%] max-sm:bottom-6 max-sm:top-auto max-sm:max-w-[28%]"
             />

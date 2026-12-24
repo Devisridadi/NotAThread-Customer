@@ -1,7 +1,7 @@
 import type { FileRef } from '@nat/contracts/entities';
-import Image from 'next/image';
 import { isCutout } from '@/shared/lib/photos';
 import { PlaceholderArt } from './placeholder-art';
+import { Photo } from './photo';
 
 interface MediaProps {
   image: FileRef | null;
@@ -26,13 +26,12 @@ export function Media({ image, sizes, className, tone = 0, decorative = false, p
 
   return (
     <span className={`relative block overflow-hidden ${className}`}>
-      <Image
-        src={image.url}
+      <Photo
+        image={image}
         alt={decorative ? '' : (image.alt ?? '')}
-        fill
         sizes={sizes}
         preload={preload}
-        loading={eager ? 'eager' : undefined}
+        eager={eager}
         className={whole ? 'object-contain p-[6%]' : 'object-cover'}
       />
     </span>

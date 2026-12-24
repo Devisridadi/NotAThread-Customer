@@ -3,11 +3,11 @@
 import type { Collection, Product, Subcategory, Uuid } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { Brush } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { isCutout } from '@/shared/lib/photos';
 import { ButtonLink, buttonClass } from '@/shared/ui/button-link';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { Photo } from '@/shared/ui/photo';
 import { shopRoutes, type Audience } from '../shop-routes';
 import { HomeProductGrid } from './home-product-grid';
 import { PRICE_OPTIONS, Select, SORT_OPTIONS, sortProducts, inPriceRange, type Sort } from './shop-sorting';
@@ -103,12 +103,11 @@ export function CollectionBrowser({
                   >
                     <span className="relative block size-11 shrink-0 overflow-hidden rounded-full bg-surface-muted">
                       {image && (
-                        <Image
-                          src={image.url}
+                        <Photo
+                          image={image}
                           alt=""
-                          fill
                           sizes="3rem"
-                          loading="eager"
+                          eager
                           className={isCutout(image) ? 'object-contain p-1' : 'object-cover'}
                         />
                       )}

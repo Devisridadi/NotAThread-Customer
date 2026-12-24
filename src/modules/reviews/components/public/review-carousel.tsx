@@ -2,10 +2,10 @@
 
 import type { FeaturedReview } from '@nat/contracts/content/landing';
 import { Star } from 'lucide-react';
-import Image from 'next/image';
 import { isCutout } from '@/shared/lib/photos';
 import { CircularGallery } from '@/shared/ui/circular-gallery';
 import { GLASS_PANEL, SERIF } from '@/shared/ui/theme';
+import { Photo } from '@/shared/ui/photo';
 
 function Card({ review, front }: { review: FeaturedReview; front: boolean }) {
   const { image } = review;
@@ -19,9 +19,9 @@ function Card({ review, front }: { review: FeaturedReview; front: boolean }) {
       <div className="relative min-h-16 flex-1 overflow-hidden bg-[radial-gradient(circle_at_50%_60%,color-mix(in_srgb,var(--color-hero-lavender)_35%,transparent),transparent_70%)]">
         {image &&
           (isCutout(image) ? (
-            <Image src={image.url} alt={image.alt ?? ''} fill sizes="300px" draggable={false} className="object-contain p-5 drop-shadow-[0_10px_18px_rgb(0_0_0/0.45)]" />
+            <Photo image={image} alt={image.alt ?? ''} sizes="300px" draggable={false} className="object-contain p-5 drop-shadow-[0_10px_18px_rgb(0_0_0/0.45)]" />
           ) : (
-            <Image src={image.url} alt={image.alt ?? ''} fill sizes="300px" draggable={false} className="object-cover" />
+            <Photo image={image} alt={image.alt ?? ''} sizes="300px" draggable={false} className="object-cover" />
           ))}
       </div>
       <div className="flex shrink-0 flex-col gap-2 p-4 sm:p-5">

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { getSiteSettings } from '@/modules/content';
 import { jsonLdHtml, SHARE_IMAGE, storeJsonLd } from '@/shared/lib/seo';
 import { siteConfig } from '@/shared/lib/site-config';
+import { PicturePreloader } from '@/shared/ui/picture-preloader';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         {children}
+        <PicturePreloader />
       </body>
     </html>
   );

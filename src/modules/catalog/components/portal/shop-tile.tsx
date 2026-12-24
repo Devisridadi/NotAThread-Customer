@@ -1,9 +1,9 @@
 import type { FileRef } from '@nat/contracts/entities';
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { isCutout } from '@/shared/lib/photos';
 import { PlaceholderArt } from '@/shared/ui/placeholder-art';
+import { Photo } from '@/shared/ui/photo';
 
 /** "1 piece" or "3 pieces". */
 export const pieceCount = (count: number) => (count === 1 ? '1 piece' : `${count} pieces`);
@@ -32,13 +32,12 @@ export function ShopTile({ href, name, image, details, action, selected }: ShopT
       <span className="relative block aspect-[4/3] border-b border-border">
         {image ? (
           <span className={`absolute ${isCutout(image) ? 'inset-[8%]' : 'inset-3 overflow-hidden rounded-2xl'}`}>
-            <Image
-              src={image.url}
+            <Photo
+              image={image}
               alt=""
-              fill
               sizes="(min-width: 1280px) 18vw, (min-width: 768px) 30vw, 50vw"
               // The cards are at the top of the shop.
-              loading="eager"
+              eager
               className={isCutout(image) ? 'object-contain' : 'object-cover'}
             />
           </span>

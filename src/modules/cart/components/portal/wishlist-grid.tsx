@@ -4,7 +4,6 @@ import type { FileRef, Uuid } from '@nat/contracts/entities';
 import type { FulfilmentType } from '@nat/contracts/enums';
 import { routes } from '@nat/contracts/routes';
 import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { isCutout } from '@/shared/lib/photos';
@@ -13,6 +12,7 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { ApiError } from '@/shared/lib/api-client';
 import { addToCart, removeFromWishlist } from '@/shared/lib/shop-api';
 import { Notice } from '@/shared/ui/notice';
+import { Photo } from '@/shared/ui/photo';
 
 export interface WishlistEntry {
   productId: Uuid;
@@ -79,12 +79,11 @@ export function WishlistGrid({ entries }: { entries: WishlistEntry[] }) {
                     <span
                       className={`absolute ${isCutout(item.image) ? 'inset-[10%]' : 'inset-3 overflow-hidden rounded-2xl'}`}
                     >
-                      <Image
-                        src={item.image.url}
+                      <Photo
+                        image={item.image}
                         alt=""
-                        fill
                         sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw"
-                        loading={index < 3 ? 'eager' : undefined}
+                        eager={index < 3}
                         className={isCutout(item.image) ? 'object-contain' : 'object-cover'}
                       />
                     </span>

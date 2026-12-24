@@ -4,13 +4,13 @@ import type { SectionHeading as Heading } from '@nat/contracts/content/landing';
 import type { Collection, FileRef } from '@nat/contracts/entities';
 import { routes } from '@nat/contracts/routes';
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { isCutout } from '@/shared/lib/photos';
 import { SectionHeading } from '@/shared/ui/section-heading';
 import { GLASS_PANEL, SECTION_SPACE, SERIF, SHELL } from '@/shared/ui/theme';
 import type { UfoView } from '@/shared/ui/ufo-model';
+import { Photo } from '@/shared/ui/photo';
 
 /** Specks of light drifting up the beam: [left %, seconds, delay, rise in rem]. */
 const MOTES: [number, number, number, number][] = [
@@ -33,19 +33,17 @@ function Card({ collection, planet }: { collection: Collection; planet: FileRef 
     >
       <span className="relative block aspect-[4/3] bg-[radial-gradient(circle_at_50%_60%,color-mix(in_srgb,var(--color-hero-lavender)_35%,transparent),transparent_70%)]">
         {isCutout(image) ? (
-          <Image
-            src={image.url}
+          <Photo
+            image={image}
             alt={image.alt ?? ''}
-            fill
             sizes="(min-width: 1024px) 15rem, 45vw"
             className="object-contain p-4 drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)] transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <span className="absolute inset-3 overflow-hidden rounded-md">
-            <Image
-              src={image.url}
+            <Photo
+              image={image}
               alt={image.alt ?? ''}
-              fill
               sizes="(min-width: 1024px) 15rem, 45vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />

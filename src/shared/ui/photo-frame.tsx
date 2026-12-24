@@ -1,7 +1,7 @@
 import type { FileRef } from '@nat/contracts/entities';
-import Image from 'next/image';
 import { isCutout } from '@/shared/lib/photos';
 import { BrandStar } from './brand-star';
+import { Photo } from './photo';
 
 interface PhotoFrameProps {
   image: FileRef | null;
@@ -28,10 +28,9 @@ export function PhotoFrame({ image, sizes, className, imageClassName = '', cutou
     <span className={`relative block overflow-hidden ${whole ? '' : image ? 'bg-hero-plum' : 'bg-hero-black'} ${className}`}>
       {image ? (
         <>
-          <Image
-            src={image.url}
+          <Photo
+            image={image}
             alt={decorative ? '' : (image.alt ?? '')}
-            fill
             sizes={sizes}
             className={whole ? `object-contain ${cutoutClassName}` : `object-cover ${imageClassName}`}
           />
