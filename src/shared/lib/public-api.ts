@@ -7,8 +7,12 @@ import { API_PREFIX } from '@nat/contracts/auth';
 import type { Pagination } from '@nat/contracts/envelope';
 import { apiBase } from './session-check';
 
-/** Pages that show shop data are rebuilt at most this often, and at once when the shop changes (tag). */
-const REVALIDATE_SECONDS = 60;
+/**
+ * Pages that show shop data are rebuilt at most this often, and at once when the shop changes (tag).
+ * Kept long on purpose: every rebuild downloads the data from the backend, and a one-minute refresh
+ * used the free hosting's whole bandwidth allowance (about 5 GB a month).
+ */
+const REVALIDATE_SECONDS = 1800;
 
 export interface PublicAnswer<T> {
   data: T;
